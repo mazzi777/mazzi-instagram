@@ -2,6 +2,7 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 30/11/2026 · PUBLICADO · carrossel (A, 7 arquivo(s)) · clinica · a comissão do fim do mês · "Sua comissão do mês ainda mora no caderno?" · ids 18124093402766440 · via API da Meta
 - 28/11/2026 · PUBLICADO · stories (S3, 5 arquivo(s)) · clinica · Backup diário da agenda e das fichas · "O computador da recepção pifou. Cadê a agenda?" · ids 18133212430858275, 17913207930667626, 17999081321841518, 18121885697068499, 18146044096611290 · via API da Meta
 - 27/11/2026 · PUBLICADO · imagem (D, 1 arquivo(s)) · clinica · Dia livre na semana pelo celular · "Abriu a agenda no celular e a terça tava vazia?" · ids 17995119717096515 · via API da Meta
 - 25/11/2026 · PUBLICADO · reel (B, 1 arquivo(s)) · comum · como entrar · "Seu cadastro na Mazzi não existe. Só WhatsApp." · ids 18389361460300117 · via API da Meta
