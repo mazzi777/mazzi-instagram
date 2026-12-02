@@ -36,7 +36,7 @@ O "funcionário" que cuida do @mazzisystems sozinho: decide o que postar e quand
 | Alertas | E-mail via issue do GitHub. |
 | Frequência | O agente decide numa faixa: 3 a 5 posts de feed por semana (pelo menos 1 reel e 1 carrossel) e stories em 3 a 5 dias. |
 | Tom, público e marca | Já estão definidos em `guia/marca.md` e `guia/voz.md` (não perguntei de novo). |
-| Suporte | WhatsApp +55 11 94980-3172 (regra da casa). |
+| Suporte | WhatsApp +55 11 99656-3523 (regra da casa). |
 
 ### 2.1 Onde eu discordei, e o que ficou
 
