@@ -4,7 +4,7 @@
 // (direcao.mjs) para o grid não virar um bloco só. @mazzisystems em toda peça; interface sempre com o selo "EXEMPLO".
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { nomeDoCartao } from '../lib/exemplo.mjs';
+import { nomeDoCartao, SELO_CORES } from '../lib/exemplo.mjs';
 
 const require = createRequire(import.meta.url);
 const woff = (pacote, arquivo) => readFileSync(require.resolve(`@fontsource/${pacote}/files/${arquivo}`)).toString('base64');
@@ -86,6 +86,9 @@ const CORES = {
 
 const CSS = (l, a, story, fundo) => {
   const k = CORES[fundo] ?? CORES.escuro;
+  // Selo EXEMPLO em pílula sólida (03/12/2026): o texto cinza "fraco" sobre o cartão escuro reprovava no juiz visual
+  // ("pequeno e com pouco contraste"). O cartão só é escuro no fundo escuro; no papel e no coral ele é claro.
+  const selo = SELO_CORES[fundo === 'escuro' || !CORES[fundo] ? 'escuro' : 'claro'];
   const dest = { escuro: 'color:var(--acento)', papel: 'text-decoration:underline;text-decoration-color:#FF7A50;text-decoration-thickness:.1em;text-underline-offset:.12em;text-decoration-skip-ink:none', coral: 'text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.12em' }[fundo] ?? 'color:var(--acento)';
   return `
 ${fontes()}
@@ -107,7 +110,7 @@ h1{font-weight:800;letter-spacing:-.035em;line-height:1.03;font-size:var(--fs,11
 .cartao{background:var(--card);border:2px solid var(--linha);border-radius:26px;padding:34px 40px 16px;color:var(--fg)}
 .cartao.grande{transform:rotate(-2deg);box-shadow:0 30px 60px -20px rgba(0,0,0,.45);padding:44px 48px 22px}
 .cartao.grande .linha{font-size:42px;padding:26px 0}
-.exemplo{font-size:24px;font-weight:700;letter-spacing:.12em;color:var(--fraco);margin-bottom:12px}
+.exemplo{display:inline-block;align-self:flex-start;font-size:26px;font-weight:800;letter-spacing:.08em;line-height:1;padding:10px 20px;border-radius:999px;background:${selo.fundo};color:${selo.texto};margin-bottom:16px}
 .linha{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px 0;border-top:2px solid var(--linha);font-size:36px}
 .exemplo+.linha{border-top:0}
 .selo{font-size:28px;font-weight:700;padding:8px 22px;border-radius:999px;white-space:nowrap}

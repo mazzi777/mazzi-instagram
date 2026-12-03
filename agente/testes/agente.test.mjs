@@ -301,14 +301,19 @@ test('revisão final (G7 + G9b): calibração das notas, CFM só com trecho real
   const limites = config.checagens.editor;
   const rev = (resposta, extra = {}) => checarRevisao([], { juiz: async () => ({ problemas: [], sugestoes: [], cfm: [], ...resposta }), texto: 'A ficha avisa a alergia. Resultado natural garantido.', item: it, limites, ...extra });
   assert.equal((await rev({ notas: notas(8) })).ok, true);
-  // Calibração do ensaio de 12/11: um critério morno (6) passa; dois reprovam; qualquer um abaixo de 5 reprova.
+  // Régua de 03/12/2026: nada abaixo de 6 e média mínima 6,4. Dois mornos (6) com o resto bom passam; média 6,2 reprova.
   assert.equal((await rev({ notas: { ...notas(7), novidade: 6 } })).ok, true);
-  const dois = await rev({ notas: { ...notas(8), original: 6, humano: 6 }, sugestoes: [{ criterio: 'humano', imagem: 1, motivo: '"falta 30 dias" sem concordância' }] });
-  assert.equal(dois.ok, false);
-  assert.match(dois.motivos.join('\n'), /editor \(humano 6\/10, imagem 1\): "falta 30 dias"/);
-  assert.equal((await rev({ notas: { ...notas(9), original: 4 } })).ok, false);
-  // Problema de imagem (G7) reprova sozinho, com nota boa.
-  assert.match((await rev({ notas: notas(9), problemas: [{ imagem: 2, problema: 'texto cortado' }] })).motivos[0], /visual \(imagem 2\): texto cortado/);
+  assert.equal((await rev({ notas: { ...notas(8), original: 6, humano: 6 } })).ok, true);
+  const morna = await rev({ notas: { ...notas(6), clareza: 7 }, sugestoes: [{ criterio: 'humano', imagem: 1, motivo: '"falta 30 dias" sem concordância' }] });
+  assert.equal(morna.ok, false);
+  assert.match(morna.motivos.join('\n'), /editor \(humano 6\/10, imagem 1\): "falta 30 dias"/);
+  assert.equal((await rev({ notas: { ...notas(9), original: 5 } })).ok, false);
+  // Problema de imagem (G7) bloqueante reprova sozinho, com nota boa; o que o juiz marca como aceitável só vira aviso.
+  assert.match((await rev({ notas: notas(9), problemas: [{ imagem: 2, problema: 'texto cortado', bloqueia: true }] })).motivos[0], /visual \(imagem 2\): texto cortado/);
+  assert.match((await rev({ notas: notas(9), problemas: [{ imagem: 2, problema: 'texto cortado' }] })).motivos[0], /texto cortado/, 'sem o campo, conta como bloqueante');
+  const aviso = await rev({ notas: notas(9), problemas: [{ imagem: 1, problema: 'selo EXEMPLO legível, porém discreto', bloqueia: false }] });
+  assert.equal(aviso.ok, true);
+  assert.equal(aviso.notas.visual_avisos, 1);
   // CFM: só trecho que existe no texto; "nenhum problema" e paráfrase não reprovam; restaurante ignora.
   assert.match((await rev({ notas: notas(9), cfm: [{ trecho: 'resultado natural garantido', motivo: 'promessa' }] })).motivos[0], /ética médica \(CFM\)/);
   assert.equal((await rev({ notas: notas(9), cfm: [{ trecho: 'Nenhum problema encontrado', motivo: 'ok' }] })).ok, true);

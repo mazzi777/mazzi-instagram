@@ -300,7 +300,7 @@ Mais limites da API que o agente respeita: a API não aceita figurinha nem filtr
 
 - Peças **já renderizadas e aprovadas** em `reserva/<id>/`, de temas que não envelhecem (dores do dia a dia, "como funciona", passo a passo).
 - Mínimo de 6 (2 de cada formato de feed + 2 conjuntos de stories). O agente repõe no semanal.
-- Antes de usar, a peça passa de novo por G1, G2 e G6 contra a base **atual**. A mesma peça não volta ao ar em menos de 90 dias.
+- Antes de usar, a peça passa de novo por G1, G2 e G6 contra a base **atual**. A mesma peça não volta ao ar em menos de 21 dias (era 90 até 03/12/2026; o banco de 12 peças esgotava em um mês).
 - Usar a reserva **não é alerta**: entra no relatório. Vira issue se o banco ficar com menos de 3 peças válidas ou se 2 horários seguidos ficarem sem post.
 
 ---

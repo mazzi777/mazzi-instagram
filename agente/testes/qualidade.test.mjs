@@ -12,7 +12,7 @@ import { motivosDoEditor } from '../checagens/editor.mjs';
 import { CONCRETOS } from '../lib/texto.mjs';
 import { usoDasFuncoes, promptPlano, planejarSemana } from '../etapas/planejar.mjs';
 import { produzirPeca, produzirPendentes, encherReserva, criarRegistro, pautasRecusadas } from '../orquestrador.mjs';
-import { guardar, situacao, motivosParaNaoUsar, lerReserva, pautasEvergreen, escolherPautas } from '../reserva.mjs';
+import { guardar, situacao, motivosParaNaoUsar, lerReserva, pautasEvergreen, escolherPautas, INTERVALO_DIAS } from '../reserva.mjs';
 import { avisosDaReserva } from '../agente.mjs';
 import { lerProduto } from '../checagens/fatos.mjs';
 import { dataMais } from '../../publicar/validar.mjs';
@@ -112,7 +112,7 @@ test('qualidade 3: gancho repetido das últimas semanas e peça genérica reprov
   const generico = { notas: { original: 4, humano: 6, marca: 7, novidade: 4, clareza: 7 }, sugestoes: [{ criterio: 'novidade', imagem: 1, motivo: 'repete o ângulo do papel que some' }] };
   const m = motivosDoEditor(generico, config.checagens.editor);
   assert.ok(m.length && /novidade 4/.test(m[0]));
-  assert.deepEqual(config.checagens.editor, { minimoCriterio: 5, maxAbaixoDe7: 1, pisos: { clareza: 6, humano: 6, novidade: 6 } }, 'os limites do editor não mudaram');
+  assert.deepEqual(config.checagens.editor, { minimoCriterio: 6, minimoMedia: 6.4 }, 'os limites do editor não mudaram sem decisão (03/12/2026: nada abaixo de 6 e média 6,4)');
 });
 
 // 4. Específica e correta passa pelo caminho real (texto, direção de arte, validador do publicador, editor).
@@ -190,10 +190,11 @@ function bancoCom(pecas) {
 }
 
 // 7. Descanso de 90 dias.
-test('qualidade 7: peça do banco usada há menos de 90 dias não volta; com 90, volta', () => {
+test('qualidade 7: peça do banco usada há menos de INTERVALO_DIAS (21) não volta; com 21, volta', () => {
+  assert.equal(INTERVALO_DIAS, 21, 'descanso da reserva decidido em 03/12/2026');
   const [r] = lerReserva(bancoCom([{}]));
-  assert.deepEqual(motivosParaNaoUsar({ ...r, usada_em: [dataMais(HOJE, -89)] }, { produto, hoje: HOJE }).length, 1);
-  assert.deepEqual(motivosParaNaoUsar({ ...r, usada_em: [dataMais(HOJE, -90)] }, { produto, hoje: HOJE }), []);
+  assert.deepEqual(motivosParaNaoUsar({ ...r, usada_em: [dataMais(HOJE, -20)] }, { produto, hoje: HOJE }).length, 1);
+  assert.deepEqual(motivosParaNaoUsar({ ...r, usada_em: [dataMais(HOJE, -21)] }, { produto, hoje: HOJE }), []);
 });
 
 // 8. Reprovada não entra no banco nem conta como válida.
@@ -202,7 +203,7 @@ test('qualidade 8: reposição reprovada não entra no banco e fica registrada c
   const saida = tmp();
   const ruim = { ...retornosBom, gancho: 'Abriu o sistema e não sabe por onde começar?', slides: [{ ...retornosBom.slides[0], titulo: 'Abriu o sistema e não sabe por onde começar?' }, ...retornosBom.slides.slice(1)] };
   const cerebro = cerebroFalso({ conteudos: [ruim] });
-  const feitas = await encherReserva({ banco, maximo: 3, raiz: RAIZ, saida, semana: SEMANA, produto, config, cerebro, usados: [], hoje: HOJE, registrar: criarRegistro(saida), capturar: capturaFalsa });
+  const feitas = await encherReserva({ banco, maximo: 3, raiz: RAIZ, saida, semana: SEMANA, produto, config, cerebro, usados: [], hoje: HOJE, registrar: criarRegistro(saida, () => new Date(`${HOJE}T12:00:00Z`)), capturar: capturaFalsa });
   assert.equal(feitas.length, 3);
   assert.ok(feitas.every((f) => f.status === 'pulada'));
   assert.equal(new Set(feitas.map((f) => f.tema)).size, 3, 'três pautas diferentes na mesma rodada');
@@ -354,3 +355,17 @@ async function escreverPedido(item) {
   await escreverPeca({ raiz: RAIZ, item, produto, config, cerebro: { pedir: async (q) => { pedido = q; return retornosBom; } }, motivosAnteriores: [], anterior: null, usados: [], hoje: HOJE });
   return pedido;
 }
+
+// 03/12/2026: o editor aceita peça "boa o bastante" (nada abaixo de 6, média 6,4) e continua barrando a fraca.
+test('qualidade 11: régua do editor de 03/12 (nada abaixo de 6 e média mínima 6,4)', () => {
+  const r = (n) => ({ notas: Object.fromEntries(['original', 'humano', 'marca', 'novidade', 'clareza'].map((c, i) => [c, n[i]])), sugestoes: [] });
+  const lim = config.checagens.editor;
+  assert.deepEqual(motivosDoEditor(r([6, 7, 7, 6, 7]), lim), [], '2026-11-30/A (média 6,6): passa agora');
+  assert.deepEqual(motivosDoEditor(r([6, 6, 7, 6, 7]), lim), [], 'média 6,4 exata passa');
+  const media = motivosDoEditor(r([6, 6, 6, 6, 7]), lim);
+  assert.ok(media.length && /média 6\.2/.test(media[0]) && /média mínima 6\.4/.test(media[0]), media.join('; '));
+  assert.ok(motivosDoEditor(r([9, 9, 9, 5, 9]), lim).length, 'novidade 5 não passa, mesmo com média alta');
+  // A régua antiga (sem minimoMedia) continua funcionando para o ensaio forçado.
+  assert.ok(motivosDoEditor(r([6, 6, 7, 7, 7]), { minimoCriterio: 5, maxAbaixoDe7: 1 }).length);
+  assert.deepEqual(motivosDoEditor(r([6, 7, 7, 7, 7]), { minimoCriterio: 5, maxAbaixoDe7: 1 }), []);
+});

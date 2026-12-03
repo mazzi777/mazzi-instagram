@@ -4,7 +4,7 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig, staticFile } from 'remotion';
 import { loadFont } from '@remotion/fonts';
-import { AREA, geometriaHub, geometriaEncaixe, ANEL, layoutContador } from './geometria.mjs';
+import { AREA, geometriaHub, geometriaEncaixe, ANEL, layoutContador, ATO_COR, tamanhoAtoCor } from './geometria.mjs';
 import { nomeDoCartao, SELO_CORES } from '../../lib/exemplo.mjs';
 import { COR, ATOS, tw, mola, SAI, ENTRA_SAI, useCena, naBatida, Fundo, Camera, Rabisco, Icone, TituloCinetico, Rotulo, MarcaMazzi, linhasEstimadas, tamanhoQueCabe } from './base.jsx';
 
@@ -395,17 +395,18 @@ export function Orbita({ tela, destaque, icones, ramo }) {
 // 11. ATO DE COR: fundo coral inteiro, tipografia enorme, uma palavra por batida (a virada "mas tem jeito").
 export function AtoCor({ tela, destaque }) {
   const f = useCurrentFrame();
-  const palavras = tela.split(/\s+/);
+  const palavras = tela.split(/\s+/).filter(Boolean);
+  const tam = tamanhoAtoCor(palavras);
   return (
     <Camera>
       <Fundo />
       <div style={{ position: 'absolute', left: -80, top: 900, width: 1300, height: 360, background: 'rgba(255,255,255,0.12)', transform: `rotate(-9deg) translateX(${tw(f, 0, 20, -1300, 0)}px)` }} />
-      <div style={{ position: 'absolute', left: 84, top: 330, width: 820, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ position: 'absolute', left: 84, top: 330, width: ATO_COR.largura, display: 'flex', flexDirection: 'column' }}>
         {palavras.map((p, i) => {
           const q = naBatida(i);
           const v = tw(f, q, q + 5, 0, 1);
           const eDest = destaque && destaque.toLowerCase().includes(p.toLowerCase().replace(/[.,!?]/g, ''));
-          return <div key={i} style={{ overflow: 'hidden' }}><div style={{ fontSize: palavras.length > 4 ? 120 : 168, fontWeight: 900, lineHeight: 0.95, letterSpacing: '-0.06em', color: eDest ? COR.papel : COR.grafite, transform: `translateY(${(1 - v) * 110}%)` }}>{p}</div></div>;
+          return <div key={i} style={{ overflow: 'hidden' }}><div style={{ fontSize: tam, fontWeight: 900, lineHeight: 0.95, letterSpacing: '-0.06em', color: eDest ? COR.papel : COR.grafite, transform: `translateY(${(1 - v) * 110}%)` }}>{p}</div></div>;
         })}
       </div>
     </Camera>

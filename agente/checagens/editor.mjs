@@ -4,13 +4,13 @@
 // Reprova: qualquer problema visual; nota de editor abaixo do mínimo; trecho de CFM que exista de fato no texto de
 // uma peça de clínica. O laço regera com os motivos e, esgotado, usa o banco reserva. Erro do juiz reprova.
 import { z } from 'zod';
-import { TAREFA_JUIZ_VISUAL } from './visual.mjs';
+import { TAREFA_JUIZ_VISUAL, ProblemaVisual, separarVisuais } from './visual.mjs';
 import { dobrar } from '../lib/texto.mjs';
 
 export const CRITERIOS_EDITOR = ['original', 'humano', 'marca', 'novidade', 'clareza'];
 
 export const RevisaoFinal = z.object({
-  problemas: z.array(z.object({ imagem: z.number().int().min(1), problema: z.string().min(3) })),
+  problemas: z.array(ProblemaVisual),
   notas: z.object(Object.fromEntries(CRITERIOS_EDITOR.map((c) => [c, z.number().int().min(0).max(10)]))),
   sugestoes: z.array(z.object({ criterio: z.enum(CRITERIOS_EDITOR), imagem: z.number().int().min(1).nullable(), motivo: z.string().min(3) })),
   cfm: z.array(z.object({ trecho: z.string().min(3), motivo: z.string().min(3) })),
@@ -77,18 +77,28 @@ export function trechoNaPeca(trecho, texto) {
 
 /**
  * Motivos de editor a partir das notas: reprova se algum critério ficar abaixo do piso (`minimoCriterio`, ou o piso
- * próprio do critério em `pisos`) ou se mais de `maxAbaixoDe7` critérios ficarem abaixo de 7 (calibrado no ensaio de
- * 12/11/2026, ver checagens/calibracao.md; clareza, humano e novidade têm piso 6: peça confusa, com voz de robô ou repetida não vai ao ar).
+ * próprio do critério em `pisos`), se a média ficar abaixo de `minimoMedia` (quando houver) ou se mais de
+ * `maxAbaixoDe7` critérios ficarem abaixo de 7 (quando houver).
+ * Até 03/12/2026 a regra era "no máximo 1 abaixo de 7" (ensaio de 12/11, checagens/calibracao.md): com o juiz dando
+ * média 6,2, passavam 5 de 41 avaliações e o banco reserva esgotou. Desde então: nenhum critério abaixo de 6 e média
+ * mínima 6,4 (15 de 41 no mesmo histórico). Peça confusa, com voz de robô ou repetida (nota 5 ou menos) continua fora.
  */
-export function motivosDoEditor(r, { minimoCriterio, maxAbaixoDe7, pisos = {} }) {
+export function motivosDoEditor(r, { minimoCriterio, maxAbaixoDe7, minimoMedia, pisos = {} }) {
   const media = CRITERIOS_EDITOR.reduce((s, c) => s + r.notas[c], 0) / CRITERIOS_EDITOR.length;
   const baixos = CRITERIOS_EDITOR.filter((c) => r.notas[c] < Math.max(minimoCriterio, pisos[c] ?? 0));
   const mornos = CRITERIOS_EDITOR.filter((c) => r.notas[c] < 7);
-  if (!baixos.length && mornos.length <= maxAbaixoDe7) return [];
+  const mornosDemais = maxAbaixoDe7 != null && mornos.length > maxAbaixoDe7;
+  const mediaBaixa = minimoMedia != null && media < minimoMedia - 1e-9;
+  if (!baixos.length && !mornosDemais && !mediaBaixa) return [];
   // Volta para o redator o que dá para consertar: as sugestões dos critérios mais fracos.
   const fracos = baixos.length ? baixos : mornos;
   const ditas = r.sugestoes.filter((s) => fracos.includes(s.criterio)).map((s) => `editor (${s.criterio} ${r.notas[s.criterio]}/10${s.imagem ? `, imagem ${s.imagem}` : ''}): ${s.motivo}`);
-  const cabeca = `editor: peça abaixo do mínimo (${CRITERIOS_EDITOR.map((c) => `${c} ${r.notas[c]}`).join(', ')}; média ${media.toFixed(1)}; aceita no máximo ${maxAbaixoDe7} critério abaixo de 7 e nenhum abaixo de ${minimoCriterio})`;
+  const regra = [
+    ...(minimoMedia != null ? [`média mínima ${minimoMedia}`] : []),
+    ...(maxAbaixoDe7 != null ? [`no máximo ${maxAbaixoDe7} critério abaixo de 7`] : []),
+    `nenhum abaixo de ${minimoCriterio}`,
+  ].join(', ');
+  const cabeca = `editor: peça abaixo do mínimo (${CRITERIOS_EDITOR.map((c) => `${c} ${r.notas[c]}`).join(', ')}; média ${media.toFixed(1)}; aceita com ${regra})`;
   return [cabeca, ...ditas];
 }
 
@@ -109,14 +119,14 @@ AS ÚLTIMAS PEÇAS DO PERFIL (para "novidade"):
 ${resumoRecentes(recentes)}`;
   try {
     const r = await juiz(tarefa, pedido, imagens);
-    const visuais = r.problemas.map((p) => `visual (imagem ${p.imagem}): ${p.problema}`);
+    const { bloqueiam: visuais, avisos } = separarVisuais(r.problemas);
     const editor = motivosDoEditor(r, limites);
     // CFM: conta o trecho que está na peça (igual ou quase); "nenhum problema" e invenção do juiz não reprovam,
     // mas o número de descartados fica no registro (notas.cfm_descartados) para conferir depois.
     const lidos = item.ramo === 'clinica' ? r.cfm : [];
     const validos = lidos.filter((c) => trechoNaPeca(c.trecho, texto));
     const cfm = validos.map((c) => `ética médica (CFM) em "${c.trecho}": ${c.motivo}`);
-    const notas = { ...Object.fromEntries(CRITERIOS_EDITOR.map((c) => [`editor_${c}`, r.notas[c]])), ...(lidos.length > validos.length ? { cfm_descartados: lidos.length - validos.length } : {}) };
+    const notas = { ...Object.fromEntries(CRITERIOS_EDITOR.map((c) => [`editor_${c}`, r.notas[c]])), ...(lidos.length > validos.length ? { cfm_descartados: lidos.length - validos.length } : {}), ...(avisos.length ? { visual_avisos: avisos.length } : {}) };
     const motivos = [...visuais, ...editor, ...cfm];
     return { ok: motivos.length === 0, motivos, visuais, editor: [...editor, ...cfm], notas };
   } catch (e) {
