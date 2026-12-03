@@ -239,11 +239,11 @@ test('reserva: guarda, conta o que falta para o mínimo e não guarda dia/horár
   assert.deepEqual(st.faltam.sort(), ['carrossel', 'reel', 'reel', 'stories', 'stories']);
 });
 
-test('reserva: revalida contra a base atual, palavras proibidas e a regra dos 90 dias', () => {
+test('reserva: revalida contra a base atual, palavras proibidas e o descanso de 21 dias', () => {
   const [r] = lerReserva(bancoComCarrossel());
   assert.deepEqual(motivosParaNaoUsar(r, { produto, hoje: HOJE }), []);
-  assert.match(motivosParaNaoUsar({ ...r, usada_em: ['2026-10-01'] }, { produto, hoje: HOJE }).join(), /90 dias/);
-  assert.deepEqual(motivosParaNaoUsar({ ...r, usada_em: ['2026-08-01'] }, { produto, hoje: HOJE }), []);
+  assert.match(motivosParaNaoUsar({ ...r, usada_em: ['2026-10-25'] }, { produto, hoje: HOJE }).join(), /21 dias/);
+  assert.deepEqual(motivosParaNaoUsar({ ...r, usada_em: ['2026-10-24'] }, { produto, hoje: HOJE }), []);
   assert.match(motivosParaNaoUsar({ ...r, fatos: ['fiscal.nfce'] }, { produto, hoje: HOJE }).join(), /não está mais no ar/);
   assert.ok(motivosParaNaoUsar({ ...r, legenda: 'A partir de R$ 99 por mês' }, { produto, hoje: HOJE }).length > 0);
 });

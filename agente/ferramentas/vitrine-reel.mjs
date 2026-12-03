@@ -23,6 +23,7 @@ export const AMOSTRAS = [
   { nome: 'papel-bebidas', tipo: 'papel', ato: 'claro', dados: { tela: 'Caderno x Mazzi', rabiscos: ['coca 2L?', 'contar sexta', 'faltou guaraná'], cartao: { titulo: 'Bebidas (exemplo)', linhas: [{ rotulo: 'Guaraná 2L', selo: 'mínimo', tom: 'aviso' }] } } },
   { nome: 'painel-vendas', tipo: 'painel', ato: 'escuro', dados: { tela: 'Vendas menos compras', titulo: 'Semana', linhas: [{ rotulo: 'Vendas', selo: 'R$ 8.420', tom: 'ok' }, { rotulo: 'Compras', selo: 'R$ 5.100', tom: 'neutro' }] } },
   { nome: 'celular-lembrete', tipo: 'celular', ato: 'escuro', dados: { tela: 'O lembrete sai pronto', contato: 'Clínica Bela', mensagens: [{ lado: 'negocio', texto: 'Oi, Ana! Amanhã, 14h. Confirma?' }, { lado: 'cliente', texto: 'Confirmo!' }] } },
+  { nome: 'ato-palavra-longa-coral', tipo: 'ato', ato: 'coral', dados: { tela: 'Lucro bruto aproximado', destaque: 'aproximado' } },
 ];
 
 const QUADROS = 90; // cada cena tem 3 s; o quadro capturado é o 70 (animação de entrada pronta, longe da saída)

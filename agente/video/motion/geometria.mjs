@@ -87,3 +87,13 @@ export function layoutContador({ rotulo = '', valor, total, sufixo = '' }) {
   }
   return { cabe: false, numero: 56, total: 25, rotulo: 22, linhas: quebrar(rotulo.toUpperCase(), 14).slice(0, 2), topo: ANEL.cy - 120, altura: 240, caixas: [] };
 }
+
+// Ato de cor (uma palavra por linha, tipografia enorme): a palavra mais longa precisa caber na largura, senão o
+// overflow da linha corta a última letra (28/11/2026: "aproximado" virou "aproximad" a 168 px em 820 px).
+// 0,62 em por letra é conservador para a Inter 900 com letter-spacing -0,06em, contando a pontuação.
+export const ATO_COR = { largura: 820, porLetra: 0.62, minimo: 72 };
+export function tamanhoAtoCor(palavras) {
+  const base = palavras.length > 4 ? 120 : 168;
+  const maior = Math.max(1, ...palavras.map((p) => p.length));
+  return Math.max(ATO_COR.minimo, Math.min(base, Math.floor(ATO_COR.largura / (maior * ATO_COR.porLetra))));
+}

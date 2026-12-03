@@ -1,6 +1,6 @@
 // Banco reserva (evergreen) (SPEC 8.5): peças prontas e aprovadas, de temas que não envelhecem, para quando a peça
 // da semana reprova. Antes de usar, revalida SEM o Claude (pode ser justamente o Claude que está fora):
-// palavras proibidas, funções ainda no ar na base, arquivos e formato. Mesma peça só volta depois de 90 dias.
+// palavras proibidas, funções ainda no ar na base, arquivos e formato. Mesma peça só volta depois de INTERVALO_DIAS (21 dias).
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { validarPeca, dataMais } from '../publicar/validar.mjs';
@@ -12,7 +12,9 @@ import { ffprobe } from './ferramentas/binarios.mjs';
 export const MINIMO = { carrossel: 2, reel: 2, stories: 2 };
 export const ALERTA = 3;
 export const TETO_BANCO = 16;
-const INTERVALO_DIAS = 90;
+// 21 dias (03/12/2026, decisão do Matheus): com 90, o banco de 12 peças esgotou em um mês, e com o alcance de hoje
+// (3 a 7 contas por post) a repetição não aparece para ninguém.
+export const INTERVALO_DIAS = 21;
 // O que pode ocupar o lugar de quê (imagem única e carrossel têm a mesma medida).
 const SUBSTITUTOS = { carrossel: ['carrossel', 'imagem'], imagem: ['imagem', 'carrossel'], reel: ['reel'], stories: ['stories'] };
 
@@ -46,7 +48,7 @@ export function situacao(raiz, { produto, hoje }) {
   // Peças no visual novo (guia/direcao-de-arte.md, 12/11/2026): o banco se renova até ter o mínimo delas; as antigas
   // continuam valendo como última opção.
   const novas = uteis.filter((r) => r.visual);
-  // Conta as peças novas que existem (mesmo as em descanso de 90 dias): senão o banco reencheria toda semana.
+  // Conta as peças novas que existem (mesmo as em descanso de INTERVALO_DIAS): senão o banco reencheria toda semana.
   // Teto: com TETO_BANCO peças no total, não produz mais (o repositório não cresce sem fim). Alterna os formatos.
   const todasNovas = lerReserva(raiz).filter((r) => r.visual);
   const deCada = Object.entries(MINIMO).map(([t, min]) => [t, Math.max(0, min - todasNovas.filter((r) => SUBSTITUTOS[t].includes(r.tipo)).length)]);
