@@ -1,0 +1,14 @@
+{
+ "semana": "2026-W49",
+ "teto_usd": 8,
+ "chamadas": [
+  {
+   "em": "2026-12-04T09:56:41.020Z",
+   "etapa": "planejar",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0,
+   "entrada": 0,
+   "saida": 0
+  }
+ ]
+}
