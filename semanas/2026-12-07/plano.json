@@ -1,0 +1,146 @@
+{
+  "semana": "2026-12-07",
+  "criado_em": "2026-12-04",
+  "tentativas": 1,
+  "pecas": [
+    {
+      "dia": "2026-12-07",
+      "horario": "18:40",
+      "tipo": "carrossel",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Agenda do dia no celular, por profissional",
+      "angulo": "Segunda 8h, a dona abre a agenda no celular e quer saber qual profissional está sem horário. Mostra os chips de profissional e o botão Agendar em linha. Gancho: \"Segunda 8h: qual profissional está sem horário?\". Fecha com chamada pro WhatsApp.",
+      "fatos": [
+        "clin.agenda-dia-celular",
+        "clin.agenda"
+      ],
+      "exploracao": false,
+      "id": "A",
+      "situacao": "reserva"
+    },
+    {
+      "dia": "2026-12-08",
+      "horario": "07:40",
+      "tipo": "stories",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Caixa fechou com diferença, sexta à noite",
+      "angulo": "Sexta, fim do turno: o dono conta o dinheiro e não bate. O fechamento do caixa mostra a diferença, com sangria e pagamento dividido registrados. Gancho: \"Sexta: o caixa fechou com diferença?\". Fecha pedindo pra responder no story.",
+      "fatos": [
+        "rest.caixa"
+      ],
+      "exploracao": false,
+      "id": "S1"
+    },
+    {
+      "dia": "2026-12-09",
+      "horario": "18:40",
+      "tipo": "reel",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Vendas menos compras no fim do mês",
+      "angulo": "Último dia do mês, o dono do self-service soma as notas de compra na calculadora. O relatório mostra vendas, compras e lucro bruto aproximado (vendas menos compras), em cartão EXEMPLO. Sem prometer lucro, sem custo por prato. Gancho: \"Entrou muito no caixa. Sobrou quanto depois das compras?\".",
+      "fatos": [
+        "rest.relatorios"
+      ],
+      "exploracao": false,
+      "id": "B"
+    },
+    {
+      "dia": "2026-12-10",
+      "horario": "20:40",
+      "tipo": "carrossel",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "convite",
+      "tema": "Primeiros passos até a primeira venda",
+      "angulo": "O dono de marmitaria recebeu o convite pelo WhatsApp e abriu a conta. A lista curta de primeiros passos leva até a primeira venda, cada passo abre a tela e fica pronto sozinho. Gancho: \"Primeiro pedido e ninguém te mostrou por onde ir?\".",
+      "fatos": [
+        "rest.primeiros-passos"
+      ],
+      "exploracao": false,
+      "id": "C"
+    },
+    {
+      "dia": "2026-12-10",
+      "horario": "20:40",
+      "tipo": "stories",
+      "ramo": "comum",
+      "objetivo": "conversa",
+      "conteudo": "opiniao",
+      "tema": "Cada cargo vê só o que precisa",
+      "angulo": "Opinião: a recepcionista não precisa ver tudo da clínica. Cada pessoa vê só o que o cargo permite, e as ações importantes ficam registradas. Pede resposta no story: quem vê o quê na sua equipe?",
+      "fatos": [
+        "comum.equipe-cargos"
+      ],
+      "exploracao": false,
+      "id": "S2"
+    },
+    {
+      "dia": "2026-12-11",
+      "horario": "18:40",
+      "tipo": "imagem",
+      "ramo": "clinica",
+      "objetivo": "alcance",
+      "conteudo": "ensina",
+      "tema": "Lista de retornos na sexta",
+      "angulo": "Sexta à tarde, a clínica separa quem deveria voltar e quando. Cartão EXEMPLO da lista de retornos com três linhas. Pede pra salvar pra conferir na sexta que vem. Gancho: \"Sua lista de retornos mora no caderno?\".",
+      "fatos": [
+        "clin.retornos"
+      ],
+      "exploracao": true,
+      "id": "D"
+    },
+    {
+      "dia": "2026-12-12",
+      "horario": "07:40",
+      "tipo": "stories",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Preço do quilo por dia da semana na balança",
+      "angulo": "Sábado 11h, fila na balança: o preço do quilo de sábado já está configurado por dia da semana, e a tela para o cliente mostra o valor. O caixa lê o código do ticket e o valor entra sozinho. Fecha com chamada pro WhatsApp.",
+      "fatos": [
+        "rest.balanca"
+      ],
+      "exploracao": false,
+      "id": "S3"
+    },
+    {
+      "dia": "2026-12-12",
+      "horario": "20:40",
+      "tipo": "reel",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Antes e depois lado a lado na ficha",
+      "angulo": "A dona procura no celular a foto do antes de uma paciente e não acha. Na ficha, as fotos ficam guardadas lado a lado ou com controle deslizante. Cartão EXEMPLO sem foto real, sem prometer resultado. Gancho: \"A foto do antes sumiu no celular?\".",
+      "fatos": [
+        "clin.antes-depois",
+        "clin.fichas"
+      ],
+      "exploracao": true,
+      "id": "E"
+    },
+    {
+      "dia": "2026-12-13",
+      "horario": "20:40",
+      "tipo": "stories",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "convite",
+      "tema": "Primeiros passos até o primeiro agendamento",
+      "angulo": "Domingo à noite, a dona pensa em começar a semana com a clínica no sistema. A lista curta leva até o primeiro agendamento e cada passo fica pronto sozinho quando o dado existe. Pede pra chamar no WhatsApp (link na bio).",
+      "fatos": [
+        "clin.primeiros-passos"
+      ],
+      "exploracao": false,
+      "id": "S4"
+    }
+  ],
+  "porque": "Quatro posts de feed no ramo certo de peso: carrossel clínica segue forte (1,65), mas a semana tem dois carrosséis e dois reels, com clínica e restaurante nos dois. Quatro conversa e um alcance (a imagem de retornos). Horário 18:40 ou 20:40 (os de melhor peso); 11:40 ficou de fora e 07:40 só nos stories. Prioriza funções com 0 ou 1 uso: agenda-dia-celular, primeiros-passos (clínica e restaurante), relatórios, retornos, antes e depois, equipe e cargos. Evita o ângulo de papel que se perde e vai para a rotina de abrir a agenda, a conta do fim do mês e a opinião sobre cargos. Exploração: a imagem de retornos e o reel de antes e depois. Stories em 5 dias distintos (8, 10, 12 e 13, mais o do dia 10), dentro da faixa. Ganchos medidos, todos acima de 70."
+}

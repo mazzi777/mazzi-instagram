@@ -9,6 +9,102 @@
    "custo_usd": 0,
    "entrada": 0,
    "saida": 0
+  },
+  {
+   "em": "2026-12-04T22:01:28.151Z",
+   "etapa": "planejar",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.13641,
+   "entrada": 59708,
+   "saida": 4550
+  },
+  {
+   "em": "2026-12-04T22:01:46.430Z",
+   "etapa": "escrever:carrossel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.10339,
+   "entrada": 54711,
+   "saida": 2111
+  },
+  {
+   "em": "2026-12-04T22:01:52.249Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00146,
+   "entrada": 4046,
+   "saida": 931
+  },
+  {
+   "em": "2026-12-04T22:01:55.505Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00223,
+   "entrada": 4118,
+   "saida": 2339
+  },
+  {
+   "em": "2026-12-04T22:02:07.472Z",
+   "etapa": "escrever:carrossel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.05516,
+   "entrada": 59405,
+   "saida": 1763
+  },
+  {
+   "em": "2026-12-04T22:02:11.403Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00073,
+   "entrada": 4051,
+   "saida": 605
+  },
+  {
+   "em": "2026-12-04T22:02:15.787Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00153,
+   "entrada": 4124,
+   "saida": 2220
+  },
+  {
+   "em": "2026-12-04T22:02:23.972Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.08283,
+   "entrada": 18810,
+   "saida": 731
+  },
+  {
+   "em": "2026-12-04T22:02:42.727Z",
+   "etapa": "escrever:carrossel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.0656,
+   "entrada": 40374,
+   "saida": 2605
+  },
+  {
+   "em": "2026-12-04T22:02:46.564Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00071,
+   "entrada": 4059,
+   "saida": 559
+  },
+  {
+   "em": "2026-12-04T22:02:53.502Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00185,
+   "entrada": 4133,
+   "saida": 2718
+  },
+  {
+   "em": "2026-12-04T22:03:00.773Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06918,
+   "entrada": 18819,
+   "saida": 723
   }
  ]
 }
