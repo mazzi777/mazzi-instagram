@@ -2,6 +2,7 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 05/12/2026 · PUBLICADO · stories (S3, 4 arquivo(s)) · clinica · o alerta de alergia na ficha · "Paciente avisou da alergia. Cadê o alerta na ficha?" · ids 18141629272644378, 18110482895344262, 17983033854135884, 17873061390658933 · via API da Meta
 - 04/12/2026 · PUBLICADO · carrossel (C, 7 arquivo(s)) · clinica · em que sessão do pacote a paciente está · "Sua paciente pergunta da sessão e o caderno some?" · ids 17997938999848869 · via API da Meta
 - 04/12/2026 · PUBLICADO · stories (S2, 4 arquivo(s)) · clinica · o lote que vence primeiro · "Dois frascos na gaveta: qual vence antes?" · ids 18183103576446921, 18037527449913140, 18103364213406346, 18457656781192202 · via API da Meta
 - 01/12/2026 · PUBLICADO · stories (S1, 4 arquivo(s)) · comum · Esqueceu a senha: link pelo WhatsApp · "Segunda de manhã e a recepção sem senha?" · ids 17921594823467368, 18135743644794959, 18040381301850107, 18346703797278041 · via API da Meta
