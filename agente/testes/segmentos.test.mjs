@@ -491,3 +491,57 @@ test('revisão 7: aviso de "não pronta" num trecho aparado continua valendo par
     assert.match(r.recusadas[0].motivo, /não estar pronta/, abertura);
   }
 });
+
+// ---------------------------------------------------------------- consultório e pet (Ondas, PR IG)
+test('política: consultório e pet bloqueados (nome do ramo, profissão, hashtag), motivo sem o nome', () => {
+  for (const id of ['consultorio', 'pet']) {
+    assert.equal(SEGMENTOS[id].divulgar, false, id);
+    assert.equal(SEGMENTOS[id].ramo, null, id);
+    assert.equal(ramoLiberado(id), null, id);
+    assert.equal(motivoBloqueio(id), MOTIVO_BLOQUEIO, id);
+    assert.ok(Object.isFrozen(SEGMENTOS[id]) && Object.isFrozen(SEGMENTOS[id].termos) && Object.isFrozen(SEGMENTOS[id].sinais), id);
+  }
+  for (const t of ['Agenda para psicóloga', 'PSICÓLOGOS e psicólogas', 'gestão em psicologia', 'consultório de nutricionista', 'Fisioterapeutas', 'fonoaudióloga',
+    'Fonoaudiologia infantil', '#psicologia', '#nutricionistasp', '#fisioterapeutabrasil']) {
+    assert.deepEqual(segmentosBloqueadosNoTexto(t), ['consultorio'], t);
+  }
+  for (const t of ['Seu pet shop organizado', 'agenda de banho e tosa', 'PETS', 'petshop', 'clínica veterinária', 'Veterinários', 'avise o tutor', 'tutores',
+    '#pet', '#petshopsp', '#tosa', '#veterinariabrasil']) {
+    assert.deepEqual(segmentosBloqueadosNoTexto(t), ['pet'], t);
+  }
+  // Palavras que só começam ou terminam igual não contam.
+  for (const t of ['Petrópolis', 'competência', '#petrolina', 'tutorial', '#tosado', 'psicológico', 'nutrição', 'a clínica e o restaurante']) {
+    assert.deepEqual(segmentosBloqueadosNoTexto(t), [], t);
+  }
+  for (const t of ['Agenda da psicóloga sem conflito.', 'Banho e tosa com horário marcado. #petshop']) {
+    const m = palavrasProibidas(t);
+    assert.ok(m.some((x) => BLOQ.test(x)), t);
+    assert.ok(m.every((x) => !/psic|pet|tosa/i.test(x)), 'o motivo não nomeia o ramo');
+  }
+});
+
+test('política: sinais de consultório e pet (consultório, sessão de terapia, cachorro…) não reprovam peça de clínica', () => {
+  const casos = { consultorio: ['O consultório da clínica de estética', 'Consultórios com agenda cheia', 'Evolução clínica do procedimento'],
+    pet: ['Foto do cachorro da recepção', 'O gato da clínica', 'Ração'] };
+  for (const [id, textos] of Object.entries(casos)) {
+    for (const t of textos) {
+      assert.deepEqual(segmentosBloqueadosNoTexto(t), [], t);
+      assert.deepEqual(palavrasProibidas(t), [], t);
+      assert.deepEqual(segmentosBloqueadosNoTexto(t, SEGMENTOS, { comSinais: true }), [id], t);
+    }
+  }
+  // "vacina" já é barrada à parte (lista NUNCA); como sinal, vale no changelog.
+  assert.deepEqual(segmentosBloqueadosNoTexto('Vacina antirrábica', SEGMENTOS, { comSinais: true }), ['pet']);
+});
+
+test('changelog: seção do consultório ("Ramo consultório" ou profissão no título) ou do pet sai inteira; a da clínica que diz "consultório" segue', () => {
+  const secoes = [
+    { titulo: 'Ramo consultório: prontuário privado', texto: 'Cada profissional vê só as próprias evoluções.' },
+    { titulo: 'Psicólogas: agenda por sessão', texto: 'Sessões semanais.' },
+    { titulo: 'Pet: carteira de vacinação', texto: 'O tutor recebe a carteira do animal.' },
+    { titulo: 'Clínica: agenda por sala', texto: 'Cada consultório da clínica com a sua agenda.' },
+  ];
+  const r = separarSecoes(secoes);
+  assert.deepEqual(r.liberadas.map((s) => s.titulo), ['Clínica: agenda por sala']);
+  assert.deepEqual(r.bloqueadas.map((s) => s.titulo).sort(), ['Pet: carteira de vacinação', 'Psicólogas: agenda por sessão', 'Ramo consultório: prontuário privado']);
+});
