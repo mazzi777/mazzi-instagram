@@ -33,7 +33,8 @@
         "rest.caixa"
       ],
       "exploracao": false,
-      "id": "S1"
+      "id": "S1",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-09",

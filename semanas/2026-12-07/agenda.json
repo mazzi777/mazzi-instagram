@@ -27,6 +27,40 @@
       "dia": "2026-12-07",
       "horario": "18:40",
       "origem": "reserva"
+    },
+    {
+      "id": "S1",
+      "dia": "2026-12-08",
+      "horario": "07:40",
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-07-S1-01.jpg",
+        "2026-12-07-S1-02.jpg",
+        "2026-12-07-S1-03.jpg",
+        "2026-12-07-S1-04.jpg",
+        "2026-12-07-S1-05.jpg"
+      ],
+      "tema": "restaurante · Caixa fechou com diferença, sexta à noite",
+      "gancho": "Sexta: o caixa fechou com diferença?",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "rest.caixa"
+      ],
+      "tentativas": 1,
+      "visual": {
+        "layout": "pergunta",
+        "fundo": "papel",
+        "layouts": [
+          "pergunta",
+          "bilhete",
+          "cartao",
+          "manchete",
+          "frase"
+        ]
+      }
     }
   ]
 }
