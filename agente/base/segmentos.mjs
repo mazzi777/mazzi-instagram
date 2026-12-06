@@ -22,6 +22,21 @@ export const SEGMENTOS = Object.freeze({
   clinic: congelar({ ramo: 'clinica', divulgar: true, termos: ['clinica', 'clinicas'] }),
   restaurant: congelar({ ramo: 'restaurante', divulgar: true, termos: ['restaurante', 'restaurantes'] }),
   spa: congelar({ ramo: null, divulgar: false, termos: ['spa', 'spas', 'day spa', 'dayspa'], sinais: ['cabine', 'cabines', 'massagem', 'massagens', 'massoterapia', 'massoterapeuta'] }),
+  // Consultório (psicologia, nutrição, fisioterapia, fonoaudiologia) e pet: em desenvolvimento no aj-clinic, sem cliente.
+  // "consultório" é só sinal: clínica de estética também tem consultório.
+  consultorio: congelar({
+    ramo: null,
+    divulgar: false,
+    termos: ['psicologo', 'psicologa', 'psicologos', 'psicologas', 'psicologia', 'nutricionista', 'nutricionistas', 'fisioterapeuta', 'fisioterapeutas',
+      'fonoaudiologo', 'fonoaudiologa', 'fonoaudiologos', 'fonoaudiologas', 'fonoaudiologia'],
+    sinais: ['consultorio', 'consultorios', 'sessao de terapia', 'evolucao clinica'],
+  }),
+  pet: congelar({
+    ramo: null,
+    divulgar: false,
+    termos: ['pet', 'pets', 'petshop', 'pet shop', 'veterinaria', 'veterinarias', 'veterinario', 'veterinarios', 'banho e tosa', 'tosa', 'tutor', 'tutores'],
+    sinais: ['vacina antirrabica', 'cachorro', 'gato', 'racao'],
+  }),
 });
 
 /** Motivo público (registro, issue, prompt de correção): não nomeia o ramo. */

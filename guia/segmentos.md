@@ -15,7 +15,11 @@ Existir no código, ter migration, documentação ou seção no `docs/NOVIDADES.
 | `clinic` | `clinica` | sim |
 | `restaurant` | `restaurante` | sim |
 | `spa` | — | **não**: bloqueado até a liberação explícita |
+| `consultorio` | — | **não**: em desenvolvimento, sem cliente (psicólogo, nutricionista, fisioterapeuta, fonoaudiólogo) |
+| `pet` | — | **não**: em desenvolvimento, sem cliente (pet shop, veterinária, banho e tosa) |
 | qualquer outra | — | não (ramo desconhecido = bloqueado) |
+
+No consultório, "consultório" é só **sinal** (clínica de estética também tem consultório): o que reprova peça é o nome da profissão. No pet, "pet" reprova também "garrafa pet": se um dia o restaurante precisar falar disso, escreva "garrafa plástica".
 
 ## Como a lista de ramos é lida
 
