@@ -61,6 +61,29 @@
           "frase"
         ]
       }
+    },
+    {
+      "tipo": "reel",
+      "arquivos": [
+        "2026-12-07-B.mp4"
+      ],
+      "tema": "restaurante · o restaurante num lugar só",
+      "gancho": "Seu caixa ainda fecha no caderno?",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "ia": true,
+      "fatos": [
+        "rest.caixa",
+        "rest.delivery.teclado",
+        "rest.balanca",
+        "rest.estoque"
+      ],
+      "legenda": "Seu caixa ainda fecha no caderno?\n\nCaderno pro caixa, papel pro delivery, bloco pro estoque. Aí o pedido some e a conta não bate.\n\nNa Mazzi tem caixa com sangria e fechamento que mostra a diferença, delivery pelo teclado, balança do self-service e estoque que baixa a bebida sozinha.\n\nChama no WhatsApp (link na bio) que a gente te mostra.\n\n#restaurante #selfservice #gestaoderestaurante",
+      "capa_ms": 1000,
+      "id": "B",
+      "dia": "2026-12-09",
+      "horario": "18:40",
+      "origem": "reserva"
     }
   ]
 }

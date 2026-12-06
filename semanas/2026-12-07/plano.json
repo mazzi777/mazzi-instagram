@@ -49,7 +49,8 @@
         "rest.relatorios"
       ],
       "exploracao": false,
-      "id": "B"
+      "id": "B",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-10",
