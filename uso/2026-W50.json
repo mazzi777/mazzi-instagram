@@ -1,0 +1,14 @@
+{
+ "semana": "2026-W50",
+ "teto_usd": 8,
+ "chamadas": [
+  {
+   "em": "2026-12-08T18:29:58.589Z",
+   "etapa": "escrever:carrossel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0,
+   "entrada": 0,
+   "saida": 0
+  }
+ ]
+}
