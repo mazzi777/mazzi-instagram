@@ -65,7 +65,8 @@
         "rest.primeiros-passos"
       ],
       "exploracao": false,
-      "id": "C"
+      "id": "C",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-10",
@@ -80,7 +81,8 @@
         "comum.equipe-cargos"
       ],
       "exploracao": false,
-      "id": "S2"
+      "id": "S2",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-11",
