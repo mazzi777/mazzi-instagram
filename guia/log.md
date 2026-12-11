@@ -2,6 +2,8 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 11/12/2026 · PUBLICADO · stories (S2, 5 arquivo(s)) · clinica · a clínica num lugar só · "Agenda num lugar, ficha em outro, termo sumiu?" · ids 18027419987719865, 18254493532312353, 18118238603154220, 18113106383362372, 17968506144218246 · via API da Meta
+- 11/12/2026 · PUBLICADO · carrossel (C, 7 arquivo(s)) · comum · como entrar · "Procurou o cadastro da Mazzi e não achou?" · ids 18038906681906563 · via API da Meta
 - 09/12/2026 · PUBLICADO · reel (B, 1 arquivo(s)) · restaurante · o restaurante num lugar só · "Seu caixa ainda fecha no caderno?" · ids 17977095588177975 · via API da Meta
 - 08/12/2026 · PUBLICADO · stories (S1, 5 arquivo(s)) · restaurante · Caixa fechou com diferença, sexta à noite · "Sexta: o caixa fechou com diferença?" · ids 18223163350419736, 17867985162694217, 17977061187186684, 18018847007995247, 18031162328923498 · via API da Meta
 - 07/12/2026 · PUBLICADO · carrossel (A, 7 arquivo(s)) · comum · como entrar · "Não achou o cadastro da Mazzi? Chama no WhatsApp" · ids 17885410803627820 · via API da Meta
