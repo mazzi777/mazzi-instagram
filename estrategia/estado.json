@@ -1,24 +1,24 @@
 {
-  "atualizado_em": "2026-12-04",
+  "atualizado_em": "2026-12-11",
   "pesos": {
     "tipo": {
-      "carrossel": 1.655,
-      "reel": 0.684,
+      "carrossel": 1.483,
+      "reel": 0.727,
       "imagem": 1
     },
     "ramo": {
-      "comum": 0.594,
-      "clinica": 1.65,
+      "comum": 0.634,
+      "clinica": 1.588,
       "restaurante": 1
     },
     "objetivo": {
-      "conversa": 1.141,
+      "conversa": 1.125,
       "alcance": 1
     },
     "horario": {
-      "07:40": 0.814,
-      "18:40": 1.2,
-      "11:40": 0.512,
+      "07:40": 0.931,
+      "18:40": 1.44,
+      "11:40": 0.41,
       "20:40": 1
     },
     "conteudo": {
@@ -27,27 +27,27 @@
   },
   "amostras": {
     "tipo": {
-      "carrossel": 8,
+      "carrossel": 10,
       "reel": 9,
       "imagem": 3
     },
     "ramo": {
-      "comum": 8,
-      "clinica": 9,
+      "comum": 9,
+      "clinica": 10,
       "restaurante": 3
     },
     "objetivo": {
-      "conversa": 17,
+      "conversa": 19,
       "alcance": 3
     },
     "horario": {
       "07:40": 7,
-      "18:40": 4,
+      "18:40": 6,
       "11:40": 7,
       "20:40": 2
     },
     "conteudo": {
-      "desconhecido": 20
+      "desconhecido": 22
     }
   }
 }

@@ -97,7 +97,8 @@
         "clin.retornos"
       ],
       "exploracao": true,
-      "id": "D"
+      "id": "D",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-12",
@@ -112,7 +113,8 @@
         "rest.balanca"
       ],
       "exploracao": false,
-      "id": "S3"
+      "id": "S3",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-12",
@@ -128,7 +130,8 @@
         "clin.fichas"
       ],
       "exploracao": true,
-      "id": "E"
+      "id": "E",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-13",

@@ -1,0 +1,116 @@
+{
+  "semana": "2026-12-14",
+  "criado_em": "2026-12-11",
+  "tentativas": 1,
+  "pecas": [
+    {
+      "dia": "2026-12-14",
+      "horario": "18:40",
+      "tipo": "carrossel",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Lista de retornos na segunda de manhã",
+      "angulo": "Segunda, 8h: a recepcionista abre a lista de retornos e vê quem deveria voltar e quando, em vez de lembrar de cabeça quem sumiu desde junho. Cartão EXEMPLO com 3 linhas. Gancho: \"Segunda sem retorno na agenda: quem esqueceu?\"",
+      "fatos": [
+        "clin.retornos",
+        "clin.agenda"
+      ],
+      "exploracao": false,
+      "id": "A"
+    },
+    {
+      "dia": "2026-12-15",
+      "horario": "07:40",
+      "tipo": "stories",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Agenda por dia no celular, com chips de profissional",
+      "angulo": "Antes de abrir a clínica: a dona abre a Agenda do dia no celular, troca de profissional pelos chips e toca em Agendar, que fica em linha, sem botão flutuante sobre a grade. 4 quadros, fecha com chamada ao WhatsApp.",
+      "fatos": [
+        "clin.agenda-dia-celular"
+      ],
+      "exploracao": false,
+      "id": "S1"
+    },
+    {
+      "dia": "2026-12-16",
+      "horario": "18:40",
+      "tipo": "reel",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "A conta de domingo: vendas menos compras",
+      "angulo": "Domingo à noite, o dono do self-service soma a semana e tenta lembrar quanto pagou de compras. O relatório mostra vendas, compras e lucro bruto aproximado em cartão EXEMPLO. Gancho: \"Caixa cheio, compras pagas: sobrou quanto?\"",
+      "fatos": [
+        "rest.relatorios"
+      ],
+      "exploracao": false,
+      "id": "B"
+    },
+    {
+      "dia": "2026-12-17",
+      "horario": "20:40",
+      "tipo": "stories",
+      "ramo": "comum",
+      "objetivo": "conversa",
+      "conteudo": "opiniao",
+      "tema": "Quem vê o quê: cargos da equipe",
+      "angulo": "Opinião: o caixa do restaurante e a recepção da clínica não precisam ver tudo. Cada pessoa vê só o que o cargo permite, e as ações importantes ficam registradas. Pede \"me responde aqui nesse story\": quem na sua equipe mexe no que não devia?",
+      "fatos": [
+        "comum.equipe-cargos"
+      ],
+      "exploracao": true,
+      "id": "S2"
+    },
+    {
+      "dia": "2026-12-18",
+      "horario": "07:40",
+      "tipo": "carrossel",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Primeiros passos até a primeira venda",
+      "angulo": "Sexta cedo, o dono do restaurante entrou na Mazzi por convite e abre a lista curta de primeiros passos: cada passo abre a tela certa e fica pronto sozinho quando o dado existe, até a primeira venda. 6 slides, sem prometer prazo.",
+      "fatos": [
+        "rest.primeiros-passos",
+        "comum.marca-propria"
+      ],
+      "exploracao": true,
+      "id": "C"
+    },
+    {
+      "dia": "2026-12-19",
+      "horario": "11:40",
+      "tipo": "stories",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Primeiros passos até o primeiro agendamento",
+      "angulo": "Sábado: a dona de clínica criou a conta e vê a lista de primeiros passos até o primeiro agendamento. Cada passo abre a tela, e a lista pode ser escondida e retomada pelo menu da conta. 4 quadros.",
+      "fatos": [
+        "clin.primeiros-passos"
+      ],
+      "exploracao": false,
+      "id": "S3"
+    },
+    {
+      "dia": "2026-12-20",
+      "horario": "20:40",
+      "tipo": "imagem",
+      "ramo": "clinica",
+      "objetivo": "alcance",
+      "conteudo": "ensina",
+      "tema": "Antes e depois lado a lado na ficha",
+      "angulo": "Domingo à noite, a dona confere a ficha: as duas fotos ficam lado a lado ou com controle deslizante, guardadas na ficha. Cartão EXEMPLO com moldura vazia, sem foto nem caso real, sem promessa de resultado. Fecha pedindo para salvar.",
+      "fatos": [
+        "clin.antes-depois",
+        "clin.fichas"
+      ],
+      "exploracao": false,
+      "id": "D"
+    }
+  ],
+  "porque": "Feed com 4 posts: 2 carrosséis (tipo de melhor peso), 1 reel e 1 imagem. Três são conversa e um é alcance (a imagem de domingo), ou seja, 75/25. A clínica abre a semana na segunda às 18:40, o horário que mais funcionou. O restaurante aparece no reel e no carrossel. Evitei o ângulo \"papel que se perde\", que dominou as últimas semanas. Trouxe ângulos novos: lista de retornos, a conta de domingo do dono e os primeiros passos. Seis das sete peças usam funções com 0 ou 1 uso. Evitei estoque de bebida e alerta de alergia, que flopparam, e deixei o feed fora das 11:40. Exploração: stories de cargos às 20:40 e carrossel de primeiros passos às 07:40, temas pouco testados. Só sugeri ganchos que passaram na régua. As demais peças deixam o gancho para o redator medir."
+}
