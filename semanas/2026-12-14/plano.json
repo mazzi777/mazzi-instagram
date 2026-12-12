@@ -17,7 +17,8 @@
         "clin.agenda"
       ],
       "exploracao": false,
-      "id": "A"
+      "id": "A",
+      "situacao": "pulada"
     },
     {
       "dia": "2026-12-15",
@@ -32,7 +33,8 @@
         "clin.agenda-dia-celular"
       ],
       "exploracao": false,
-      "id": "S1"
+      "id": "S1",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-16",
@@ -47,7 +49,8 @@
         "rest.relatorios"
       ],
       "exploracao": false,
-      "id": "B"
+      "id": "B",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-17",
@@ -62,7 +65,8 @@
         "comum.equipe-cargos"
       ],
       "exploracao": true,
-      "id": "S2"
+      "id": "S2",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-18",
@@ -78,7 +82,8 @@
         "comum.marca-propria"
       ],
       "exploracao": true,
-      "id": "C"
+      "id": "C",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-19",
@@ -93,7 +98,8 @@
         "clin.primeiros-passos"
       ],
       "exploracao": false,
-      "id": "S3"
+      "id": "S3",
+      "situacao": "pulada"
     },
     {
       "dia": "2026-12-20",
@@ -109,7 +115,8 @@
         "clin.fichas"
       ],
       "exploracao": false,
-      "id": "D"
+      "id": "D",
+      "situacao": "pulada"
     }
   ],
   "porque": "Feed com 4 posts: 2 carrosséis (tipo de melhor peso), 1 reel e 1 imagem. Três são conversa e um é alcance (a imagem de domingo), ou seja, 75/25. A clínica abre a semana na segunda às 18:40, o horário que mais funcionou. O restaurante aparece no reel e no carrossel. Evitei o ângulo \"papel que se perde\", que dominou as últimas semanas. Trouxe ângulos novos: lista de retornos, a conta de domingo do dono e os primeiros passos. Seis das sete peças usam funções com 0 ou 1 uso. Evitei estoque de bebida e alerta de alergia, que flopparam, e deixei o feed fora das 11:40. Exploração: stories de cargos às 20:40 e carrossel de primeiros passos às 07:40, temas pouco testados. Só sugeri ganchos que passaram na régua. As demais peças deixam o gancho para o redator medir."

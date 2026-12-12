@@ -1,0 +1,23 @@
+{
+  "rid": "2026-12-12-reel-clin-retornos",
+  "criado_em": "2026-12-12",
+  "usada_em": [],
+  "tipo": "reel",
+  "arquivos": [
+    "2026-12-14-R2.mp4"
+  ],
+  "tema": "clinica · a lista de quem deveria ter voltado",
+  "gancho": "Paciente deveria voltar e ninguém lembrou?",
+  "ramo": "clinica",
+  "objetivo": "conversa",
+  "ia": true,
+  "fatos": [
+    "clin.retornos"
+  ],
+  "visual": {
+    "layout": "reel",
+    "fundo": "video"
+  },
+  "legenda": "Paciente deveria voltar e ninguém lembrou?\n\nSegunda de manhã, a recepção abre a lista de retornos: quem deveria voltar e quando. Nome e dia, na mesma linha.\n\nQuer ver a sua lista assim? Chama no WhatsApp, link na bio.\n\n#clinicaestetica #gestaodeclinica",
+  "capa_ms": 1000
+}
