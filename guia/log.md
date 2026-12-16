@@ -2,6 +2,7 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 16/12/2026 · PUBLICADO · stories (S1, 5 arquivo(s)) · clinica · a clínica num lugar só · "Agenda, ficha e termo em papel solto?" · ids 17973271161210813, 17919390648481775, 18123415793102758, 17930471712200457, 18000187098029121 · via API da Meta
 - 13/12/2026 · PUBLICADO · carrossel (D, 8 arquivo(s)) · clinica · a clínica num lugar só · "Paciente chegou e a ficha sumiu?" · ids 18086043641440563 · via API da Meta
 - 12/12/2026 · PUBLICADO · reel (E, 1 arquivo(s)) · clinica · Antes e depois lado a lado na ficha · "A foto do antes sumiu no celular?" · ids 17935939572166005 · via API da Meta
 - 12/12/2026 · PUBLICADO · stories (S3, 5 arquivo(s)) · restaurante · Preço do quilo por dia da semana na balança · "Sábado 11h, fila na balança e o preço errado?" · ids 18434822179147038, 17895277395460409, 18131431051931389, 17918090538472936, 18117932702143120 · via API da Meta
