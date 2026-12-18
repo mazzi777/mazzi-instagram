@@ -1,0 +1,115 @@
+{
+  "semana": "2026-12-21",
+  "criado_em": "2026-12-18",
+  "tentativas": 1,
+  "pecas": [
+    {
+      "dia": "2026-12-21",
+      "horario": "18:40",
+      "tipo": "carrossel",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Lista de retornos: quem deveria voltar e quando",
+      "angulo": "A paciente fez a sessão em outubro e ninguém lembrou de chamar de volta. A lista de retornos mostra quem deveria voltar e quando, no lugar do caderno. Gancho: \"Paciente sumiu depois da sessão e ninguém ligou?\". Fecha com chamada pro WhatsApp.",
+      "fatos": [
+        "clin.retornos"
+      ],
+      "exploracao": false,
+      "id": "A",
+      "situacao": "reserva"
+    },
+    {
+      "dia": "2026-12-22",
+      "horario": "20:40",
+      "tipo": "stories",
+      "ramo": "comum",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Backup diário automático",
+      "angulo": "Terça à noite, o computador do balcão não liga mais. Quadros mostram o que o dono perderia no caderno e o backup diário automático. Fecha pedindo para responder o story e chamar no WhatsApp. Gancho: \"Backup do caderno? Seu computador pifou de novo?\".",
+      "fatos": [
+        "comum.backup"
+      ],
+      "exploracao": false,
+      "id": "S1"
+    },
+    {
+      "dia": "2026-12-23",
+      "horario": "18:40",
+      "tipo": "reel",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Fim de mês: vendas menos compras no relatório",
+      "angulo": "Dono de self-service faz a conta de cabeça no fim do mês, com a pilha de compras ao lado. Em cartão EXEMPLO, o relatório mostra vendas, compras e lucro bruto aproximado (vendas menos compras), sem custo por prato. Gancho: \"Fim de mês: vendas menos compras, quanto sobrou?\".",
+      "fatos": [
+        "rest.relatorios"
+      ],
+      "exploracao": false,
+      "id": "B"
+    },
+    {
+      "dia": "2026-12-24",
+      "horario": "07:40",
+      "tipo": "imagem",
+      "ramo": "restaurante",
+      "objetivo": "alcance",
+      "conteudo": "ensina",
+      "tema": "Véspera de Natal: conferir o troco e a sangria do caixa",
+      "angulo": "Véspera de Natal, movimento alto no almoço: cartão EXEMPLO do fechamento do caixa mostrando a diferença, com sangria registrada. Termina com \"Salva pra conferir no fechamento de hoje\". Gancho: \"Véspera de Natal: o troco do caixa conferiu?\".",
+      "fatos": [
+        "rest.caixa"
+      ],
+      "exploracao": true,
+      "id": "C"
+    },
+    {
+      "dia": "2026-12-24",
+      "horario": "20:40",
+      "tipo": "stories",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "opiniao",
+      "tema": "Delivery de Natal: o pedido que faltou no número",
+      "angulo": "Noite de Natal, telefone tocando sem parar e pedido anotado em papel. Opinião: o número do pedido do dia mostra qual faltou, e o telefone puxa o cliente. Pede para responder o story e chamar no WhatsApp.",
+      "fatos": [
+        "rest.delivery.teclado"
+      ],
+      "exploracao": false,
+      "id": "S2"
+    },
+    {
+      "dia": "2026-12-26",
+      "horario": "18:40",
+      "tipo": "stories",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Comissão por profissional calculada pelos atendimentos",
+      "angulo": "Sábado, dia de fechar a conta das profissionais da clínica com a calculadora e o caderno. Mostra a comissão por profissional calculada pelos atendimentos, em cartão EXEMPLO. Pede para responder o story.",
+      "fatos": [
+        "clin.comissoes"
+      ],
+      "exploracao": false,
+      "id": "S3"
+    },
+    {
+      "dia": "2026-12-27",
+      "horario": "20:40",
+      "tipo": "reel",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "convite",
+      "tema": "Domingo à noite: olhar a semana da agenda no celular",
+      "angulo": "Domingo à noite, a dona abre a agenda no celular. A Semana em lista por dia mostra \"Dia livre · toque para agendar\", e o dia tem chips de profissional e botão Agendar em linha. Gancho: \"Domingo à noite: sua agenda da semana tá aberta?\". Chamada pro WhatsApp.",
+      "fatos": [
+        "clin.agenda-semana-lista-celular",
+        "clin.agenda-dia-celular"
+      ],
+      "exploracao": true,
+      "id": "D"
+    }
+  ],
+  "porque": "Feed com 4 posts (2 reels, 1 carrossel, 1 imagem), 3 de conversa e 1 de alcance, com clínica e restaurante. Clínica pesa mais porque tem nota 1,591 contra 0,8 do restaurante. O carrossel abre a semana às 18:40, horário e formato que mais funcionaram. Evitei o horário das 11:40, que foi mal. Puxei funções com pouco uso: retornos, backup, relatórios, comissões e agenda no celular. Saí do tema \"papel que se perde\": entram a conta de fim de mês, a véspera de Natal e a rotina de domingo à noite. Não postei no feed dia 25 (Natal). Stories em 3 dias (22, 24 e 26). Duas peças são exploração: imagem às 07:40 em tema de véspera de Natal e reel às 20:40 no domingo. Os ganchos citados passaram na régua."
+}

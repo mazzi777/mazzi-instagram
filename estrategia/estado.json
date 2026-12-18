@@ -1,25 +1,25 @@
 {
-  "atualizado_em": "2026-12-11",
+  "atualizado_em": "2026-12-18",
   "pesos": {
     "tipo": {
-      "carrossel": 1.483,
-      "reel": 0.727,
+      "carrossel": 1.428,
+      "reel": 0.739,
       "imagem": 1
     },
     "ramo": {
-      "comum": 0.634,
-      "clinica": 1.588,
-      "restaurante": 1
+      "comum": 0.627,
+      "clinica": 1.591,
+      "restaurante": 0.8
     },
     "objetivo": {
-      "conversa": 1.125,
+      "conversa": 1.098,
       "alcance": 1
     },
     "horario": {
-      "07:40": 0.931,
-      "18:40": 1.44,
-      "11:40": 0.41,
-      "20:40": 1
+      "07:40": 1.021,
+      "18:40": 1.728,
+      "11:40": 0.476,
+      "20:40": 0.8
     },
     "conteudo": {
       "desconhecido": 1
@@ -27,27 +27,27 @@
   },
   "amostras": {
     "tipo": {
-      "carrossel": 10,
-      "reel": 9,
+      "carrossel": 12,
+      "reel": 11,
       "imagem": 3
     },
     "ramo": {
-      "comum": 9,
-      "clinica": 10,
-      "restaurante": 3
+      "comum": 10,
+      "clinica": 12,
+      "restaurante": 4
     },
     "objetivo": {
-      "conversa": 19,
+      "conversa": 23,
       "alcance": 3
     },
     "horario": {
       "07:40": 7,
-      "18:40": 6,
+      "18:40": 8,
       "11:40": 7,
-      "20:40": 2
+      "20:40": 4
     },
     "conteudo": {
-      "desconhecido": 22
+      "desconhecido": 26
     }
   }
 }
