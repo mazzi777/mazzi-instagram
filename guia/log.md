@@ -2,6 +2,7 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 17/12/2026 · PUBLICADO · stories (S2, 5 arquivo(s)) · comum · Quem vê o quê: cargos da equipe · "Seu caixa vê o que só você devia ver?" · ids 17909277534655642, 18153708193605227, 18124791269588752, 18119696426040417, 18021881045978374 · via API da Meta
 - 16/12/2026 · PUBLICADO · reel (B, 1 arquivo(s)) · comum · como entrar · "Seu cadastro na Mazzi não existe. Só WhatsApp." · ids 18135617497868980 · via API da Meta
 - 16/12/2026 · PUBLICADO · stories (S1, 5 arquivo(s)) · clinica · a clínica num lugar só · "Agenda, ficha e termo em papel solto?" · ids 17973271161210813, 17919390648481775, 18123415793102758, 17930471712200457, 18000187098029121 · via API da Meta
 - 13/12/2026 · PUBLICADO · carrossel (D, 8 arquivo(s)) · clinica · a clínica num lugar só · "Paciente chegou e a ficha sumiu?" · ids 18086043641440563 · via API da Meta
