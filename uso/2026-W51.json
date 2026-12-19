@@ -81,6 +81,446 @@
    "custo_usd": 0.05972,
    "entrada": 16623,
    "saida": 658
+  },
+  {
+   "em": "2026-12-19T10:45:33.203Z",
+   "etapa": "escrever:stories",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.08505,
+   "entrada": 52253,
+   "saida": 791
+  },
+  {
+   "em": "2026-12-19T10:45:36.448Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00115,
+   "entrada": 3677,
+   "saida": 366
+  },
+  {
+   "em": "2026-12-19T10:45:39.288Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00165,
+   "entrada": 3750,
+   "saida": 1151
+  },
+  {
+   "em": "2026-12-19T10:45:44.879Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.07742,
+   "entrada": 18375,
+   "saida": 370
+  },
+  {
+   "em": "2026-12-19T10:45:59.736Z",
+   "etapa": "escrever:stories",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.04895,
+   "entrada": 36734,
+   "saida": 1720
+  },
+  {
+   "em": "2026-12-19T10:46:02.469Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00049,
+   "entrada": 3669,
+   "saida": 212
+  },
+  {
+   "em": "2026-12-19T10:46:05.729Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.001,
+   "entrada": 3742,
+   "saida": 1175
+  },
+  {
+   "em": "2026-12-19T10:46:09.956Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06293,
+   "entrada": 18368,
+   "saida": 283
+  },
+  {
+   "em": "2026-12-19T10:46:41.472Z",
+   "etapa": "escrever:reel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.18235,
+   "entrada": 148090,
+   "saida": 5400
+  },
+  {
+   "em": "2026-12-19T10:46:45.566Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.0007,
+   "entrada": 4360,
+   "saida": 825
+  },
+  {
+   "em": "2026-12-19T10:46:45.879Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00096,
+   "entrada": 4287,
+   "saida": 673
+  },
+  {
+   "em": "2026-12-19T10:47:46.772Z",
+   "etapa": "escrever:reel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.21756,
+   "entrada": 268235,
+   "saida": 11546
+  },
+  {
+   "em": "2026-12-19T10:47:51.517Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00097,
+   "entrada": 4272,
+   "saida": 644
+  },
+  {
+   "em": "2026-12-19T10:47:57.734Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00197,
+   "entrada": 4345,
+   "saida": 2634
+  },
+  {
+   "em": "2026-12-19T10:51:56.289Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.08947,
+   "entrada": 21705,
+   "saida": 662
+  },
+  {
+   "em": "2026-12-19T10:52:05.810Z",
+   "etapa": "escrever:imagem",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.08943,
+   "entrada": 52822,
+   "saida": 1124
+  },
+  {
+   "em": "2026-12-19T10:52:09.546Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00068,
+   "entrada": 3773,
+   "saida": 353
+  },
+  {
+   "em": "2026-12-19T10:52:12.462Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00102,
+   "entrada": 3845,
+   "saida": 1346
+  },
+  {
+   "em": "2026-12-19T10:52:20.492Z",
+   "etapa": "escrever:imagem",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.0396,
+   "entrada": 35812,
+   "saida": 1216
+  },
+  {
+   "em": "2026-12-19T10:52:23.877Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00073,
+   "entrada": 3866,
+   "saida": 485
+  },
+  {
+   "em": "2026-12-19T10:52:23.963Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00064,
+   "entrada": 3794,
+   "saida": 358
+  },
+  {
+   "em": "2026-12-19T10:52:29.697Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.02043,
+   "entrada": 6996,
+   "saida": 580
+  },
+  {
+   "em": "2026-12-19T10:52:38.975Z",
+   "etapa": "escrever:imagem",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.04559,
+   "entrada": 37407,
+   "saida": 1342
+  },
+  {
+   "em": "2026-12-19T10:52:41.908Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.0005,
+   "entrada": 3805,
+   "saida": 307
+  },
+  {
+   "em": "2026-12-19T10:52:45.801Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00118,
+   "entrada": 3877,
+   "saida": 1394
+  },
+  {
+   "em": "2026-12-19T10:52:53.720Z",
+   "etapa": "escrever:stories",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.03547,
+   "entrada": 34622,
+   "saida": 935
+  },
+  {
+   "em": "2026-12-19T10:52:56.628Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00051,
+   "entrada": 3703,
+   "saida": 241
+  },
+  {
+   "em": "2026-12-19T10:53:00.696Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00115,
+   "entrada": 3775,
+   "saida": 1453
+  },
+  {
+   "em": "2026-12-19T10:53:04.940Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06356,
+   "entrada": 18514,
+   "saida": 268
+  },
+  {
+   "em": "2026-12-19T10:53:19.888Z",
+   "etapa": "escrever:stories",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.05728,
+   "entrada": 90694,
+   "saida": 2066
+  },
+  {
+   "em": "2026-12-19T10:53:23.127Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00056,
+   "entrada": 3695,
+   "saida": 296
+  },
+  {
+   "em": "2026-12-19T10:53:26.419Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00105,
+   "entrada": 3768,
+   "saida": 1313
+  },
+  {
+   "em": "2026-12-19T10:53:33.386Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06748,
+   "entrada": 18452,
+   "saida": 704
+  },
+  {
+   "em": "2026-12-19T10:53:45.634Z",
+   "etapa": "escrever:stories",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.04886,
+   "entrada": 55764,
+   "saida": 1505
+  },
+  {
+   "em": "2026-12-19T10:53:49.428Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00067,
+   "entrada": 3699,
+   "saida": 437
+  },
+  {
+   "em": "2026-12-19T10:53:52.012Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.001,
+   "entrada": 3772,
+   "saida": 1355
+  },
+  {
+   "em": "2026-12-19T10:53:56.392Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06342,
+   "entrada": 18460,
+   "saida": 294
+  },
+  {
+   "em": "2026-12-19T10:54:08.073Z",
+   "etapa": "escrever:stories",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.04865,
+   "entrada": 56050,
+   "saida": 1438
+  },
+  {
+   "em": "2026-12-19T10:54:11.104Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00058,
+   "entrada": 3678,
+   "saida": 271
+  },
+  {
+   "em": "2026-12-19T10:54:13.910Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00097,
+   "entrada": 3750,
+   "saida": 1122
+  },
+  {
+   "em": "2026-12-19T10:54:19.740Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.0651,
+   "entrada": 18437,
+   "saida": 472
+  },
+  {
+   "em": "2026-12-19T10:55:02.906Z",
+   "etapa": "escrever:reel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.14712,
+   "entrada": 157171,
+   "saida": 7257
+  },
+  {
+   "em": "2026-12-19T10:55:06.504Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00084,
+   "entrada": 4169,
+   "saida": 435
+  },
+  {
+   "em": "2026-12-19T10:55:11.421Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00157,
+   "entrada": 4242,
+   "saida": 2215
+  },
+  {
+   "em": "2026-12-19T10:59:12.889Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.07847,
+   "entrada": 21719,
+   "saida": 476
+  },
+  {
+   "em": "2026-12-19T11:00:35.011Z",
+   "etapa": "escrever:reel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.27024,
+   "entrada": 307602,
+   "saida": 14504
+  },
+  {
+   "em": "2026-12-19T11:00:39.800Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.001,
+   "entrada": 4289,
+   "saida": 719
+  },
+  {
+   "em": "2026-12-19T11:00:46.573Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00209,
+   "entrada": 4364,
+   "saida": 2810
+  },
+  {
+   "em": "2026-12-19T11:01:34.853Z",
+   "etapa": "escrever:reel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.16677,
+   "entrada": 165931,
+   "saida": 8917
+  },
+  {
+   "em": "2026-12-19T11:01:39.151Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.0009,
+   "entrada": 4288,
+   "saida": 619
+  },
+  {
+   "em": "2026-12-19T11:01:45.812Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00185,
+   "entrada": 4361,
+   "saida": 2528
+  },
+  {
+   "em": "2026-12-19T11:05:29.330Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.07766,
+   "entrada": 21149,
+   "saida": 641
+  },
+  {
+   "em": "2026-12-19T11:06:14.133Z",
+   "etapa": "escrever:reel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.15847,
+   "entrada": 170342,
+   "saida": 7697
+  },
+  {
+   "em": "2026-12-19T11:06:18.540Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00092,
+   "entrada": 4295,
+   "saida": 640
+  },
+  {
+   "em": "2026-12-19T11:06:28.188Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00245,
+   "entrada": 4368,
+   "saida": 3627
   }
  ]
 }

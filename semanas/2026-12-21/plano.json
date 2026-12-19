@@ -32,7 +32,8 @@
         "comum.backup"
       ],
       "exploracao": false,
-      "id": "S1"
+      "id": "S1",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-23",
@@ -47,7 +48,8 @@
         "rest.relatorios"
       ],
       "exploracao": false,
-      "id": "B"
+      "id": "B",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-24",
@@ -62,7 +64,8 @@
         "rest.caixa"
       ],
       "exploracao": true,
-      "id": "C"
+      "id": "C",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-24",
@@ -77,7 +80,8 @@
         "rest.delivery.teclado"
       ],
       "exploracao": false,
-      "id": "S2"
+      "id": "S2",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-26",
@@ -92,7 +96,8 @@
         "clin.comissoes"
       ],
       "exploracao": false,
-      "id": "S3"
+      "id": "S3",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-27",
@@ -108,7 +113,8 @@
         "clin.agenda-dia-celular"
       ],
       "exploracao": true,
-      "id": "D"
+      "id": "D",
+      "situacao": "aprovada"
     }
   ],
   "porque": "Feed com 4 posts (2 reels, 1 carrossel, 1 imagem), 3 de conversa e 1 de alcance, com clínica e restaurante. Clínica pesa mais porque tem nota 1,591 contra 0,8 do restaurante. O carrossel abre a semana às 18:40, horário e formato que mais funcionaram. Evitei o horário das 11:40, que foi mal. Puxei funções com pouco uso: retornos, backup, relatórios, comissões e agenda no celular. Saí do tema \"papel que se perde\": entram a conta de fim de mês, a véspera de Natal e a rotina de domingo à noite. Não postei no feed dia 25 (Natal). Stories em 3 dias (22, 24 e 26). Duas peças são exploração: imagem às 07:40 em tema de véspera de Natal e reel às 20:40 no domingo. Os ganchos citados passaram na régua."

@@ -40,6 +40,196 @@
       "dia": "2026-12-21",
       "horario": "18:40",
       "origem": "reserva"
+    },
+    {
+      "id": "S1",
+      "dia": "2026-12-22",
+      "horario": "20:40",
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-21-S1-01.jpg",
+        "2026-12-21-S1-02.jpg",
+        "2026-12-21-S1-03.jpg",
+        "2026-12-21-S1-04.jpg",
+        "2026-12-21-S1-05.jpg"
+      ],
+      "tema": "comum · Backup diário automático",
+      "gancho": "Terça à noite, o computador do caixa não liga?",
+      "ramo": "comum",
+      "objetivo": "conversa",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "comum.backup"
+      ],
+      "tentativas": 2,
+      "visual": {
+        "layout": "pergunta",
+        "fundo": "papel",
+        "layouts": [
+          "pergunta",
+          "bilhete",
+          "cartao",
+          "manchete",
+          "frase"
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "dia": "2026-12-23",
+      "horario": "18:40",
+      "tipo": "reel",
+      "arquivos": [
+        "2026-12-21-B.mp4"
+      ],
+      "tema": "restaurante · Fim de mês: vendas menos compras no relatório",
+      "gancho": "Fechou o mês e você não sabe quanto sobrou?",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "ia": true,
+      "origem": "agente",
+      "fatos": [
+        "rest.relatorios"
+      ],
+      "tentativas": 2,
+      "visual": {
+        "layout": "reel",
+        "fundo": "video"
+      },
+      "legenda": "Fechou o mês e você não sabe quanto sobrou?\n\nDomingo à noite, a pilha de compras na mesa e a conta de cabeça. Você soma, erra, soma de novo.\n\nNo relatório da Mazzi, as vendas e as compras aparecem juntas, e o lucro bruto aproximado é vendas menos compras.\n\nQuer ver o seu fim de mês assim? Chama no WhatsApp (link na bio).\n\n#selfservice #restaurante",
+      "capa_ms": 1000
+    },
+    {
+      "tipo": "carrossel",
+      "arquivos": [
+        "2026-12-21-C-01.jpg",
+        "2026-12-21-C-02.jpg",
+        "2026-12-21-C-03.jpg",
+        "2026-12-21-C-04.jpg",
+        "2026-12-21-C-05.jpg",
+        "2026-12-21-C-06.jpg",
+        "2026-12-21-C-07.jpg"
+      ],
+      "tema": "clinica · em que sessão do pacote a paciente está",
+      "gancho": "Sua paciente pergunta da sessão e o caderno some?",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": false,
+      "fatos": [
+        "clin.pacotes",
+        "clin.agenda"
+      ],
+      "visual": {
+        "layout": "pergunta",
+        "fundo": "papel",
+        "layouts": [
+          "pergunta",
+          "bilhete",
+          "manchete",
+          "cartao",
+          "manchete",
+          "lista",
+          "chamada"
+        ]
+      },
+      "legenda": "Sua paciente pergunta da sessão e o caderno some?\n\nEla tá na recepção, perguntando quantas sessões ainda tem do pacote. Você procura a folha, confere o risquinho e torce pra tá certo.\n\nNa agenda da Mazzi, o horário mostra o selo Pacote 4/10. Cada atendimento desconta uma sessão.\n\nQuer ver a sua agenda assim? Chama no WhatsApp (link na bio).\n\n#clinicaestetica #agendaclinica #gestaodeclinica",
+      "alt_text": "Capa em fundo liso com a pergunta \"Sua paciente pergunta da sessão e o caderno some?\", com as palavras \"caderno some\" em destaque coral.",
+      "id": "C",
+      "dia": "2026-12-24",
+      "horario": "07:40",
+      "origem": "reserva"
+    },
+    {
+      "id": "S2",
+      "dia": "2026-12-24",
+      "horario": "20:40",
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-21-S2-01.jpg",
+        "2026-12-21-S2-02.jpg",
+        "2026-12-21-S2-03.jpg",
+        "2026-12-21-S2-04.jpg",
+        "2026-12-21-S2-05.jpg"
+      ],
+      "tema": "restaurante · Delivery de Natal: o pedido que faltou no número",
+      "gancho": "Seu delivery de Natal tem pedido sem número?",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "rest.delivery.teclado"
+      ],
+      "tentativas": 1,
+      "visual": {
+        "layout": "pergunta",
+        "fundo": "papel",
+        "layouts": [
+          "pergunta",
+          "bilhete",
+          "cartao",
+          "manchete",
+          "chamada"
+        ]
+      }
+    },
+    {
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-21-S3-01.jpg",
+        "2026-12-21-S3-02.jpg",
+        "2026-12-21-S3-03.jpg",
+        "2026-12-21-S3-04.jpg"
+      ],
+      "tema": "clinica · o lote que vence primeiro",
+      "gancho": "Dois frascos na gaveta: qual vence antes?",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": false,
+      "fatos": [
+        "clin.estoque-lote"
+      ],
+      "visual": {
+        "layout": "pergunta",
+        "fundo": "papel",
+        "layouts": [
+          "pergunta",
+          "bilhete",
+          "cartao",
+          "chamada"
+        ]
+      },
+      "id": "S3",
+      "dia": "2026-12-26",
+      "horario": "18:40",
+      "origem": "reserva"
+    },
+    {
+      "id": "D",
+      "dia": "2026-12-27",
+      "horario": "20:40",
+      "tipo": "reel",
+      "arquivos": [
+        "2026-12-21-D.mp4"
+      ],
+      "tema": "clinica · Domingo à noite: olhar a semana da agenda no celular",
+      "gancho": "Domingo à noite: cadê sua agenda da semana?",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": true,
+      "origem": "agente",
+      "fatos": [
+        "clin.agenda-semana-lista-celular",
+        "clin.agenda-dia-celular"
+      ],
+      "tentativas": 1,
+      "visual": {
+        "layout": "reel",
+        "fundo": "video"
+      },
+      "legenda": "Domingo à noite: cadê sua agenda da semana?\n\nVocê abre o celular e a Semana vem em lista por dia. Dia sem agendamento mostra \"Dia livre · toque para agendar\".\n\nNo dia, tem chip de profissional e o botão Agendar em linha, sem botão sobre a grade.\n\nQuer sua agenda assim? Chama no WhatsApp, link na bio.\n\n#agendaclinica #gestaodeclinica #esteticaprofissional",
+      "capa_ms": 1000
     }
   ]
 }
