@@ -2,6 +2,7 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 22/12/2026 · PUBLICADO · stories (S1, 5 arquivo(s)) · comum · Backup diário automático · "Terça à noite, o computador do caixa não liga?" · ids 18111534653566210, 18673649230034177, 18137893567667959, 17915975298308006, 18132605401852645 · via API da Meta
 - 21/12/2026 · PUBLICADO · carrossel (A, 7 arquivo(s)) · clinica · a comissão do fim do mês · "Sua comissão do mês ainda mora no caderno?" · ids 18161136367542173 · via API da Meta
 - 18/12/2026 · PUBLICADO · carrossel (C, 6 arquivo(s)) · restaurante · Primeiros passos até a primeira venda · "Sem saber o primeiro passo até o primeiro pedido?" · ids 17942472330126374 · via API da Meta
 - 17/12/2026 · PUBLICADO · stories (S2, 5 arquivo(s)) · comum · Quem vê o quê: cargos da equipe · "Seu caixa vê o que só você devia ver?" · ids 17909277534655642, 18153708193605227, 18124791269588752, 18119696426040417, 18021881045978374 · via API da Meta
