@@ -1,0 +1,398 @@
+// O estúdio (agente/estudio): identidade, pilotos, repetição, plano, reserva inédita, produção e aprendizado.
+// Claude, navegador e ffmpeg são falsos: nenhum teste gasta a assinatura nem renderiza.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { z } from 'zod';
+import { lerProduto } from '../checagens/fatos.mjs';
+import { criarRegistro, encherReserva, produzirPeca } from '../orquestrador.mjs';
+import { criarReserva, guardar, lerReserva, motivosParaNaoUsar, situacao } from '../reserva.mjs';
+import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
+import { variedade } from '../relatorio.mjs';
+import { Peca, validar } from '../lib/schemas.mjs';
+import { CLIPES, creditos, imagensDaTela, OBJETOS, PASTA, RESPIROS, TELAS, telasPara, temClipe } from '../estudio/acervo.mjs';
+import { assinaturaDe, desviouDaIdeia, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
+import { calcular, conferirConta } from '../estudio/conta.mjs';
+import { conferirTexto, materialDaPeca } from '../estudio/escrita.mjs';
+import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, formatosProntos } from '../estudio/formatos.mjs';
+import { checarGanchoEstudio, tipoDeGancho } from '../estudio/gancho.mjs';
+import { julgarEstudio, julgarTexto, provas } from '../estudio/juizes.mjs';
+import { MUNDOS, TINTAS } from '../estudio/identidade.mjs';
+import { emCartaz } from '../estudio/linhas.mjs';
+import { datas } from '../estudio/oportunidades.mjs';
+import { COMPOSICOES } from '../estudio/paginas.mjs';
+import { PILOTOS } from '../estudio/pilotos.mjs';
+import { comOficio, doEstudio, regrasDaReserva, regrasDoPlanoEstudio } from '../estudio/plano.mjs';
+import { CRITERIOS, lerMedidas, motivosDaRevisao } from '../estudio/revisao.mjs';
+
+const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..', '..');
+const config = { ...JSON.parse(readFileSync(path.join(RAIZ, 'agente', 'config.json'), 'utf8')), estudio: true };
+const produto = lerProduto();
+const SEMANA = '2027-01-04';
+const tmp = () => mkdtempSync(path.join(tmpdir(), 'mazzi-estudio-'));
+const piloto = (id) => structuredClone(PILOTOS.find((p) => p.item.id === id));
+
+function jpeg(largura, altura) {
+  const b = Buffer.alloc(21);
+  b.set([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08]);
+  b.writeUInt16BE(altura, 7);
+  b.writeUInt16BE(largura, 9);
+  b.set([0xff, 0xd9], 19);
+  return b;
+}
+const capturaFalsa = async (paginas) => paginas.map((p) => {
+  mkdirSync(path.dirname(p.arquivo), { recursive: true });
+  writeFileSync(p.arquivo, p.formato === 'story' ? jpeg(1080, 1920) : jpeg(1080, 1350));
+  return p.arquivo;
+});
+const boas = Object.fromEntries(Object.keys(CRITERIOS).map((c) => [c, 8]));
+/** Claude falso: devolve os textos em ordem; o juiz aprova, a não ser que `revisoes` diga outra coisa. */
+function cerebroFalso(textos, revisoes = []) {
+  const pedidos = [];
+  return {
+    pedidos, economico: () => false,
+    pedir: async (p) => { pedidos.push(p); return structuredClone(textos.length > 1 ? textos.shift() : textos[0]); },
+    juiz: (schema, etapa) => async () => (etapa === 'juiz:arte' ? revisoes.shift() ?? { problemas: [], notas: boas, sugestoes: [], cfm: [] } : { problemas: [], afirmacoes: [] }),
+  };
+}
+
+// ---------- identidade e acervo ----------
+
+test('contraste: a pintura de cada porta e a placa de cada parede passam de 4,5:1', () => {
+  const canal = (h, i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const luz = (h) => 0.2126 * canal(h, 1) + 0.7152 * canal(h, 3) + 0.0722 * canal(h, 5);
+  const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const [ramo, m] of Object.entries(MUNDOS)) {
+    assert.ok(contraste(TINTAS[m.pintura], m.porta) >= 4.5, `${ramo}: pintura na porta ${contraste(TINTAS[m.pintura], m.porta).toFixed(2)}`);
+    assert.ok(contraste(TINTAS.creme, m.parede) >= 4.5, `${ramo}: letra na parede`);
+    assert.ok(contraste(TINTAS.tinta, m.placa) >= 4.5, `${ramo}: letra na placa`);
+  }
+});
+
+test('acervo: toda tela e todo objeto do catálogo tem arquivo, e as funções das telas existem na base ou são de ramo fora do ar', () => {
+  const ids = new Set(produto.funcoes.map((f) => f.id));
+  for (const [id, t] of Object.entries(TELAS)) {
+    for (const nome of imagensDaTela(id)) assert.ok(existsSync(path.join(PASTA, 'telas', `${nome}.webp`)), nome);
+    if (produto.ramos.includes(t.ramo)) for (const f of t.funcoes) assert.ok(ids.has(f), `${id}: ${f} não está na base`);
+    for (const p of t.passos ?? []) if (p.olha) assert.ok(t.areas[p.olha], `${id}: área ${p.olha}`);
+  }
+  for (const id of Object.keys(OBJETOS)) assert.ok(existsSync(path.join(PASTA, 'objetos', `${id}.webp`)), id);
+  assert.ok(telasPara('restaurante', produto).length >= 5 && telasPara('clinica', produto).length >= 5);
+  assert.deepEqual(telasPara('barbearia', produto), [], 'ramo que a base não libera não mostra tela');
+});
+
+test('acervo: áreas e respiros das telas ficam dentro da captura, e toda tela tem onde a porta pode cortar', () => {
+  for (const [id, t] of Object.entries(TELAS)) {
+    for (const [nome, [x, y, l, a]] of Object.entries(t.areas)) assert.ok(x >= 0 && y >= 0 && l > 0 && a > 0 && x + l <= 100.01 && y + a <= 100.01, `${id}.${nome}`);
+    for (const img of imagensDaTela(id)) {
+      assert.ok(RESPIROS[img]?.length, `${img} sem respiros`);
+      for (const [y, a] of RESPIROS[img]) assert.ok(y >= 0 && a > 0 && y + a <= 100.1, `${img} ${y}`);
+    }
+  }
+});
+
+test('cartaz pede uma cena que existe, e o passo a passo pede o objeto que fecha a história', () => {
+  const de = (formato) => PILOTOS.find((p) => p.item.formato === formato);
+  const passa = (formato, mudar) => { const { item, conteudo } = de(formato); return materialDaPeca(item, produto).schema.safeParse({ ...conteudo, ...mudar }).success; };
+  assert.ok(passa('cartaz', { cena: 'noite' }));
+  assert.ok(!passa('cartaz', { cena: 'na lua' }));
+  assert.ok(!passa('cartaz', { cena: undefined }));
+  assert.ok(!passa('passo-na-tela', { objeto: undefined }));
+});
+
+test('créditos: modelo CC BY leva o nome do autor; o que é da casa não leva nada', () => {
+  assert.equal(creditos({ objetos: ['chave'] }), '');
+  assert.match(creditos({ objetos: ['prato'], clipes: ['abertura-clinica'] }), /^Modelos 3D: .+ e .+ \(Sketchfab, CC BY 4\.0\)$/);
+});
+
+test('letreiro: a frase quebra sem palavrinha de ligação sozinha na linha', () => {
+  for (const { conteudo } of PILOTOS) for (const l of emCartaz(conteudo.gancho, { alto: 800, max: 280 })) assert.doesNotMatch(l, /^(?:o|a|e|de|do|da|que|me|se|em|um|uma|não|já)$/i, conteudo.gancho);
+});
+
+// ---------- os pilotos são o padrão de cada formato ----------
+
+test('há um piloto de cada formato, e todo formato de imagem tem composição', () => {
+  for (const id of Object.keys(FORMATOS)) assert.ok(PILOTOS.some((p) => p.item.formato === id), id);
+  for (const [id, f] of Object.entries(FORMATOS)) if (f.tipo !== 'reel') assert.equal(typeof COMPOSICOES[id], 'function', id);
+});
+
+test('todo piloto que pode ir ao ar passa no schema e em todas as regras de código', () => {
+  for (const { item, conteudo, foraDoAr } of PILOTOS) {
+    if (foraDoAr) continue;
+    const { schema } = materialDaPeca(item, produto);
+    assert.equal(schema.safeParse(conteudo).success, true, item.id);
+    assert.deepEqual(conferirTexto(item, acertarTelas(conteudo), { config, pecas: [] }).motivos, [], item.id);
+    assert.ok(FORMATOS[item.formato].pilares.includes(item.pilar), item.id);
+  }
+});
+
+test('conta: só passa o total que a fórmula dá, com todas as parcelas escritas na página', () => {
+  assert.equal(calcular('30 * 100 / 1000 * 69,90').toFixed(2), '209.70');
+  assert.throws(() => calcular('process.exit()'));
+  assert.throws(() => calcular('1.000 * 2'), 'ponto de milhar é ambíguo');
+  const linhas = ['30 pratos', '100 g', 'R$ 69,90'];
+  assert.deepEqual(conferirConta({ linhas, total: 'R$ 209,70', formula: '30 * 100 / 1000 * 69,90' }), []);
+  assert.ok(conferirConta({ linhas, total: 'R$ 219,70', formula: '30 * 100 / 1000 * 69,90' }).length);
+});
+
+// ---------- juiz de fatos ----------
+
+test('fatos: o juiz só classifica; quem decide o que passa é o código', () => {
+  const base = comOficio(produto);
+  const cai = (tipo, prova = null) => julgarEstudio([{ trecho: 'x', tipo, prova }], base).join();
+  for (const tipo of ['conta', 'cena', 'opiniao', 'outro']) assert.equal(cai(tipo), '', tipo);
+  assert.match(cai('numero'), /sem fonte/);
+  assert.match(cai('preco'), /preço da Mazzi/);
+  assert.match(cai('cliente'), /cliente/);
+  assert.match(cai('resultado'), /promete resultado/);
+  assert.equal(cai('regra', 'of.prontuario-vinte-anos'), '');
+  assert.match(cai('regra'), /não está nos fatos do ofício/);
+  assert.match(cai('regra', 'clin.agenda'), /não está nos fatos do ofício/, 'função do sistema não prova regra');
+  assert.equal(cai('funcao', 'clin.agenda'), '');
+  assert.match(cai('funcao', 'clin.nao-existe'), /não comprovam/);
+  assert.match(cai('funcao', 'fiscal.nfce'), /proibido/);
+});
+
+test('fatos: o que a tela da peça mostra vira prova, e a data da peça vai para o juiz', async () => {
+  const base = comOficio(produto);
+  assert.match(provas(base, { telas: ['clinica-retornos'] }), /clin\.retornos: .*, no celular/);
+  assert.doesNotMatch(provas(base, {}), /TELAS REAIS/);
+  const vistos = [];
+  const juiz = async (tarefa, texto) => { vistos.push(texto); return { afirmacoes: [], problemas: [] }; };
+  const chamar = (juizFatos) => julgarTexto('peça', { item: { dia: '2027-01-04' }, base, material: {}, juizFatos, juizMarca: juiz });
+  assert.deepEqual((await chamar(juiz)).motivos, []);
+  assert.match(vistos[0], /04\/01\/2027, segunda/);
+  assert.match((await chamar(async () => { throw new Error('caiu'); })).motivos.join(), /na dúvida, não posta/);
+  await assert.rejects(chamar(async () => { throw Object.assign(new Error('limite'), { parar: true }); }), /limite/, 'limite de uso para a rodada, não reprova a peça');
+});
+
+// ---------- gancho e repetição ----------
+
+const antiga = (dia, gancho, extra = {}) => assinaturaDe({ dia, id: 'A', tipo: 'carrossel', ramo: 'restaurante', gancho, tema: 'x', fatos: ['rest.caixa'], ...extra });
+
+test('gancho: o que a régua antiga reprovava passa; a pergunta de sempre cai pelo tipo e pela palavra gasta', () => {
+  for (const g of ['Quanto vale um grama?', '23h41. Porta fechada. Agenda aberta.', 'Toda manhã, alguém levanta uma porta.']) assert.deepEqual(checarGanchoEstudio(g, {}).motivos, [], g);
+  const recentes = [antiga('2026-12-23', 'Seu caixa ainda fecha no caderno?'), antiga('2026-12-21', 'Sua comissão ainda mora no caderno?'), antiga('2026-12-19', 'O estoque está no caderno?')];
+  const r = checarGanchoEstudio('Sua escala ainda está no caderno?', { recentes });
+  assert.equal(r.tipo, 'pergunta');
+  assert.match(r.motivos.join('\n'), /tipo "pergunta"/);
+  assert.match(checarGanchoEstudio('Dez minutos. O caderno fechou.', { recentes }).motivos.join('\n'), /palavra gasta \(caderno/);
+  assert.match(checarGanchoEstudio('Mais organização para você', {}).motivos.join('\n'), /nada que dê para ver/);
+  assert.deepEqual(['Quanto vale um grama?', '23h41. Porta fechada.', 'Ninguém devia ver tudo.', 'O prato pesa. O caixa já sabe.', 'Pese um prato vazio.'].map(tipoDeGancho), ['pergunta', 'hora', 'negacao', 'contraste', 'ordem']);
+});
+
+test('repetição: a mesma ideia com outras palavras é a mesma peça; ideia, formato e função novos não', () => {
+  const velha = antiga('2026-12-28', 'Quanto custa a comanda rasurada?', { estudio: { formato: 'editorial', pilar: 'oficio', argumento: 'conta-exata', telas: ['restaurante-pesar'], clipes: [], objetos: ['prato'] } });
+  const nova = { ...velha, dia: SEMANA, id: 'B', gancho: 'Quanto vale um grama?' };
+  assert.match(motivosDeRepeticao(nova, [velha]).join(), /parecida demais com a de 2026-12-28.*a mesma ideia, o mesmo formato/);
+  assert.deepEqual(motivosDeRepeticao({ ...nova, dia: '2027-03-01' }, [velha]), [], 'depois de 6 semanas pode voltar');
+  const outra = { ...nova, argumento: 'quem-volta', formato: 'tela-viva', fatos: ['clin.retornos'], tipoGancho: 'cena', material: ['clinica-retornos'], ramo: 'clinica' };
+  assert.deepEqual(motivosDeRepeticao(outra, [velha]), []);
+  assert.deepEqual(motivosDeRepeticao({ ...nova, tipo: 'stories' }, [velha]), [], 'stories só compara com stories');
+  assert.equal(semelhanca(velha, velha).nota, 1);
+});
+
+test('descanso: pilar, ideia e formato esperam a vez; quem planeja uma ideia não volta para a do papel', () => {
+  const ontem = antiga('2027-01-03', 'Pese um prato vazio.', { estudio: { formato: 'cartaz', pilar: 'posicao', argumento: 'conta-exata' } });
+  const nova = { ...ontem, dia: SEMANA, id: 'B' };
+  assert.equal(motivosDeDescanso(nova, [ontem]).length, 3);
+  assert.deepEqual(motivosDeDescanso({ ...nova, dia: '2027-02-20' }, [ontem]), []);
+  assert.match(desviouDaIdeia('conta-exata', 'O caderno sumiu, o papel rasgou e ninguém anotou.').join(), /tecla do papel/);
+  assert.deepEqual(desviouDaIdeia('conta-exata', 'O prato pesa, a conta fecha.'), []);
+  assert.equal(menosUsada(['porta', 'fachada'], [{ formato: 'tela-viva', abertura: 'porta', dia: '2027-01-01' }], 'tela-viva'), 'fachada');
+});
+
+// ---------- plano ----------
+
+const doPlano = (dia, horario, id, extra = {}) => { const { item } = piloto(id); const { id: _, ...resto } = item; return { ...resto, dia, horario, angulo: `${item.tema}: a cena inteira, do gancho até o fim da peça`, ...extra }; };
+const semanaBoa = () => ({ porque: 'variada', pecas: [
+  doPlano('2027-01-04', '18:40', 'TERMO'), doPlano('2027-01-05', '11:40', 'GRAMA'), doPlano('2027-01-07', '18:40', 'CHAVE', { exploracao: true }), doPlano('2027-01-09', '11:40', 'TECLADO', { gancho: 'Três teclas. Pedido pronto.' }),
+  doPlano('2027-01-04', '07:40', 'DIA'), doPlano('2027-01-06', '07:40', 'ATRASO'), doPlano('2027-01-08', '07:40', 'LEMBRETE'),
+] });
+const telas = produto.ramos.flatMap((r) => telasPara(r, produto));
+const regras = (plano, extra = {}) => regrasDoPlanoEstudio(plano, { semana: SEMANA, config: doEstudio(config), produto, pecas: [], telas, ...extra });
+
+test('plano: uma semana com pilares, formatos e ganchos diferentes é aceita', () => {
+  assert.deepEqual(regras(semanaBoa()), []);
+});
+
+test('plano: a semana de antes (mesma ideia, mesma pergunta) é recusada com os motivos', () => {
+  const p = semanaBoa();
+  p.pecas[1] = { ...p.pecas[0], dia: '2027-01-05', gancho: 'Seu termo ainda some na gaveta?' };
+  const m = regras(p).join('\n');
+  assert.match(m, /parecida demais/);
+  assert.match(m, /descansa/);
+  const semSistema = semanaBoa();
+  for (const x of semSistema.pecas) if (x.pilar === 'demonstracao') Object.assign(x, { pilar: 'posicao', objetivo: 'alcance' });
+  assert.match(regras(semSistema).join('\n'), /falta uma peça de demonstração/);
+  const lancou = semanaBoa();
+  lancou.pecas[0].pilar = 'lancamento';
+  assert.match(regras(lancou).join('\n'), /lançamento só com função que acabou de entrar/);
+  const doOutro = semanaBoa();
+  doOutro.pecas[1].ramo = 'clinica';
+  assert.match(regras(doOutro).join('\n'), /fato do ofício é de outro ramo/);
+});
+
+test('plano da reserva: cobra o tipo pedido e não aceita ideia que já está guardada', () => {
+  const { dia, horario, exploracao, ...termo } = doPlano(SEMANA, '07:40', 'TERMO');
+  const tipos = ['reel'];
+  assert.deepEqual(regrasDaReserva({ pecas: [termo] }, { tipos, pecas: [], telas }), []);
+  assert.match(regrasDaReserva({ pecas: [termo] }, { tipos: ['carrossel'], pecas: [], telas }).join(), /precisa ser carrossel/);
+  const { item, conteudo } = piloto('TERMO');
+  const guardada = assinaturaDe({ ...item, tipo: 'reel', gancho: conteudo.gancho, estudio: { formato: item.formato, pilar: item.pilar, argumento: item.argumento } });
+  assert.match(regrasDaReserva({ pecas: [termo] }, { tipos, pecas: [guardada], telas }).join(), /parecida demais/);
+});
+
+test('datas: Páscoa, Dia das Mães e a virada de mês', () => {
+  const d = datas('2027-01-01', '2027-06-30').map((x) => `${x.dia} ${x.ideia}`).join('\n');
+  assert.match(d, /2027-03-26 Sexta-feira Santa/);
+  assert.match(d, /2027-05-09 Dia das Mães/);
+  assert.match(d, /2027-02-01 virou o mês/);
+});
+
+test('formatos: sem o clipe que ele precisa, o formato não é oferecido', () => {
+  const prontos = formatosProntos(produto.ramos);
+  assert.equal(prontos.includes('filme'), ['fechamento', ...produto.ramos.flatMap((r) => [`abertura-${r}`, `celular-${r}`])].every(temClipe));
+  for (const [id, c] of Object.entries(CLIPES)) for (const f of c.funcoes) if (produto.ramos.includes(c.ramo)) assert.ok(produto.funcoes.some((x) => x.id === f && x.status === 'no_ar'), `${id}: ${f}`);
+  assert.ok(FATOS_DO_OFICIO.every((f) => f.fonte && /^https:/.test(f.link)), 'fato do ofício tem fonte e endereço');
+});
+
+// ---------- produção de ponta a ponta ----------
+
+const contexto = (cerebro, extra = {}) => { const saida = tmp(); return { raiz: RAIZ, saida, semana: SEMANA, produto, config, cerebro, usados: [], hoje: SEMANA, registrar: criarRegistro(saida), pecas: [], fns: { capturar: capturaFalsa }, ...extra }; };
+const itemDe = (id) => ({ ...piloto(id).item, tipo: FORMATOS[piloto(id).item.formato].tipo });
+
+test('produção: o plano do estúdio vai pelo estúdio e a peça sai com a impressão digital e o crédito', async () => {
+  const cerebro = cerebroFalso([piloto('GRAMA').conteudo]);
+  const r = await produzirPeca(itemDe('GRAMA'), contexto(cerebro));
+  assert.equal(r.status, 'aprovada', JSON.stringify(r.motivos));
+  const e = validar(Peca, r.entrada, 'peça');
+  assert.equal(e.estudio.formato, 'editorial');
+  assert.equal(e.estudio.argumento, 'conta-exata');
+  assert.ok(e.estudio.objetos.includes('prato'));
+  assert.match(e.legenda, /Modelos 3D: .*\n\n#/s, 'o crédito entra antes das hashtags');
+  assert.equal(cerebro.pedidos[0].ferramentas[0].name, 'conferir_peca');
+});
+
+test('produção: o diretor de arte reprova, o redator recebe o motivo e a segunda versão passa', async () => {
+  const fraca = { problemas: [], notas: { ...boas, novidade: 3 }, sugestoes: [{ criterio: 'novidade', imagem: 1, motivo: 'a capa lembra a de ontem' }], cfm: [] };
+  const cerebro = cerebroFalso([piloto('PORTA').conteudo], [fraca]);
+  const r = await produzirPeca(itemDe('PORTA'), contexto(cerebro));
+  assert.equal(r.status, 'aprovada');
+  assert.equal(r.entrada.tentativas, 2);
+  assert.match(cerebro.pedidos[1].prompt, /REPROVADA[\s\S]*a capa lembra a de ontem/);
+});
+
+test('produção: reprovou em todas e não há peça inédita guardada: ninguém posta', async () => {
+  const ruim = { ...piloto('PORTA').conteudo, gancho: 'Mais organização para você' };
+  const banco = tmp();
+  const r = await produzirPeca(itemDe('PORTA'), contexto(cerebroFalso([ruim]), { reserva: criarReserva({ raiz: banco, produto, inedita: true }) }));
+  assert.equal(r.status, 'pulada');
+  assert.match(r.motivos.join(), /nada que dê para ver/);
+});
+
+// ---------- reserva inédita ----------
+
+async function bancoCom(id) {
+  const banco = tmp();
+  const ctx = contexto(cerebroFalso([piloto(id).conteudo]));
+  const { entrada } = await produzirPeca(itemDe(id), ctx);
+  guardar(banco, entrada, path.join(ctx.saida, 'semanas', SEMANA), { rid: `r-${id.toLowerCase()}`, hoje: SEMANA });
+  return banco;
+}
+const vaga = { id: 'C', dia: '2027-01-08', horario: '18:40', ramo: 'restaurante', tipo: 'carrossel' };
+
+test('reserva: com o estúdio, peça usada não volta nunca e a do visual antigo não entra', async () => {
+  const banco = await bancoCom('GRAMA');
+  const reserva = criarReserva({ raiz: banco, saida: tmp(), produto, inedita: true });
+  const pedir = (hoje, pecas = []) => reserva.pegar({ tipo: 'carrossel', item: vaga, semana: SEMANA, hoje, pecas });
+  assert.equal(situacao(banco, { produto, hoje: SEMANA, inedita: true }).por.carrossel, 1);
+  const parecida = assinaturaDe({ ...lerReserva(banco)[0], dia: '2027-01-02', id: 'Z' });
+  assert.equal(await pedir(SEMANA, [parecida]), null, 'parecida com a de anteontem: não sai');
+  const r = await pedir(SEMANA);
+  assert.equal(r.entrada.dia, vaga.dia);
+  assert.equal(r.entrada.estudio.formato, 'editorial', 'a impressão digital vai junto');
+  assert.equal(await pedir('2028-01-04'), null);
+  const [usada] = lerReserva(banco);
+  assert.match(motivosParaNaoUsar(usada, { produto, hoje: '2028-01-04', inedita: true }).join(), /repetida não volta/);
+  assert.match(motivosParaNaoUsar({ ...usada, usada_em: [], estudio: undefined }, { produto, hoje: SEMANA, inedita: true }).join(), /visual antigo/);
+  assert.deepEqual(motivosParaNaoUsar(usada, { produto, hoje: '2028-01-04' }), [], 'com o estúdio desligado, vale o descanso de antes');
+  assert.equal(menosParecidas([usada], vaga, []).length, 1);
+});
+
+test('reserva: o banco se enche com ideias do planejador, uma por tipo que falta', async () => {
+  const banco = tmp();
+  const { dia, horario, exploracao, id, ...grama } = piloto('GRAMA').item;
+  const plano = { pecas: [{ ...grama, angulo: 'a conta de um grama a mais em cada prato, do prato ao total do mês' }] };
+  const cerebro = cerebroFalso([plano, piloto('GRAMA').conteudo]);
+  const { saida, ...ctx } = contexto(cerebro);
+  delete ctx.pecas;
+  const feitas = await encherReserva({ ...ctx, saida, raiz: RAIZ, banco, maximo: 1, capturar: capturaFalsa });
+  assert.deepEqual(feitas.map((f) => f.status), ['aprovada'], JSON.stringify(feitas));
+  assert.equal(cerebro.pedidos[0].etapa, 'planejar:reserva');
+  assert.equal(lerReserva(banco)[0].estudio.formato, 'editorial');
+  assert.equal(existsSync(path.join(saida, 'semanas')), false);
+});
+
+// ---------- diretor de arte e medidas do vídeo ----------
+
+test('revisão: piso por critério, média, defeito visível e CFM só com trecho que existe', () => {
+  const limites = { minimo: 5, media: 6.5, pisos: { novidade: 6 } };
+  const r = (extra) => ({ problemas: [], notas: boas, sugestoes: [], cfm: [], ...extra });
+  const motivos = (extra, ramo = 'clinica') => motivosDaRevisao(r(extra), { texto: 'A agenda abre às oito.', ramo, limites }).motivos;
+  assert.deepEqual(motivos({}), []);
+  assert.equal(motivos({ notas: { ...boas, novidade: 5 } }).length, 1);
+  assert.equal(motivos({ notas: Object.fromEntries(Object.keys(boas).map((c) => [c, 6])) }).length, 1, 'tudo 6 é correto e esquecível');
+  assert.equal(motivos({ cfm: [{ trecho: 'pele perfeita', motivo: 'promessa' }] }).length, 0, 'trecho inventado pelo juiz não reprova');
+  assert.equal(motivos({ cfm: [{ trecho: 'A agenda abre às oito.', motivo: 'teste' }] }).length, 1);
+});
+
+test('medidas: tela preta, imagem parada e silêncio no meio reprovam; o fim pode parar', () => {
+  const log = 'black_start:3.1 black_end:3.9 black_duration:0.8\nlavfi.freezedetect.freeze_start: 6\nlavfi.freezedetect.freeze_end: 8.2\nfreeze_start: 21\nsilence_start: 10.5\nsilence_end: 12.4 | silence_duration: 1.9';
+  const m = lerMedidas(log, 23);
+  assert.deepEqual(m, ['vídeo: tela preta de 3.1 a 3.9 s', 'vídeo: imagem parada de 6.0 a 8.2 s', 'vídeo: silêncio de 10.5 a 12.4 s']);
+});
+
+// ---------- aprendizado ----------
+
+test('aprendizado: conta por pilar e formato, corrige o tempo assistido pela duração e mostra o que ficou', () => {
+  const raiz = tmp();
+  const dir = path.join(raiz, 'semanas', SEMANA);
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(path.join(raiz, 'metricas'));
+  const reel = (id, dia, duracao_s) => ({ id, dia, tipo: 'reel', gancho: `reel ${id}`, arquivos: [], estudio: { formato: 'tela-viva', pilar: 'demonstracao', argumento: 'como-funciona', tipoGancho: 'cena', telas: [], clipes: [], objetos: [], duracao_s } });
+  const pecas = [reel('A', '2027-01-04', 12), reel('B', '2027-01-06', 48)];
+  writeFileSync(path.join(dir, 'agenda.json'), JSON.stringify({ semana: SEMANA, produtor: 'agente', pecas }));
+  writeFileSync(path.join(dir, 'publicado.json'), JSON.stringify({ A: { em: '2027-01-04T21:40:00Z', ids: ['1'], completo: true }, B: { em: '2027-01-06T21:40:00Z', ids: ['2'], completo: true } }));
+  const linha = (id, saved) => JSON.stringify({ coletado_em: '2027-01-12T12:00:00Z', media_id: id, idade_d: 7, metricas: { reach: 100, saved, shares: 0, ig_reels_avg_watch_time: 6000, reels_skip_rate: 41.2 } });
+  writeFileSync(path.join(raiz, 'metricas', '2027-01.jsonl'), `${linha('1', 2)}\n${linha('2', 0)}\n`);
+  const ps = notas(postsComMetricas(raiz));
+  assert.deepEqual(ps.map((p) => [p.pilar, p.formato, p.retencao]), [['demonstracao', 'tela-viva', 0.5], ['demonstracao', 'tela-viva', 0.125]]);
+  assert.equal(ps[0].alcance - 6, 100 + 120, '6 s de 12 valem o dobro de 6 s de 24');
+  assert.equal(ps[1].alcance, 100 + 30);
+  const texto = oQueFicou(ps).join('\n');
+  assert.match(texto, /mais segurou, "reel A" 6\.0 s \(50% do vídeo\), 41% pularam/);
+  assert.match(texto, /Salvamentos: 2 \("reel A" 2\)/);
+  const muitos = Array.from({ length: 12 }, (_, i) => ({ ...ps[0], chave: `s${i % 3}/A`, dia: `2027-01-${10 + i}`, idade: 7, nota: i % 2 ? 2 : 0.5, formato: i % 2 ? 'tela-viva' : 'cartaz' }));
+  const { estado } = ajustar({ pesos: {}, amostras: {} }, muitos, '2027-01-25');
+  assert.equal(estado.pesos.formato['tela-viva'], 1.2);
+  assert.equal(estado.pesos.formato.cartaz, 0.8);
+});
+
+test('relatório: a variedade do feed aparece em números', () => {
+  const pecas = [antiga('2026-12-20', 'Seu caixa ainda fecha no caderno?'), antiga('2026-12-18', 'Sua comanda sumiu?'), antiga('2026-12-16', 'Seu estoque está no papel?', { origem: 'reserva' })];
+  const v = variedade(pecas, '2026-12-23').join('\n');
+  assert.match(v, /Ideias: 1 em 3 peças; o que mais voltou foi "registro-perdido" \(3\)/);
+  assert.match(v, /Tipos de gancho: 1 em 3/);
+  assert.match(v, /repetidas da reserva: 1/);
+  assert.deepEqual(variedade(pecas.slice(0, 2), '2026-12-23'), []);
+});
+
+test('schema da agenda: a impressão digital é opcional e a duração mínima fica entre 12 e 20', () => {
+  const base = { id: 'A', dia: SEMANA, tipo: 'reel', arquivos: ['a.mp4x'], tema: 'abc', gancho: 'abc' };
+  validar(Peca, base, 'antiga');
+  assert.throws(() => validar(Peca, { ...base, duracao_min: 5 }, 'curta'), /duracao_min/);
+  assert.ok(z.toJSONSchema(materialDaPeca(piloto('GRAMA').item, produto).schema, { target: 'draft-7' }), 'o schema do formato vira JSON Schema para o SDK');
+});

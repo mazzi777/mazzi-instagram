@@ -1,11 +1,14 @@
 // Banco reserva (evergreen) (SPEC 8.5): peças prontas e aprovadas, de temas que não envelhecem, para quando a peça
 // da semana reprova. Antes de usar, revalida SEM o Claude (pode ser justamente o Claude que está fora):
 // palavras proibidas, funções ainda no ar na base, arquivos e formato. Mesma peça só volta depois de INTERVALO_DIAS (21 dias).
+// Com o estúdio ligado (config.estudio → `inedita`), peça que já saiu não volta nunca e as do visual antigo ficam de fora:
+// de 16/11 a 27/12/2026, 13 dos 18 posts de feed foram reserva repetida.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { validarPeca, dataMais } from '../publicar/validar.mjs';
 import { palavrasProibidas } from './checagens/nunca.mjs';
 import { checarRepeticao } from './checagens/repeticao.mjs';
+import { menosParecidas } from './estudio/assinatura.mjs';
 import { ffprobe } from './ferramentas/binarios.mjs';
 
 // SPEC 8.5: 2 de cada formato de feed + 2 conjuntos de stories. Abaixo de ALERTA peças válidas vira issue.
@@ -26,10 +29,12 @@ export function lerReserva(raiz) {
 }
 
 /** Pode ser usada hoje? Devolve a lista de motivos (vazia = pode). */
-export function motivosParaNaoUsar(r, { produto, hoje }) {
+export function motivosParaNaoUsar(r, { produto, hoje, inedita = false }) {
   const m = [];
   const ultimo = (r.usada_em ?? []).at(-1);
-  if (ultimo && dataMais(ultimo, INTERVALO_DIAS) > hoje) m.push(`usada em ${ultimo} (volta só depois de ${INTERVALO_DIAS} dias)`);
+  if (inedita && !r.estudio) m.push('é do visual antigo');
+  if (inedita && ultimo) m.push(`já saiu em ${ultimo}: peça repetida não volta`);
+  else if (ultimo && dataMais(ultimo, INTERVALO_DIAS) > hoje) m.push(`usada em ${ultimo} (volta só depois de ${INTERVALO_DIAS} dias)`);
   const noAr = new Set(produto.funcoes.filter((f) => f.status === 'no_ar').map((f) => f.id));
   for (const f of r.fatos ?? []) if (!noAr.has(f)) m.push(`a função ${f} não está mais no ar na base`);
   const texto = `${r.gancho}\n${r.legenda ?? ''}\n${r.tema ?? ''}\n${r.alt_text ?? ''}`;
@@ -41,10 +46,11 @@ export function motivosParaNaoUsar(r, { produto, hoje }) {
 }
 
 /** Contagem de peças utilizáveis por formato, e o que falta para o mínimo. */
-export function situacao(raiz, { produto, hoje }) {
-  const uteis = lerReserva(raiz).filter((r) => motivosParaNaoUsar(r, { produto, hoje }).length === 0);
+export function situacao(raiz, { produto, hoje, inedita = false }) {
+  const uteis = lerReserva(raiz).filter((r) => motivosParaNaoUsar(r, { produto, hoje, inedita }).length === 0);
   const por = Object.fromEntries(Object.keys(MINIMO).map((t) => [t, uteis.filter((r) => SUBSTITUTOS[t].includes(r.tipo)).length]));
   const faltam = Object.entries(MINIMO).flatMap(([t, min]) => Array(Math.max(0, min - por[t])).fill(t));
+  if (inedita) return { total: uteis.length, por, faltam, faltamNovas: alternar(Object.entries(MINIMO).map(([t, min]) => [t, Math.max(0, min - por[t])])) };
   // Peças no visual novo (guia/direcao-de-arte.md, 12/11/2026): o banco se renova até ter o mínimo delas; as antigas
   // continuam valendo como última opção.
   const novas = uteis.filter((r) => r.visual);
@@ -52,9 +58,11 @@ export function situacao(raiz, { produto, hoje }) {
   // Teto: com TETO_BANCO peças no total, não produz mais (o repositório não cresce sem fim). Alterna os formatos.
   const todasNovas = lerReserva(raiz).filter((r) => r.visual);
   const deCada = Object.entries(MINIMO).map(([t, min]) => [t, Math.max(0, min - todasNovas.filter((r) => SUBSTITUTOS[t].includes(r.tipo)).length)]);
-  const faltamNovas = lerReserva(raiz).length >= TETO_BANCO ? [] : Array.from({ length: Math.max(...deCada.map(([, n]) => n), 0) }, (_, k) => deCada.filter(([, n]) => n > k).map(([t]) => t)).flat();
+  const faltamNovas = lerReserva(raiz).length >= TETO_BANCO ? [] : alternar(deCada);
   return { total: uteis.length, por, faltam, faltamNovas };
 }
+/** [['carrossel', 2], ['reel', 1]] → ['carrossel', 'reel', 'carrossel'] */
+const alternar = (deCada) => Array.from({ length: Math.max(...deCada.map(([, n]) => n), 0) }, (_, k) => deCada.filter(([, n]) => n > k).map(([t]) => t)).flat();
 
 /** Guarda no banco uma peça aprovada (copiando as mídias de `origem`). */
 export function guardar(raiz, entrada, origem, { rid, hoje }) {
@@ -70,11 +78,12 @@ export function guardar(raiz, entrada, origem, { rid, hoje }) {
  * formato pelo publicador e marca o uso (no ensaio, `marcar: false`: o banco real não gasta a vez).
  * Devolve { origemId, entrada } ou null.
  */
-export function criarReserva({ raiz, saida = raiz, produto, marcar = true, sondar }) {
+export function criarReserva({ raiz, saida = raiz, produto, marcar = true, sondar, inedita = false }) {
   return {
-    async pegar({ tipo, item, semana, hoje, capas = [], usados = [], recentes = [] }) {
+    async pegar({ tipo, item, semana, hoje, capas = [], usados = [], recentes = [], pecas = [] }) {
       const pastaSemana = path.join(saida, 'semanas', semana);
-      const candidatas = ordenarReserva(lerReserva(raiz).filter((r) => SUBSTITUTOS[tipo]?.includes(r.tipo) && motivosParaNaoUsar(r, { produto, hoje }).length === 0), { item, capas, usados, hoje, recentes });
+      const prontas = lerReserva(raiz).filter((r) => SUBSTITUTOS[tipo]?.includes(r.tipo) && motivosParaNaoUsar(r, { produto, hoje, inedita }).length === 0);
+      const candidatas = inedita ? menosParecidas(prontas, item, pecas) : ordenarReserva(prontas, { item, capas, usados, hoje, recentes });
       for (const r of candidatas) {
         mkdirSync(pastaSemana, { recursive: true });
         const arquivos = r.arquivos.map((a, i) => {

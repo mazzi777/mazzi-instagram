@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSy
 import path from 'node:path';
 import { dataMais } from '../publicar/validar.mjs';
 import { publicados } from './metricas.mjs';
+import { oQueFicou } from './estrategia.mjs';
+import { doFeed, historico } from './estudio/assinatura.mjs';
 
 const br = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const lerJsonl = (f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -24,6 +26,16 @@ function tamanho(caminho) {
 }
 const mb = (b) => `${(b / 1024 / 1024).toFixed(1)} MB`;
 
+/** Quanto o feed das últimas 4 semanas variou: em quantas ideias, formatos e tipos de gancho, e o que mais voltou. */
+export function variedade(pecas, ate) {
+  const feed = doFeed(pecas).filter((p) => p.dia <= ate && p.dia > dataMais(ate, -28));
+  const linha = (nome, campo) => {
+    const [[mais, vezes]] = Object.entries(Object.groupBy(feed, (p) => p[campo])).map(([k, v]) => [k, v.length]).sort((a, b) => b[1] - a[1]);
+    return `- ${nome}: ${new Set(feed.map((p) => p[campo])).size} em ${feed.length} peças; o que mais voltou foi ${mais === 'outro' ? 'peça antiga, sem ideia registrada' : `"${mais}"`} (${vezes}).`;
+  };
+  return feed.length < 3 ? [] : [linha('Ideias', 'argumento'), linha('Formatos', 'formato'), linha('Tipos de gancho', 'tipoGancho'), `- Peças repetidas da reserva: ${feed.filter((p) => p.reserva && p.formato.startsWith('antigo-')).length}.`];
+}
+
 /**
  * Monta o texto. dados: { semanaIso, de, ate, raiz (publicações e métricas reais), saida (registro e uso),
  * estrategia: { mudancas, comNota } , reserva: { total, por, faltam }, gasto }.
@@ -37,6 +49,8 @@ export function montarRelatorio({ semanaIso, de, ate, raiz, saida = raiz, estrat
   L.push('## O que saiu', '');
   if (saiu.length) for (const p of saiu) L.push(`- ${br(p.dia)} ${p.tipo ?? 'post'}: ${p.info.gancho ?? p.info.tema ?? p.peca}${p.info.origem === 'reserva' ? ' (banco reserva)' : ''}`);
   else L.push('- Nada publicado neste período.');
+  const variou = variedade(historico(raiz), ate);
+  if (variou.length) L.push('', '## Variedade do feed (4 semanas)', '', ...variou);
 
   const aprovadas = porTipo('aprovada');
   const reservas = porTipo('reserva');
@@ -66,6 +80,9 @@ export function montarRelatorio({ semanaIso, de, ate, raiz, saida = raiz, estrat
     const linha = (p) => `- ${br(p.dia)} ${p.tipo} "${p.gancho}": nota ${p.nota.toFixed(2)} (alcance ${p.m.reach ?? '?'}, visitas ao perfil ${p.m.profile_visits ?? '?'}, compartilhamentos ${p.m.shares ?? '?'})`;
     L.push('Nota 1,00 = o normal do perfil para aquele formato.', '', 'Melhores:', ...ord.slice(0, 3).map(linha), '', 'Piores:', ...ord.slice(-3).reverse().map(linha));
   }
+
+  const ficou = oQueFicou(medidos);
+  if (ficou.length) L.push('', '## Quem ficou, guardou e mandou (8 semanas)', '', ...ficou.map((x) => `- ${x}.`));
 
   L.push('', '## O que muda no plano', '');
   if (estrategia.mudancas?.length) for (const m of estrategia.mudancas) L.push(`- ${m.dimensao} "${m.valor}": peso ${m.antes} → ${m.depois} (${m.amostras} amostras).`);

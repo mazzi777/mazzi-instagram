@@ -5,8 +5,8 @@
     "restaurante"
   ],
   "publico": {
-    "clinica": "Donas e donos de clínicas pequenas de estética, harmonização (HOF) e odontologia, que hoje usam agenda de papel, planilha e WhatsApp solto. Foco em estética/HOF; odonto de vez em quando.",
-    "restaurante": "Donos de restaurantes pequenos (self-service por quilo, marmitex, delivery) que anotam pedido no papel e fecham o caixa no caderno."
+    "clinica": "Donas e donos de clínicas pequenas de estética, harmonização (HOF) e odontologia, que atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia. Foco em estética/HOF; odonto de vez em quando.",
+    "restaurante": "Donos de restaurantes pequenos (self-service por quilo, marmitex, delivery), que estão no balcão ao meio-dia e no caixa à noite."
   },
   "preco": {
     "regra": "nunca_falar",
@@ -254,8 +254,8 @@
     "lembrete automático pela Meta (só existe o de 1 clique)",
     "nome de cliente (AJ Clinic, João XXIII Grill ou qualquer outro) ou a marca deles",
     "preço, \"grátis\", \"gratuito\", valor, promoção ou desconto",
-    "número, resultado, depoimento ou cliente inventado (valor só dentro de cartão marcado EXEMPLO)",
-    "print do sistema ou dado que pareça real",
+    "número, resultado, depoimento ou cliente inventado (valor só na tela ou na conta de exemplo)",
+    "dado de cliente ou que pareça real (tela do sistema só com dados inventados e a etiqueta de exemplo)",
     "promessa de resultado de procedimento estético ou odontológico",
     "falar mal de concorrente, política ou tema polêmico",
     "sobra de modelo {{...}}"

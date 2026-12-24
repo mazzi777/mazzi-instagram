@@ -18,7 +18,8 @@ import { lerProduto } from '../checagens/fatos.mjs';
 import { dataMais } from '../../publicar/validar.mjs';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..', '..');
-const config = JSON.parse(readFileSync(path.join(RAIZ, 'agente', 'config.json'), 'utf8'));
+// Molde anterior ao estúdio (config.estudio = false): a volta de um clique tem que continuar funcionando.
+const config = { ...JSON.parse(readFileSync(path.join(RAIZ, 'agente', 'config.json'), 'utf8')), estudio: false };
 const produto = lerProduto();
 const SEMANA = '2026-11-23';
 const HOJE = '2026-11-21';

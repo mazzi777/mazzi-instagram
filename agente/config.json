@@ -1,15 +1,20 @@
 {
   "nota": "Configuração do agente. Limites de G3/G5 vêm de agente/checagens/calibracao.md (01/11/2026).",
-  "modelos": { "redator": "claude-sonnet-5-5", "planejador": "claude-sonnet-5-5", "juiz": "claude-haiku-5-5", "juizVisual": "claude-sonnet-5-5" },
+  "estudio": true,
+  "nota_estudio": "true = plano, texto, imagens e vídeos do estúdio (agente/estudio, guia/estudio.md) e reserva só com peça inédita. false = volta ao molde anterior, sem mexer em mais nada.",
+  "modelos": { "planejador": "claude-opus-5-6", "redator": "claude-sonnet-5-6", "juizVisual": "claude-sonnet-5-6", "juiz": "claude-haiku-5-5", "reserva": "claude-sonnet-5-5" },
+  "nota_modelos": "Comparados em 24/12/2026 com a mesma semana e as mesmas peças (guia/estudio.md, seção Modelos). \"reserva\" entra sozinho se um dos outros estiver fora do ar.",
+  "esforco": { "planejador": "medium", "redator": "medium", "juizVisual": "low", "juizTexto": "low" },
   "checagens": {
     "gancho": { "notaMinima": 70, "criterioMinimo": 55 },
     "humano": { "notaMinima": 70, "criterioMinimo": 55 },
     "repeticao": { "limite": 0.6, "janelaDias": 42 },
     "batidas": { "duracaoMin": 20, "duracaoMax": 45 },
     "editor": { "minimoCriterio": 6, "minimoMedia": 6.4 },
+    "estudio": { "minimo": 5, "media": 6.5, "pisos": { "gancho": 6, "legibilidade": 6, "novidade": 6 } },
     "regeracoes": 2
   },
-  "frequencia": { "feedMin": 3, "feedMax": 5, "storiesDiasMin": 3, "storiesDiasMax": 5, "objetivoConversa": 0.7, "exploracao": 0.2 },
+  "frequencia": { "feedMin": 3, "feedMax": 5, "storiesDiasMin": 3, "storiesDiasMax": 5, "objetivoConversa": 0.7, "exploracao": 0.2, "estudio": { "objetivoConversa": 0.5 } },
   "horarios": ["07:40", "11:40", "18:40", "20:40"],
   "uso": { "tetoSemanalUsd": 8, "economicoEm": 0.8 },
   "tokens": { "claudeCriadoEm": "2026-11-01", "claudeValidadeDias": 365, "avisarAntesDias": 30 }

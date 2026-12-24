@@ -16,6 +16,8 @@ import { lerProduto } from './checagens/fatos.mjs';
 import { lerGanchosUsados } from './checagens/repeticao.mjs';
 import { atualizarBase, FONTES_VERTICALS } from './base/atualizar.mjs';
 import { planejarSemana, usoDasFuncoes } from './etapas/planejar.mjs';
+import { planejarEstudio } from './estudio/plano.mjs';
+import { historico } from './estudio/assinatura.mjs';
 import { capasRecentes } from './checagens/direcao.mjs';
 import { criarRegistro, produzirPendentes, cobrirComReserva, encherReserva, agendaAlheia, assumirSemana, revalidarAgenda, FORMATOS_PRODUZIDOS } from './orquestrador.mjs';
 import { criarMeta, coletar } from './metricas.mjs';
@@ -136,10 +138,10 @@ async function conferirChaveMeta({ env, erros, log, fetch }) {
 }
 
 /** Avisos do banco reserva: poucas peças válidas (depois que ele já encheu uma vez) ou 2 horários seguidos sem post. */
-export function avisosDaReserva({ saida, hoje, produto, banco = RAIZ }) {
+export function avisosDaReserva({ saida, hoje, produto, banco = RAIZ, inedita = false }) {
   const avisos = [];
-  const st = situacao(banco, { produto, hoje });
-  if (st.total < ALERTA && lerReserva(banco).length >= 6) avisos.push({ peca: 'banco reserva', mensagem: `só ${st.total} peça(s) válida(s) no banco reserva (mínimo ${ALERTA}). Se o Claude parar, horários vão ficar sem post.` });
+  const st = situacao(banco, { produto, hoje, inedita });
+  if (st.total < ALERTA && lerReserva(banco).filter((r) => !inedita || r.estudio).length >= 6) avisos.push({ peca: 'banco reserva', mensagem: `só ${st.total} peça(s) válida(s) no banco reserva (mínimo ${ALERTA}). Se o Claude parar, horários vão ficar sem post.` });
   const itens = [segundaDa(hoje), dataMais(segundaDa(hoje), 7)].flatMap((s) => {
     const f = path.join(saida, 'semanas', s, 'plano.json');
     return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).pecas.map((p) => ({ ...p, semana: s })) : [];
@@ -184,7 +186,8 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
 
   let produto = lerProduto();
   // O banco reserva é um só (o real). No ensaio ele é lido e reposto, mas usar uma peça não gasta a vez dela.
-  const reserva = criarReserva({ raiz: RAIZ, saida, produto, marcar: !ensaio });
+  const inedita = Boolean(config.estudio);
+  const reserva = criarReserva({ raiz: RAIZ, saida, produto, marcar: !ensaio, inedita });
   const formatos = config.formatosAtivos ?? FORMATOS_PRODUZIDOS;
   const usados = [...lerGanchosUsados(RAIZ), ...ganchosDasAgendas(saida)];
   const ctxBase = { raiz: RAIZ, saida, config, cerebro, usados, hoje, registrar, reserva };
@@ -196,7 +199,7 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
         const r = await cobrirComReserva({ ...ctxBase, produto, semana, desde: hoje, ate: dataMais(hoje, 3) });
         if (r.cobertas.length || r.descobertas.length) log.push(`${semana}: da reserva ${r.cobertas.join(', ') || 'nenhuma'}; sem post ${r.descobertas.join(', ') || 'nenhuma'}`);
       }
-      erros.push(...avisosDaReserva({ saida, hoje, produto }));
+      erros.push(...avisosDaReserva({ saida, hoje, produto, inedita }));
     }
     return { erros, log };
   }
@@ -210,7 +213,7 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
     log.push(`Estratégia: ${estrategia.comNota.length} post(s) medidos, ${estrategia.mudancas.length} peso(s) mudaram.`);
     const fAgenda = path.join(saida, 'semanas', semana, 'agenda.json');
     const ocupados = new Set(existsSync(fAgenda) ? JSON.parse(readFileSync(fAgenda, 'utf8')).pecas.map((p) => p.id) : []);
-    const { plano, tentativas } = await planejarSemana({ raiz: RAIZ, semana, config, produto, cerebro, formatos, estadoResumo: estrategia.resumo, ganchosRecentes: usados.filter((u) => u.data >= dataMais(hoje, -42)), novidades, desde, ocupados,
+    const { plano, tentativas } = config.estudio ? await planejarEstudio({ raiz: RAIZ, semana, desde, config, produto, cerebro, pecas: historico([...new Set([RAIZ, saida])]), estadoResumo: estrategia.resumo, novidades, ocupados }) : await planejarSemana({ raiz: RAIZ, semana, config, produto, cerebro, formatos, estadoResumo: estrategia.resumo, ganchosRecentes: usados.filter((u) => u.data >= dataMais(hoje, -42)), novidades, desde, ocupados,
       // O ensaio de 12/11 mostrou o plano repetindo o tema da semana anterior com outro gancho: o planejador vê os temas.
       temasRecentes: capasRecentes([...new Set([RAIZ, saida])], { limite: 30, comStories: true }).filter((t) => t.dia >= dataMais(hoje, -14) && t.tema),
       usoFuncoes: usoDasFuncoes(produto, capasRecentes([...new Set([RAIZ, saida])], { limite: 200, comStories: true }).filter((t) => t.dia >= dataMais(hoje, -42))), hoje });
@@ -246,9 +249,9 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
       }
       // O semanal também confere o banco: se ele passasse "limpo" com a reserva abaixo do mínimo, o workflow fecharia
       // o aviso aberto como resolvido (o mesmo erro da #17, agora pelo semanal em vez dos stories).
-      erros.push(...avisosDaReserva({ saida, hoje, produto }));
+      erros.push(...avisosDaReserva({ saida, hoje, produto, inedita }));
       const estrategia = atualizarEstrategia(RAIZ, hoje, saida);
-      const f = gravarRelatorio({ saida, hoje, semanaIso: semanaIso(new Date(`${hoje}T12:00:00Z`)), raiz: RAIZ, estrategia, reserva: situacao(RAIZ, { produto, hoje }), gasto: cerebro.gastoSemana() });
+      const f = gravarRelatorio({ saida, hoje, semanaIso: semanaIso(new Date(`${hoje}T12:00:00Z`)), raiz: RAIZ, estrategia, reserva: situacao(RAIZ, { produto, hoje, inedita }), gasto: cerebro.gastoSemana() });
       log.push(`Relatório: ${path.relative(RAIZ, f)}`);
     } else if (comando === 'diario') {
       // Sexta a domingo: se o semanal de sábado não conseguiu planejar (limite, erro), o diário tenta de novo.
@@ -270,7 +273,7 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
           break;
         }
       }
-      erros.push(...avisosDaReserva({ saida, hoje, produto }));
+      erros.push(...avisosDaReserva({ saida, hoje, produto, inedita }));
       const puladasHoje = [];
       for (const semana of [segundaDa(hoje)]) {
         const f = path.join(saida, 'semanas', semana, 'plano.json');
