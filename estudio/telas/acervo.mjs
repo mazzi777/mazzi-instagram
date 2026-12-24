@@ -1,0 +1,235 @@
+// Fotografa as telas que o Instagram pode mostrar (sistema LOCAL, contas fictícias) e anota onde fica cada parte delas,
+// para a câmera dos vídeos e o recorte dos carrosséis saberem aonde ir. Sai em agente/estudio/acervo/telas.
+//   SESSOES=…/sessoes.json node estudio/telas/acervo.mjs [saida] [filtro,filtro]
+// O fluxo "barbearia-marcar" (o cliente marcando sozinho) vem de capturar.mjs, que o 3D também usa.
+// `olha`: a área que cada passo mostra quando o conteúdo não pede outra. Fotografe com a base recém-povoada: um lembrete já
+// enviado numa rodada anterior faria o passo 1 nascer "Enviado".
+// Clínica: os serviços aparecem com nome neutro (a regra da marca proíbe procedimento e resultado nos posts).
+// respiros.json: as faixas em branco de cada foto, para a porta de aço cortar a tela entre duas linhas, nunca no meio de uma palavra.
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+
+const [, , saida = 'agente/estudio/acervo/telas', filtro = ''] = process.argv;
+const BASE = process.env.SISTEMA_URL ?? 'http://localhost:5173';
+if (!['localhost', '127.0.0.1'].includes(new URL(BASE).hostname)) throw new Error('Só roda contra o sistema local.');
+const S = JSON.parse(readFileSync(process.env.SESSOES, 'utf8'));
+const HOJE = '2026-12-23', AMANHECE = process.env.HOJE ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()), SEMANA = '2027-01-12', DIA = '2026-12-29';
+const MANHA = `${AMANHECE}T08:12`, ALMOCO = `${HOJE}T12:40`;
+const AMANHA = new Date(Date.parse(`${AMANHECE}T12:00:00Z`) + 864e5); // o lembrete sai com a data de verdade; na foto, uma terça comum (e não um feriado)
+const diaDe = (d) => `${new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'UTC' }).format(d)}, ${new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(d)}`;
+const NEUTROS = [[diaDe(AMANHA), 'terça-feira, 12/01'], [encodeURIComponent(diaDe(AMANHA)), encodeURIComponent('terça-feira, 12/01')], ['Toxina botulínica 100U', 'Sérum hidratante'], ['Toxina botulínica', 'Avaliação'], ['Preenchimento labial', 'Hidratação facial'], ['Bioestimulador', 'Drenagem'], ['Lentes de resina', 'Consulta de retorno'], ['Anamnese: estética, HOF e odontologia', 'Anamnese da clínica'], ['bioestimulador de colágeno', 'atendimento'], [/http:\/\/localhost:\d+/g, 'https://mazzisystems.onrender.com'], [/http%3A%2F%2Flocalhost%3A\d+/g, 'https%3A%2F%2Fmazzisystems.onrender.com'], ['HOF', 'estética']];
+// O servidor carimba com o relógio de verdade; a foto se passa noutra hora. O que foi criado depois da hora da cena entra, na mesma
+// ordem, nos 20 minutos antes dela: a nota do almoço não pode dizer 01:49.
+const naHoraDaCena = (corpo, cena, agora = Date.now()) => corpo.replace(/"(createdAt|paidAt|signedAt)":"([^"]+)"/g, (tudo, campo, ts) => {
+  const t = Date.parse(ts), idade = agora - t;
+  return t > cena && idade > -60e3 ? `"${campo}":"${new Date(cena - 1200e3 * (1 - Math.exp(-Math.max(0, idade) / 3600e3))).toISOString()}"` : tudo;
+});
+const CSS = '.trial-banner, .toast, .toaster { display: none !important; } * { caret-color: transparent !important; scrollbar-width: none !important; } ::-webkit-scrollbar { display: none !important; }';
+const TAM = { cel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, pc: { viewport: { width: 1180, height: 760 }, deviceScaleFactor: 2.4 } };
+
+const vai = async (p, rota, espera = 900) => { await p.goto(rota, { waitUntil: 'domcontentloaded' }); await p.waitForLoadState('networkidle', { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(espera); };
+const ate = async (p, titulo, folga = 24) => {
+  await p.evaluate(([t, f]) => {
+    const h = [...document.querySelectorAll('main h2, main h3')].find((x) => x.textContent.includes(t)), topo = innerWidth < 900 ? 56 : 0;
+    const rola = [...document.querySelectorAll('main, .main, .sheet, .folha')].find((x) => x.scrollHeight > x.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(x).overflowY));
+    (rola ?? window).scrollBy({ top: h.getBoundingClientRect().top - topo - f, behavior: 'instant' });
+  }, [titulo, folga]);
+  await p.waitForTimeout(300);
+};
+const comNota = async (p) => { await vai(p, '/caixa'); const c = p.getByPlaceholder('Código').first(); await c.fill('2'); await c.press('Enter'); await p.waitForTimeout(900); await p.getByRole('button', { name: /Refrigerante lata/ }).first().click(); await p.waitForTimeout(500); await p.evaluate(() => scrollTo(0, 0)); };
+const pedido = async (p) => {
+  await vai(p, '/delivery');
+  await p.getByLabel('Telefone').fill('(11) 90000-4402'); await p.getByLabel('Nome', { exact: true }).fill('Camila Rocha');
+  await p.getByLabel('Endereço').fill('Rua Goiás, 88, Jardim América'); await p.getByLabel('Apto / ref.').fill('Apto 32');
+  for (const c of ['1', '1', '4']) { const i = p.getByLabel('Código', { exact: true }); await i.fill(c); await i.press('Enter'); await p.waitForTimeout(250); const q = p.getByLabel(/Quantidade/).first(); if (await q.isVisible().catch(() => false)) await q.press('Enter'); await p.waitForTimeout(200); }
+  await p.waitForTimeout(400); await p.evaluate(() => scrollTo(0, 0));
+};
+// Balança no cabo: uma porta serial de mentira responde como uma Toledo (STX, peso em gramas, ETX). O resto é o sistema de verdade.
+const ligaBalanca = async (p) => {
+  await p.addInitScript(() => {
+    window.__peso = 0;
+    const porta = { close: async () => {}, getInfo: () => ({}), open: async () => {
+      let manda;
+      porta.readable = new ReadableStream({ start: (c) => { manda = c; } });
+      porta.writable = new WritableStream({ write: () => { try { manda.enqueue(new TextEncoder().encode(`\x02${String(window.__peso).padStart(5, '0')}\x03`)); } catch { /* porta fechada */ } } });
+    } };
+    Object.defineProperty(navigator, 'serial', { value: { getPorts: async () => ((window.__vez = (window.__vez ?? 0) + 1) > 1 ? [porta] : []), requestPort: async () => porta }, configurable: true }); // o React em desenvolvimento pergunta duas vezes; só a segunda conecta
+  });
+  await vai(p, '/balanca'); const c = p.getByText('Balança no cabo', { exact: true }); if (await c.isVisible()) await c.click(); await p.waitForTimeout(900);
+};
+const poe = async (p, gramas, espera = 2600) => { await p.evaluate((g) => { window.__peso = g; }, gramas); await p.waitForTimeout(espera); };
+const pesar = async (p) => { await ligaBalanca(p); await poe(p, 1006); };
+
+/** Abre o termo de um link novo, no celular da paciente. */
+const abreTermo = async (p, s) => {
+  const r = await p.request.post(`${BASE}/api/v1/patients/${s.cliente}/form-requests`, { headers: { origin: BASE, 'x-requested-with': 'fetch' }, data: { templateId: s.termo, procedureId: s.servico, professionalId: s.pessoa } });
+  await vai(p, new URL((await r.json()).url).pathname);
+  await p.getByLabel('Seu nome completo').fill('Luiza Andrade');
+};
+/** Assina com o dedo. `foto` recebe o meio do traço. */
+const assina = async (p, foto) => {
+  const c = p.locator('canvas.signature-pad'); await c.scrollIntoViewIfNeeded();
+  if (foto) { await p.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, document.body.scrollHeight); }); await p.waitForTimeout(300); await foto(); }
+  const b = await c.boundingBox(), l = b.width * 0.8, em = ([x, y]) => [b.x + b.width * 0.1 + x * l, b.y + b.height * 0.5 + y * l];
+  let n = 0;
+  for (const risco of ASSINATURA) {
+    const pontos = curva(risco);
+    await p.mouse.move(...em(pontos[0])); await p.mouse.down();
+    for (const pt of pontos) { await p.mouse.move(...em(pt)); n++; if (foto && [70, 150, 215].includes(n)) await foto(); }
+    await p.mouse.up();
+  }
+  if (foto) await foto();
+};
+// "Luiza" em letra corrida, com o risco embaixo e o pingo do i. Cada risco é uma sequência de pontos por onde o dedo passa.
+const ASSINATURA = [
+  [[0.10, -0.13], [0.155, -0.20], [0.185, -0.15], [0.135, -0.02], [0.075, 0.085], [0.045, 0.075], [0.075, 0.035], [0.15, 0.075], [0.21, 0.055], [0.245, -0.035], [0.238, 0.045], [0.268, 0.062], [0.315, -0.035], [0.302, 0.05], [0.335, 0.055], [0.385, -0.035], [0.372, 0.05], [0.405, 0.055], [0.452, -0.028], [0.505, -0.032], [0.448, 0.055], [0.497, 0.052], [0.478, 0.135], [0.435, 0.15], [0.47, 0.065], [0.56, 0.005], [0.602, -0.033], [0.555, -0.012], [0.553, 0.05], [0.60, 0.02], [0.618, -0.03], [0.612, 0.05], [0.665, 0.045], [0.76, -0.02], [0.93, -0.045]],
+  [[0.20, 0.175], [0.42, 0.145], [0.70, 0.12], [0.86, 0.13]],
+  [[0.392, -0.10], [0.397, -0.106]],
+];
+/** Passa uma curva suave (Catmull-Rom) pelos pontos. */
+const curva = (p) => p.slice(1).flatMap((b, i) => { const a = p[i], z = p[i - 1] ?? a, d = p[i + 2] ?? b; return Array.from({ length: 7 }, (_, k) => { const t = k / 7; return [0, 1].map((e) => 0.5 * (2 * a[e] + (b[e] - z[e]) * t + (2 * z[e] - 5 * a[e] + 4 * b[e] - d[e]) * t * t + (3 * a[e] - z[e] - 3 * b[e] + d[e]) * t ** 3)); }); }).concat([p.at(-1)]);
+
+// áreas em % da tela: [esquerda, alto, largura, altura]
+const T = {
+  'clinica-hoje': { ramo: 'clinicas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/hoje'), funcoes: ['clin.agenda', 'clin.agenda-dia-celular'], mostra: 'tela Hoje no celular: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não',
+    areas: { dia: [3, 20, 94, 17], vagas: [3, 36.5, 97, 10.5], lista: [3, 57, 94, 34] } },
+  'clinica-agenda': { ramo: 'clinicas', tam: 'cel', em: `${SEMANA}T11:12`, faz: (p) => vai(p, `/agenda?data=${SEMANA}`), funcoes: ['clin.agenda', 'clin.agenda-dia-celular'], mostra: 'agenda do dia no celular, com o horário de cada paciente e a linha da hora de agora', areas: { topo: [3, 8, 94, 22], grade: [3, 35, 97, 55] } },
+  'clinica-agenda-pc': { ramo: 'clinicas', tam: 'pc', em: `${SEMANA}T11:12`, faz: (p) => vai(p, `/agenda?data=${SEMANA}&visao=dia`), funcoes: ['clin.agenda'], mostra: 'agenda do dia no computador, uma coluna por profissional', areas: { colunas: [23.5, 26, 50, 60], manha: [23.5, 26, 50, 51] } },
+  'clinica-retornos': { ramo: 'clinicas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/retornos'), funcoes: ['clin.retornos'], mostra: 'lista de retornos atrasados com os dias de atraso e o botão do WhatsApp', areas: { titulo: [3, 8, 94, 17], primeira: [3, 34.5, 94, 11.5], lista: [3, 34.5, 94, 48] } },
+  'clinica-termo': { ramo: 'clinicas', tam: 'cel', em: MANHA, funcoes: ['clin.anamnese-termo'], mostra: 'o termo aberto no celular da paciente, com a assinatura feita com o dedo e o aceite', areas: { assinatura: [4, 41.5, 92, 29], aceite: [4, 72, 92, 17] },
+    faz: async (p, s) => {
+      await abreTermo(p, s);
+      await assina(p);
+      await p.getByLabel(/Li o termo acima/).check();
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
+    } },
+  // fotografe depois de "clinica-assinar": a ficha mostra o termo que a paciente acabou de assinar, sem os links que as outras fotos deixaram abertos
+  'clinica-ficha-pc': { ramo: 'clinicas', tam: 'pc', em: MANHA, ajusta: (corpo) => {
+    if (!corpo.includes('"pendingLinks"')) return corpo.replaceAll('Toxina botulínica', 'Protocolo facial');
+    const j = JSON.parse(corpo);
+    return JSON.stringify({ ...j, pendingLinks: [], items: j.items.filter((x, i, xs) => xs.findIndex((y) => y.title === x.title) === i) });
+  }, faz: async (p, s) => { await vai(p, `/pacientes/${s.cliente}`); await ate(p, 'Anamnese e termos'); }, funcoes: ['clin.fichas', 'clin.anamnese-termo', 'clin.orcamento', 'clin.pacotes'], mostra: 'a ficha da paciente com anamnese assinada, orçamento aprovado, pacote de sessões e a linha do tempo',
+    areas: { anamnese: [23.5, 2, 40, 22], orcamento: [58, 29.5, 39, 16], pacote: [23.5, 47, 40, 19], historico: [23.5, 71, 44, 29] } },
+  'clinica-lotes': { ramo: 'clinicas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/estoque'), funcoes: ['clin.estoque-lote'], mostra: 'estoque da clínica com o aviso do lote que vence em até 30 dias e o item acabando', areas: { alerta: [3, 31.5, 94, 12], lista: [3, 44, 94, 48] } },
+  'clinica-comissoes': { ramo: 'clinicas', tam: 'cel', em: `${HOJE}T19:05`, faz: (p) => vai(p, '/faturamento/comissoes'), funcoes: ['clin.comissoes'], mostra: 'comissão de cada profissional calculada no mês', areas: { numeros: [3, 34, 94, 9], pessoas: [3, 46, 94, 30] } },
+  'clinica-lembretes': { ramo: 'clinicas', tam: 'cel', em: `${AMANHECE}T16:05`, faz: async (p) => { await vai(p, '/hoje'); await ate(p, 'Lembretes de amanhã', 10); }, funcoes: ['clin.lembrete-1-clique'], mostra: 'a lista de amanhã com o lembrete de WhatsApp pronto para mandar com um toque', areas: { titulo: [3, 33, 94, 7], lista: [3, 39.8, 94, 47] } },
+  'restaurante-caixa-pc': { ramo: 'restaurantes', tam: 'pc', em: ALMOCO, faz: comNota, funcoes: ['rest.caixa', 'rest.balanca'], mostra: 'caixa aberto: a nota da balança entrou com o peso e o valor, mais um refrigerante, e o total', areas: { venda: [23.5, 21.5, 35, 61], nota: [23.8, 28, 34.6, 9.5], total: [23.8, 63, 34.6, 19.5], produtos: [59, 28, 38, 55] } },
+  'restaurante-caixa': { ramo: 'restaurantes', tam: 'cel', em: ALMOCO, faz: comNota, funcoes: ['rest.caixa', 'rest.balanca'], mostra: 'o mesmo caixa no celular', areas: { nota: [3, 28, 94, 16], total: [3, 70, 94, 17] } },
+  'restaurante-delivery-pc': { ramo: 'restaurantes', tam: 'pc', em: ALMOCO, faz: pedido, funcoes: ['rest.delivery.teclado'], mostra: 'pedido de delivery anotado pelo teclado, com o número do pedido, os itens e o total', areas: { itens: [23.5, 68, 41, 21], comanda: [65, 26, 31.5, 65], numero: [66, 26.5, 29.8, 7], imprimir: [65, 91.5, 31.5, 8] } },
+  'restaurante-delivery': { ramo: 'restaurantes', tam: 'cel', em: ALMOCO, faz: (p) => vai(p, '/delivery?aba=hoje'), funcoes: ['rest.delivery.teclado'], mostra: 'os pedidos do dia no celular: quantos saíram, o total e quem falta pagar', areas: { resumo: [3, 33.3, 94, 10.5], receber: [3, 44.6, 94, 11], pedido: [3, 60.5, 94, 20.5] } },
+  'restaurante-fechamento-pc': { ramo: 'restaurantes', tam: 'pc', em: `${HOJE}T19:20`, faz: async (p) => { await vai(p, '/caixa'); await p.getByRole('button', { name: 'Fechar caixa' }).click(); await p.waitForTimeout(800); }, funcoes: ['rest.caixa'], mostra: 'o fechamento do caixa por forma de pagamento e quanto dinheiro deveria estar na gaveta', areas: { tudo: [25.8, 7, 48, 87], formas: [26.5, 16, 46.5, 21], gaveta: [26.5, 47, 46.5, 17] } },
+  'restaurante-relatorios': { ramo: 'restaurantes', tam: 'cel', em: ALMOCO, faz: (p) => vai(p, '/relatorios', 1400), funcoes: ['rest.relatorios', 'rest.estoque'], mostra: 'vendas do mês, compras, lucro bruto e o aviso de item acabando no estoque', areas: { numeros: [3, 31.5, 94, 18.5], estoque: [3, 51, 94, 10], dias: [3, 65.5, 94, 25] } },
+  'restaurante-estoque': { ramo: 'restaurantes', tam: 'cel', em: ALMOCO, faz: (p) => vai(p, '/estoque'), funcoes: ['rest.estoque'], mostra: 'estoque das bebidas com a quantidade e o alerta de mínimo', areas: { lista: [3, 40, 94, 48], acabando: [3, 63, 94, 8.5] } },
+  'barbearia-agenda': { ramo: 'barbearias', tam: 'cel', em: `${DIA}T08:52`, faz: (p) => vai(p, `/agenda?data=${DIA}`, 1200), funcoes: ['barb.agenda', 'barb.agendamento-online'], mostra: 'a agenda do barbeiro com o horário das 10h que entrou pelo site', areas: { site: [14, 57.5, 79, 7.6], manha: [3, 46, 97, 28] } },
+  'barbearia-comissoes': { ramo: 'barbearias', tam: 'cel', em: `${HOJE}T19:05`, faz: (p) => vai(p, '/faturamento/comissoes'), funcoes: ['barb.comissoes'], mostra: 'comissão de cada barbeiro no mês', areas: { numeros: [3, 34, 94, 9], pessoas: [3, 46.5, 94, 27] } },
+  'spa-oficina': { ramo: 'spas', tam: 'cel', em: MANHA, faz: (p, s) => vai(p, `/agenda/oficinas/${s.oficina}`), funcoes: ['spa.oficinas'], mostra: 'uma oficina do spa com as vagas, quem pagou e a lista de espera', areas: { vagas: [3, 33, 94, 6], pagos: [3, 48.5, 94, 34] } },
+  'spa-hoje': { ramo: 'spas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/hoje'), funcoes: ['spa.agenda'], mostra: 'o dia do spa por terapeuta e as próximas vagas', areas: { dia: [3, 20, 94, 17], vagas: [3, 38, 97, 10.5] } },
+};
+
+// Fluxos: a mesma tela mudando de verdade. foto() guarda o estado; toca(alvo) guarda onde o dedo bate (e bate).
+// `olha`: a área que mudou em cada passo, quando não é a do clique (a câmera do vídeo vai para lá).
+Object.assign(T, {
+  'restaurante-pesar': { ramo: 'restaurantes', tam: 'pc', em: ALMOCO, funcoes: ['rest.balanca'], mostra: 'a balança do self-service: o prato sobe, o sistema desconta os 420 g do prato, calcula pelo quilo e imprime a nota', areas: { visor: [24.8, 21, 40.2, 31], imprimir: [24.8, 57, 40.2, 9.6], notas: [66, 14, 31, 70] },
+    sons: [null, 'prato', 'bip', 'impressora'], olha: [null, 'visor', 'visor'],
+    olha: ['visor', 'visor', 'visor', 'notas'], passos: ['balança vazia', 'prato subindo', 'prato pesado: 0,586 kg, R$ 40,96', 'nota impressa, já na lista do dia'],
+    faz: async (p, s, { foto, toca }) => {
+      await ligaBalanca(p); await poe(p, 0, 1500); await foto(); await poe(p, 742, 420); await foto(); await poe(p, 1006);
+      await foto(); await toca(p.getByRole('button', { name: /Imprimir nota/ })); await p.waitForTimeout(1500); await poe(p, 0, 1200); await foto();
+    } },
+  'restaurante-cobrar': { ramo: 'restaurantes', tam: 'pc', em: ALMOCO, funcoes: ['rest.caixa', 'rest.balanca'], mostra: 'o caixa recebe: digita o código da nota, o prato entra com o peso e o valor, soma a bebida e recebe no Pix', areas: { venda: [23.5, 21.5, 35, 61], total: [23.8, 63, 34.6, 19.5], produtos: [59, 28, 38, 55], janela: [25.5, 21, 49, 58] },
+    sons: [null, 'digitando', null, null, 'bip'], olha: [null, 'venda', null, 'janela', 'venda'],
+    olha: ['venda', 'venda', 'venda', 'janela', 'venda'], passos: ['caixa esperando o código da nota', 'o prato entrou com peso e valor', 'mais um refrigerante: o total', 'forma de pagamento: Pix', 'venda registrada, caixa pronto para o próximo'],
+    faz: async (p, s, { foto, toca }) => {
+      await vai(p, '/balanca'); const nota = /Nota (\d+)/.exec(await p.locator('main').textContent())[1]; // a que "restaurante-pesar" acabou de imprimir: rode aquela antes
+      await vai(p, '/caixa'); await foto(); const c = p.getByPlaceholder('Código').first(); await c.fill(nota); await c.press('Enter'); await p.waitForTimeout(900); await foto();
+      await toca(p.getByRole('button', { name: /Refrigerante lata/ }).first()); await p.waitForTimeout(500); await foto();
+      await toca(p.getByRole('button', { name: /^Receber/ }).first()); await p.waitForTimeout(700); await p.getByRole('radio', { name: 'Pix' }).first().click(); await p.waitForTimeout(300); await foto();
+      await toca(p.getByRole('button', { name: /^Confirmar/ })); await p.waitForTimeout(1500); await foto();
+    } },
+  'restaurante-pedido': { ramo: 'restaurantes', tam: 'pc', em: ALMOCO, funcoes: ['rest.delivery.teclado'], mostra: 'o pedido por telefone anotado só no teclado: telefone, endereço, códigos dos itens e o total com a taxa', areas: { cliente: [23.5, 24, 41, 26], itens: [23.5, 49, 41, 40], comanda: [65, 26, 31.5, 65], numero: [66, 26.5, 29.8, 7], imprimir: [65, 91.5, 31.5, 8] },
+    sons: [null, 'digitando', 'digitando', 'digitando'], olha: [null, 'cliente', 'itens', 'comanda'],
+    olha: ['numero', 'cliente', 'itens', 'comanda'], passos: ['comanda vazia, com o próximo número', 'cliente e endereço', 'dois marmitex pelo código', 'pedido completo com taxa e total'],
+    faz: async (p, s, { foto, toca }) => {
+      await vai(p, '/delivery'); await foto(); await p.getByLabel('Telefone').fill('(11) 90000-4402'); await p.getByLabel('Nome', { exact: true }).fill('Camila Rocha');
+      await p.getByLabel('Endereço').fill('Rua Goiás, 88, Jardim América'); await p.getByLabel('Apto / ref.').fill('Apto 32'); await p.waitForTimeout(300); await foto();
+      for (const [n, c] of ['1', '1', '4'].entries()) { const i = p.getByLabel('Código', { exact: true }); await i.fill(c); await i.press('Enter'); await p.waitForTimeout(250); const q = p.getByLabel(/Quantidade/).first(); if (await q.isVisible().catch(() => false)) await q.press('Enter'); await p.waitForTimeout(250); if (n === 1) { await p.evaluate(() => scrollTo(0, 0)); await foto(); } }
+      await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); await foto(); await toca(p.getByRole('button', { name: /Imprimir pedido/ }), false);
+    } },
+  'restaurante-fechar': { ramo: 'restaurantes', tam: 'pc', em: `${HOJE}T19:20`, funcoes: ['rest.caixa'], mostra: 'o fechamento do caixa: vendas por forma de pagamento, o que deveria ter na gaveta e a diferença na hora', areas: { tudo: [25.8, 7, 48, 87], formas: [26.5, 16, 46.5, 21], gaveta: [26.5, 47, 46.5, 24] },
+    sons: [null, 'digitando'], olha: [null, 'gaveta'],
+    olha: ['tudo', 'gaveta'], passos: ['vendas por forma de pagamento e o dinheiro esperado na gaveta', 'dinheiro contado: bateu'],
+    faz: async (p, s, { foto, toca }) => {
+      await vai(p, '/caixa'); await p.getByRole('button', { name: 'Fechar caixa' }).click(); await p.waitForTimeout(800); await foto();
+      const esperado = await p.getByRole('dialog').textContent(); await p.getByLabel(/Dinheiro contado na gaveta/).fill(/Dinheiro esperado na gaveta\D*([\d.]+,\d\d)/.exec(esperado)[1]); await p.waitForTimeout(500); await foto(); await toca(p.getByRole('button', { name: /Fechar e imprimir/ }), false);
+    } },
+  'clinica-assinar': { ramo: 'clinicas', tam: 'cel', em: MANHA, funcoes: ['clin.anamnese-termo'], mostra: 'a paciente assina o termo com o dedo, no celular dela, marca o aceite e envia', areas: { assinatura: [4, 41.5, 92, 29], aceite: [4, 72, 92, 17] },
+    olha: ['assinatura', 'assinatura', 'assinatura', 'assinatura', 'assinatura', 'aceite', undefined], passos: ['o termo aberto no celular da paciente', 'assinando', 'assinando', 'assinando', 'assinado', 'aceite marcado', 'enviado'],
+    faz: async (p, s, { foto, toca }) => {
+      await abreTermo(p, s); await assina(p, foto); await toca(p.getByLabel(/Li o termo acima/)); await p.waitForTimeout(250); await foto();
+      await toca(p.getByRole('button', { name: /Assinar e enviar/ })); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await foto();
+    } },
+  'clinica-lembrar': { ramo: 'clinicas', tam: 'cel', em: `${AMANHECE}T16:05`, funcoes: ['clin.lembrete-1-clique'], mostra: 'os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu', areas: { titulo: [3, 33, 94, 8], lista: [3, 39.8, 94, 47], mensagem: [3, 71.2, 94, 18.8] },
+    olha: ['lista', 'mensagem', 'lista'], passos: ['a lista de amanhã, ninguém avisado', 'a mensagem pronta, com o link de confirmar', 'a primeira já marcada como enviada'],
+    faz: async (p, s, { foto, toca }) => {
+      await vai(p, '/hoje'); await ate(p, 'Lembretes de amanhã', 10); await foto();
+      await toca(p.getByRole('button', { name: /^Enviar/ }).first()); await p.waitForTimeout(900); await foto();
+      await toca(p.getByText('Abrir no WhatsApp')); await p.waitForTimeout(500); const x = p.getByRole('dialog').getByRole('button', { name: 'Fechar' }); if (await x.isVisible().catch(() => false)) await x.click(); await p.waitForTimeout(700); await foto();
+    } },
+});
+
+mkdirSync(saida, { recursive: true });
+const tmp = path.join(saida, '.png'); mkdirSync(tmp, { recursive: true });
+const nav = await chromium.launch({ channel: process.env.PW_CHANNEL || 'msedge' });
+const fJson = path.join(saida, 'telas.json');
+const feitas = existsSync(fJson) ? JSON.parse(readFileSync(fJson, 'utf8')) : {};
+const fila = Object.entries(T).filter(([n]) => !filtro || filtro.split(',').some((f) => n.includes(f)));
+await Promise.all(Array.from({ length: 5 }, async () => {
+  for (let x = fila.shift(); x; x = fila.shift()) {
+    const [nome, t] = x, s = S[t.ramo], vp = TAM[t.tam].viewport;
+    const ctx = await nav.newContext({ ...TAM[t.tam], baseURL: BASE, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', colorScheme: 'light', reducedMotion: 'reduce', storageState: s.estado });
+    try {
+      await ctx.clock.install({ time: new Date(`${t.em}:00-03:00`) });
+      await ctx.addInitScript((css) => { window.print = () => {}; window.open = () => null; document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = css; document.head.append(e); }); }, CSS);
+      await ctx.route('**/api/v1/**', async (r) => {
+        const res = await r.fetch(); let corpo = naHoraDaCena(await res.text(), Date.parse(`${t.em}:00-03:00`));
+        if (t.ajusta) corpo = t.ajusta(corpo);
+        if (t.ramo === 'clinicas') for (const [de, para] of NEUTROS) corpo = corpo.replaceAll(de, para);
+        return r.fulfill({ response: res, body: corpo });
+      });
+      const p = await ctx.newPage(); p.setDefaultTimeout(8000);
+      const passos = [];
+      const foto = async () => { await p.screenshot({ path: path.join(tmp, `${nome}-${passos.length + 1}.png`) }); passos.push({ mostra: t.passos[passos.length], ...(t.sons?.[passos.length] ? { som: t.sons[passos.length] } : {}), ...(t.olha?.[passos.length] ? { olha: t.olha[passos.length] } : {}) }); };
+      const toca = async (alvo, bate = true) => { const b = await alvo.boundingBox(); passos.at(-1).toque = [+(((b.x + b.width / 2) / vp.width) * 100).toFixed(1), +(((b.y + b.height / 2) / vp.height) * 100).toFixed(1)]; if (bate) await alvo.click(); };
+      await t.faz(p, s, { foto, toca });
+      if (!t.passos) await p.screenshot({ path: path.join(tmp, `${nome}.png`) });
+      feitas[nome] = { ramo: t.ramo.replace(/s$/, ''), tipo: t.tam, funcoes: t.funcoes, mostra: t.mostra, areas: t.areas, ...(t.passos ? { passos } : {}) };
+    } catch (e) { console.log('FALHOU', nome, String(e).split('\n')[0]); }
+    await ctx.close();
+  }
+}));
+await nav.close();
+writeFileSync(fJson, `${JSON.stringify(Object.fromEntries(Object.entries(feitas).sort()), null, 1)}\n`);
+execFileSync('python', ['-c', `
+import glob, json, os, sys
+import numpy as np
+from PIL import Image
+for f in glob.glob(sys.argv[1] + '/*.png'):
+    im = Image.open(f).convert('RGB'); d = os.path.join(sys.argv[2], os.path.basename(f)[:-4] + '.webp'); im.save(d, quality=84, method=6); os.remove(f); print(os.path.basename(d), im.size, os.path.getsize(d) // 1024, 'KB')
+os.rmdir(sys.argv[1])
+vaos = {}
+for f in sorted(glob.glob(sys.argv[2] + '/*.webp')):
+    a = np.asarray(Image.open(f).convert('L')).astype(int); h, w = a.shape; pc = w > h
+    a = a[:, int(w * (0.24 if pc else 0.03)):int(w * 0.97)]
+    vazia = (np.abs(a - np.median(a, axis=1, keepdims=True)) > 14).mean(axis=1) < (0.012 if pc else 0.02)  # só a borda de um cartão ainda conta como vazio
+    faixas, de = [], None
+    for y in range(h + 1):
+        if y < h and vazia[y]:
+            de = y if de is None else de
+        elif de is not None:
+            if (y - de) / h > 0.01: faixas.append([round(de / h * 100, 1), round((y - de) / h * 100, 1)])
+            de = None
+    vaos[os.path.basename(f)[:-5]] = faixas
+open(os.path.join(sys.argv[2], 'respiros.json'), 'w', encoding='utf8', newline='\\n').write('{\\n' + ',\\n'.join(json.dumps(k) + ': ' + json.dumps(v) for k, v in vaos.items()) + '\\n}\\n')
+`, tmp, saida], { stdio: 'inherit' });

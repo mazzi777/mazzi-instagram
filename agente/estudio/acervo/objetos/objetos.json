@@ -1,0 +1,301 @@
+{
+ "balanca": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "balança de quilo com um prato feito e 0,586 kg no visor",
+  "l": 868,
+  "a": 438,
+  "centro": 443,
+  "pe": 439,
+  "corpo": 437
+ },
+ "barbearia": {
+  "ramos": [
+   "barbearia"
+  ],
+  "mostra": "poste listrado, pincel, pomada e navalha",
+  "l": 651,
+  "a": 732,
+  "centro": 346,
+  "pe": 724,
+  "corpo": 722
+ },
+ "cadeado": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "cadeado fechado, de latão",
+  "l": 759,
+  "a": 807,
+  "centro": 370,
+  "pe": 747,
+  "corpo": 745
+ },
+ "cadeira": {
+  "ramos": [
+   "barbearia"
+  ],
+  "mostra": "cadeira de barbeiro",
+  "l": 584,
+  "a": 633,
+  "centro": 257,
+  "pe": 591,
+  "corpo": 590
+ },
+ "caderno": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "fichário de papel",
+  "l": 797,
+  "a": 166,
+  "centro": 395,
+  "pe": 159,
+  "corpo": 158
+ },
+ "caixote": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "caixote de madeira",
+  "l": 857,
+  "a": 420,
+  "centro": 426,
+  "pe": 382,
+  "corpo": 380
+ },
+ "calculadora": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "calculadora de mesa",
+  "l": 689,
+  "a": 543,
+  "centro": 349,
+  "pe": 501,
+  "corpo": 500
+ },
+ "campainha": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "campainha de recepção, daquelas de bater com a mão",
+  "l": 878,
+  "a": 594,
+  "centro": 440,
+  "pe": 552,
+  "corpo": 550
+ },
+ "chave": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "chave de latão",
+  "l": 661,
+  "a": 187,
+  "centro": 333,
+  "pe": 169,
+  "corpo": 167
+ },
+ "despertador": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "despertador de mesa",
+  "l": 875,
+  "a": 859,
+  "centro": 402,
+  "pe": 870,
+  "corpo": 868
+ },
+ "espera": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "cadeira vazia, de sala de espera",
+  "l": 744,
+  "a": 912,
+  "centro": 331,
+  "pe": 918,
+  "corpo": 917
+ },
+ "frascos": {
+  "ramos": [
+   "clinica",
+   "spa"
+  ],
+  "mostra": "frascos de cosmético sem rótulo",
+  "l": 838,
+  "a": 644,
+  "centro": 407,
+  "pe": 609,
+  "corpo": 607
+ },
+ "lousa": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "lousa de calçada com \"Prato vazio 420 g\" a giz",
+  "l": 855,
+  "a": 897,
+  "centro": 420,
+  "pe": 896,
+  "corpo": 895
+ },
+ "maquininha": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "maquininha de cartão",
+  "l": 549,
+  "a": 863,
+  "centro": 251,
+  "pe": 810,
+  "corpo": 809
+ },
+ "nota": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "notinha impressa da balança, com peso, valor e código de barras",
+  "l": 758,
+  "a": 730,
+  "centro": 368,
+  "pe": 720,
+  "corpo": 718
+ },
+ "papelao": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "caixa de papelão fechada, a mercadoria que chegou",
+  "l": 937,
+  "a": 572,
+  "centro": 464,
+  "pe": 600,
+  "corpo": 598
+ },
+ "pedras": {
+  "ramos": [
+   "spa"
+  ],
+  "mostra": "pedras empilhadas",
+  "l": 794,
+  "a": 512,
+  "centro": 407,
+  "pe": 440,
+  "corpo": 438
+ },
+ "piso": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "cavalete amarelo de piso molhado, fim do expediente",
+  "l": 791,
+  "a": 915,
+  "centro": 390,
+  "pe": 915,
+  "corpo": 913
+ },
+ "planta": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "vaso de planta",
+  "l": 573,
+  "a": 619,
+  "centro": 278,
+  "pe": 614,
+  "corpo": 612
+ },
+ "prancheta": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "prancheta com uma lista de conferir, três itens marcados",
+  "l": 724,
+  "a": 297,
+  "centro": 361,
+  "pe": 297,
+  "corpo": 295
+ },
+ "prato": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "prato feito",
+  "l": 584,
+  "a": 202,
+  "centro": 292,
+  "pe": 170,
+  "corpo": 169
+ },
+ "registradora": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "caixa registradora antiga",
+  "l": 690,
+  "a": 647,
+  "centro": 361,
+  "pe": 604,
+  "corpo": 602
+ },
+ "relogio": {
+  "ramos": [
+   "comum"
+  ],
+  "mostra": "relógio de parede marcando dez e dez",
+  "l": 991,
+  "a": 810,
+  "centro": 450,
+  "pe": 802,
+  "corpo": 800
+ },
+ "sacola": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "sacola de papel do delivery, com a comanda do pedido grampeada",
+  "l": 922,
+  "a": 831,
+  "centro": 457,
+  "pe": 833,
+  "corpo": 832
+ },
+ "toalha": {
+  "ramos": [
+   "clinica",
+   "spa"
+  ],
+  "mostra": "toalha dobrada",
+  "l": 751,
+  "a": 298,
+  "centro": 365,
+  "pe": 288,
+  "corpo": 286
+ },
+ "velas": {
+  "ramos": [
+   "spa"
+  ],
+  "mostra": "velas",
+  "l": 870,
+  "a": 568,
+  "centro": 425,
+  "pe": 554,
+  "corpo": 553
+ },
+ "vinho": {
+  "ramos": [
+   "restaurante"
+  ],
+  "mostra": "garrafas de vinho",
+  "l": 997,
+  "a": 435,
+  "centro": 486,
+  "pe": 425,
+  "corpo": 423
+ }
+}
