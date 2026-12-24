@@ -15,7 +15,7 @@ O "funcionário" que cuida do @mazzisystems sozinho: decide o que postar e quand
 5. Reels narrados: roteiro (Claude) → voz **Edge TTS "Antonio"** (reserva: **Kokoro** voz masculina) → tempos por palavra com **Whisper** → montagem 9:16 no **Remotion** com legenda palavra a palavra → ffmpeg → validação técnica.
 6. Carrossel, imagem e stories: HTML com a marca → Playwright → JPEG, como hoje.
 7. As 8 checagens automáticas substituem a sua aprovação: fatos contra a base do produto, lista NUNCA, nota do gancho, legenda antes do "...mais", texto sem cara de IA, técnica, visual e repetição. Reprovou: regera até 2 vezes. Reprovou de novo: entra um post do **banco reserva**. Na dúvida, não posta.
-8. Métricas de cada post entram no planejamento da semana seguinte. O objetivo é 70% conversa no WhatsApp e 30% alcance e autoridade.
+8. Métricas de cada post entram no planejamento da semana seguinte. O objetivo é 70% conversa no WhatsApp e 30% alcance e autoridade (50/50 no estúdio desde 24/12/2026, enquanto o alcance é pequeno: `config.json` › `frequencia.estudio`).
 9. Alertas só por **e-mail do GitHub** (issue), e só quando algo quebra.
 10. Kill switch: `gh variable set AGENTE_PAUSADO -b true -R mazzi777/mazzi-instagram`.
 11. Público: só clínica de estética/HOF e restaurante, porque é o que o sistema tem. A lista de ramos vem do código do aj-clinic, então ramo novo entra sozinho quando existir no sistema.
