@@ -21,20 +21,20 @@ const TENSAO = new Set([
   'acabou', 'acaba', 'jogou', 'fora', 'duas', 'vezes', 'dobrado', 'cobrou', 'cobrado', 'bagunça', 'confusão',
 ]);
 
-const ABERTURAS_FRACAS = [
+export const ABERTURAS_FRACAS = [
   'então', 'bom', 'olá', 'oi', 'e aí', 'gente', 'pessoal', 'galera', 'hoje', 'basicamente', 'sinceramente', 'olha',
   'escuta', 'vamos', 'bora', 'eu queria', 'eu quero', 'um dos', 'uma das', 'já pensou', 'você sabia', 'neste', 'nesse',
   'a coisa', 'muita gente', 'existe', 'existem', 'isso é', 'este é', 'esse é', 'esta é', 'essa é', 'quando se',
   'se você já', 'sabe', 'você sabe', 'deixa eu',
 ];
 
-const IMPERATIVOS = new Set([
+export const IMPERATIVOS = new Set([
   'pare', 'para', 'copie', 'apague', 'tente', 'veja', 'leia', 'salve', 'salva', 'use', 'usa', 'monte', 'faça', 'faz',
   'escreva', 'mande', 'manda', 'comece', 'começa', 'nunca', 'sempre', 'não', 'confira', 'confere', 'chama', 'anota',
   'conta', 'abre', 'fecha', 'cobre', 'cobra', 'troca', 'esquece', 'larga', 'imagina',
 ]);
 
-const ELIMINATORIOS = [
+export const ELIMINATORIOS = [
   [/^\s*(?:para|pare) de (?:rolar|passar)|^\s*não (?:passa|pula|role)/iu, 'Abre pedindo atenção ("para de rolar"). Quem pede atenção ainda não ganhou.'],
   [/(?:neste|nesse|no|deste|desse) (?:vídeo|reel)|vou (?:te )?mostrar|vou (?:te )?ensinar|hoje eu vou/iu, 'Preâmbulo de vídeo. Corte e abra no que interessa.'],
   [/^\s*(?:oi|olá|e aí|fala,? (?:galera|pessoal|gente)|bem-vind)/iu, 'Cumprimento. Ninguém foi ao feed para ser cumprimentado.'],

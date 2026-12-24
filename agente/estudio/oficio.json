@@ -1,0 +1,15 @@
+{
+  "nota": "Fatos do ofício do dono, cada um conferido na fonte oficial em 24/12/2026. O pilar que ensina só afirma o que está aqui; a fonte aparece na peça. Fato novo entra à mão, com fonte e data.",
+  "fatos": [
+    { "id": "of.orcamento-dez-dias", "ramos": ["clinica"], "fato": "Orçamento de serviço sem prazo escrito vale por 10 dias, contados do dia em que o cliente recebe.", "fonte": "Código de Defesa do Consumidor, art. 40, § 1º", "link": "https://planalto.gov.br/ccivil_03/leis/l8078compilado.htm" },
+    { "id": "of.prontuario-vinte-anos", "ramos": ["clinica"], "fato": "Prontuário de paciente se guarda por pelo menos 20 anos depois do último registro, em papel ou digital.", "fonte": "Lei 13.787/2018, art. 6º", "link": "https://planalto.gov.br/ccivil_03/_Ato2015-2018/2018/Lei/L13787.htm" },
+    { "id": "of.dado-de-saude", "ramos": ["clinica"], "fato": "Informação de saúde é dado pessoal sensível na LGPD: pede mais cuidado que um cadastro comum.", "fonte": "Lei 13.709/2018 (LGPD), art. 5º, II", "link": "https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13709.htm" },
+    { "id": "of.prontuario-copia", "ramos": ["clinica"], "fato": "O médico não pode negar ao paciente o acesso ao prontuário nem a cópia, quando ele pede.", "fonte": "Código de Ética Médica, art. 88", "link": "https://www.cnj.jus.br/cnj-servico-todo-paciente-tem-direito-a-copia-do-prontuario-medico/" },
+    { "id": "of.balanca-verificada", "ramos": ["restaurante"], "fato": "Balança de comércio precisa passar por verificação periódica, e de novo depois de conserto. A marca de verificação vem com a validade.", "fonte": "Portaria Inmetro 157/2022, item 8.8", "link": "https://sibapem.com.br/wp-content/uploads/2023/01/Portaria-157-2022.pdf" },
+    { "id": "of.balanca-quem-responde", "ramos": ["restaurante"], "fato": "Quem pesa é quem responde se a balança não estiver aferida pelos padrões oficiais.", "fonte": "Código de Defesa do Consumidor, art. 19, § 2º", "link": "https://planalto.gov.br/ccivil_03/leis/l8078compilado.htm" },
+    { "id": "of.tara-informada", "ramos": ["restaurante"], "fato": "Restaurante por quilo tem que informar o peso do prato (a tara) e não pode mostrar só o preço por 100 gramas.", "fonte": "Procon-SP, 27/07/2023", "link": "https://www.procon.sp.gov.br/?p=36213" },
+    { "id": "of.sem-taxa-de-sobra", "ramos": ["restaurante"], "fato": "Restaurante não pode cobrar taxa de desperdício de quem deixou comida no prato.", "fonte": "Procon-SP, 27/07/2023", "link": "https://www.procon.sp.gov.br/?p=36213" },
+    { "id": "of.caixa-nao-serve", "ramos": ["restaurante"], "fato": "Quem recebe o pagamento não deve manipular alimento preparado, embalado ou não.", "fonte": "Anvisa, RDC 216/2004, item 4.10.7", "link": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html" },
+    { "id": "of.ordem-de-entrada", "ramos": ["restaurante"], "fato": "Ingrediente se usa dentro da validade; no que não traz validade no rótulo, vale a ordem de entrada.", "fonte": "Anvisa, RDC 216/2004, item 4.7.5", "link": "https://bvsms.saude.gov.br/bvs/saudelegis/anvisa/2004/res0216_15_09_2004.html" }
+  ]
+}
