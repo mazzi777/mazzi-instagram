@@ -4,8 +4,8 @@
 const peca = (id, formato, pilar, argumento, ramo, objetivo, fatos, tema, conteudo, extra = {}) => ({ item: { id, dia: '2027-01-04', horario: '18:40', formato, pilar, argumento, ramo, objetivo, tema, gancho: conteudo.gancho, angulo: tema, fatos, exploracao: false }, conteudo, ...extra });
 
 export const PILOTOS = [
-  peca('FILME', 'filme', 'marca', 'abrir-e-fechar', 'comum', 'alcance', ['clin.agenda', 'rest.caixa', 'rest.estoque', 'comum.equipe-cargos'], 'quem abre a loja de manhã', {
-    gancho: 'Toda manhã, alguém levanta uma porta.', verbos: ['Agenda.', 'Caixa.', 'Estoque.', 'Equipe.'], virada: 'A Mazzi abre com você.', fecho: 'E fecha o dia com você.',
+  peca('FILME', 'filme', 'marca', 'abrir-e-fechar', 'comum', 'alcance', ['clin.agenda', 'rest.caixa', 'rest.delivery.teclado'], 'quem abre a loja de manhã', {
+    gancho: 'Toda manhã, alguém levanta uma porta.', virada: 'A Mazzi abre com você.', fecho: 'E fecha o dia com você.',
     legenda: 'Tem gente que conhece a rua pelo barulho da primeira porta que sobe.\n\nA gente fez a Mazzi pensando nessa pessoa. A que chega antes, acende a luz, confere o que falta e só depois toma café.\nO sistema começa junto com ela, na agenda ou no caixa, e fica até a última conta do dia.\n\nManda para quem abre a porta com você.\n\n#pequenosnegocios #mazzisystems',
   }, { trilha: 'publicidade-marketing' }),
   peca('NOITE', 'tela-viva', 'demonstracao', 'ritmo-do-atendimento', 'barbearia', 'conversa', ['barb.agendamento-online'], 'o cliente que marca de noite', {
@@ -21,7 +21,7 @@ export const PILOTOS = [
     legenda: 'O cliente lembra do cabelo na hora em que deita, não no horário comercial.\n\nPelo link da barbearia ele escolhe o serviço, o barbeiro e só vê horário que está livre de verdade. Quando você abre de manhã, já está marcado na coluna do barbeiro certo.\n\nQuer isso na sua? Chama no WhatsApp, link na bio.\n\n#barbearia #barbeiro',
   }, { trilha: 'deep-house', abertura: 'noite-agenda', foraDoAr: 'barbearia ainda não está liberada no Instagram' }),
   peca('PRATO', 'maquete', 'demonstracao', 'como-funciona', 'restaurante', 'conversa', ['rest.balanca', 'rest.caixa', 'rest.relatorios'], 'o prato do self-service até o caixa', {
-    clipe: 'torre-restaurante', gancho: 'O caminho de um prato', fecho: 'Do primeiro prato ao fechamento do caixa.',
+    clipe: 'torre-restaurante', gancho: 'O caminho de um prato', fecho: 'Quer esse caminho no seu balcão? Link na bio.',
     legenda: 'Quatro andares, um prato só. Dá pra ver por onde ele passa antes de virar venda.\n\nVocê põe o prato na balança, o sistema tira o peso da louça e imprime a nota com código de barras. No caixa, é ler o código e o valor entra sozinho. Se alguém passar a mesma nota de novo, ele recusa.\nNo fim do dia, você conta a gaveta e o fechamento mostra se bateu.\n\nQuer esse caminho no seu balcão? Chama no WhatsApp, link na bio.\n\n#selfservice #restauranteporquilo',
   }, { trilha: 'funky-groove' }),
   peca('SERVE', 'letreiro', 'oficio', 'regra-do-jogo', 'restaurante', 'alcance', ['of.caixa-nao-serve', 'rest.balanca', 'rest.caixa'], 'quem recebe o pagamento não mexe na comida', {
@@ -38,10 +38,10 @@ export const PILOTOS = [
   peca('BALCAO', 'tela-viva', 'demonstracao', 'ritmo-do-atendimento', 'restaurante', 'conversa', ['rest.balanca', 'rest.caixa'], 'a fila da balança ao meio-dia', {
     gancho: 'O prato pesa. O caixa já sabe.', fecho: 'Chama no WhatsApp. Link na bio.',
     batidas: [
-      { fala: 'Meio-dia, fila na balança.' },
+      { fala: 'Meio-dia e dez, casa cheia.' },
       { fala: 'O prato sobe, e o sistema já tira o peso da louça e faz a conta.', tela: 'restaurante-pesar', passo: 3, foco: 'visor' },
       { fala: 'Um clique, e sai a nota da balança.', tela: 'restaurante-pesar', passo: 4 },
-      { fala: 'No caixa, ninguém digita valor. Lê o código, e o prato entra com peso e preço.', tela: 'restaurante-cobrar', passo: 2, foco: 'venda' },
+      { fala: 'No caixa, é só ler o código, e o prato entra com peso e preço.', tela: 'restaurante-cobrar', passo: 2, foco: 'venda' },
       { fala: 'Soma o refrigerante, escolhe Pix, vendido.', tela: 'restaurante-cobrar', passo: 5 },
       { fala: 'Quer ver isso no seu balcão? Chama no WhatsApp, link na bio.' }],
     legenda: 'Repara no que a pessoa do caixa não faz nesse vídeo: digitar o valor do prato.\n\nA sua balança fica ligada ao sistema. Ele tira o peso da louça, faz a conta e imprime a nota com código de barras. Aí, no caixa, é só ler o código, e a bebida soma embaixo.\nSe alguém tentar passar a mesma nota duas vezes, você fica sabendo: ela é recusada.\n\nQuer ver isso no seu balcão? Chama no WhatsApp, link na bio.\n\n#selfservice #restauranteporquilo',
@@ -52,8 +52,8 @@ export const PILOTOS = [
       { fala: 'Ela ainda tá a caminho.' },
       { fala: 'E o termo já chegou no celular dela.', tela: 'clinica-assinar', passo: 1 },
       { fala: 'Ela lê com calma e assina com o dedo.', tela: 'clinica-assinar', passo: 5, foco: 'assinatura' },
-      { fala: 'Marca que concorda, envia,', tela: 'clinica-assinar', passo: 7 },
-      { fala: 'e na clínica o documento já aparece na ficha, com data e hora.', tela: 'clinica-ficha-pc', foco: 'anamnese' },
+      { fala: 'Marca que concorda, envia e pronto.', tela: 'clinica-assinar', passo: 7 },
+      { fala: 'Na clínica, o documento já aparece na ficha, com data e hora.', tela: 'clinica-ficha-pc', foco: 'anamnese' },
       { fala: 'Quando ela senta na recepção, só falta o café.' },
       { fala: 'Quer ver na sua clínica? Chama no WhatsApp, link na bio.' }],
     legenda: 'O link vai pelo WhatsApp e a assinatura volta com data, hora e um código que mostra se o documento foi alterado.\n\nCom a sua anamnese é igual, e o alerta de alergia já aparece pra quem vai atender.\nTem paciente que não gosta de link? Aí você passa o tablet da recepção e ela assina ali mesmo, com o dedo.\n\nQuer ver na sua clínica? Chama no WhatsApp, link na bio.\n\n#clinicadeestetica #gestaodeclinica',

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 import { lerProduto } from '../checagens/fatos.mjs';
+import { temposDosPlanos } from '../ferramentas/montar_video.mjs';
 import { criarRegistro, encherReserva, produzirPeca } from '../orquestrador.mjs';
 import { criarReserva, guardar, lerReserva, motivosParaNaoUsar, situacao } from '../reserva.mjs';
 import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
@@ -25,6 +26,7 @@ import { datas } from '../estudio/oportunidades.mjs';
 import { COMPOSICOES } from '../estudio/paginas.mjs';
 import { PILOTOS } from '../estudio/pilotos.mjs';
 import { comOficio, doEstudio, regrasDaReserva, regrasDoPlanoEstudio } from '../estudio/plano.mjs';
+import { filme, maquete, telaViva } from '../estudio/reels.mjs';
 import { CRITERIOS, lerMedidas, motivosDaRevisao } from '../estudio/revisao.mjs';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..', '..');
@@ -126,6 +128,49 @@ test('todo piloto que pode ir ao ar passa no schema e em todas as regras de cód
     assert.deepEqual(conferirTexto(item, acertarTelas(conteudo), { config, pecas: [] }).motivos, [], item.id);
     assert.ok(FORMATOS[item.formato].pilares.includes(item.pilar), item.id);
   }
+});
+
+// ---------- reels ----------
+
+const AVISO = 'Tela real, dados de exemplo';
+const cobre = (textos, de, ate) => textos.some((t) => t.texto === AVISO && t.de < ate && t.ate > de);
+
+test('filme: a palavra em cima de cada celular é a da tela que ele mostra, com o aviso de tela real', () => {
+  for (const ramos of [['clinica'], ['clinica', 'restaurante'], ['clinica', 'restaurante', 'spa', 'barbearia']]) {
+    const { props } = filme(piloto('FILME').conteudo, { ramo: 'comum', ramos, semente: 'x' });
+    const celulares = props.planos.filter((p) => p.arquivo?.startsWith('celular-'));
+    assert.deepEqual(celulares.map((p) => p.arquivo), ramos.map((r) => `celular-${r}`));
+    for (const p of celulares) {
+      assert.deepEqual(props.textos.filter((t) => t.linhas && t.de === p.de).map((t) => t.linhas), [[CLIPES[p.arquivo].palavra]]);
+      assert.ok(cobre(props.textos, p.de, p.ate), p.arquivo);
+    }
+    assert.ok(props.duracao >= 12 * 30, `${ramos}: ${props.duracao / 30} s`);
+  }
+});
+
+test('maquete e tela viva: a tela do sistema leva o aviso de tela real', () => {
+  const torre = maquete(piloto('PRATO').conteudo, { ramo: 'restaurante', semente: 'x' }).props;
+  assert.ok(cobre(torre.textos, CLIPES['torre-restaurante'].marcas.toque1, CLIPES['torre-restaurante'].marcas.toque2));
+  const { conteudo } = piloto('TERMO');
+  const voz = { inicios: conteudo.batidas.map((_, i) => i * 3), duracoes: conteudo.batidas.map(() => 2.6) };
+  const { props } = telaViva(conteudo, { ramo: 'clinica', voz, palavras: [], semente: 'x' });
+  const tela = props.planos.find((p) => p.tipo === 'tela');
+  assert.ok(cobre(props.textos, tela.de, tela.ate));
+  // o termo termina no "Tudo certo!": a câmera sai do botão e vai para a confirmação
+  assert.deepEqual(tela.camera.at(-1).area, TELAS['clinica-assinar'].areas.enviado);
+});
+
+test('tela com passos: ou todos dizem para onde a câmera olha, ou nenhum', () => {
+  for (const [id, t] of Object.entries(TELAS)) {
+    const olham = (t.passos ?? []).filter((p) => p.olha);
+    assert.ok(!olham.length || olham.length === t.passos.length, id);
+    for (const p of olham) assert.ok(t.areas[p.olha], `${id}: ${p.olha}`);
+  }
+});
+
+test('quadros para o diretor de arte: plano comprido entra em vários momentos', () => {
+  assert.deepEqual(temposDosPlanos([{ de: 0, ate: 540 }]).length, 6);
+  assert.ok(temposDosPlanos(Array.from({ length: 12 }, (_, i) => ({ de: i * 60, ate: i * 60 + 60 }))).length <= 8);
 });
 
 test('conta: só passa o total que a fórmula dá, com todas as parcelas escritas na página', () => {

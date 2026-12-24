@@ -5,7 +5,7 @@
     "restaurante"
   ],
   "publico": {
-    "clinica": "Donas e donos de clínicas pequenas de estética, harmonização (HOF) e odontologia, que atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia. Foco em estética/HOF; odonto de vez em quando.",
+    "clinica": "Donas e donos de clínicas pequenas de estética, harmonização (HOF) e odontologia estética, que atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia. Foco em estética/HOF; odonto de vez em quando.",
     "restaurante": "Donos de restaurantes pequenos (self-service por quilo, marmitex, delivery), que estão no balcão ao meio-dia e no caixa à noite."
   },
   "preco": {
@@ -246,7 +246,7 @@
     },
     {
       "pergunta": "Serve para dentista?",
-      "resposta": "Serve: agenda, fichas com fotos, anamnese, termo e orçamento funcionam para clínica odontológica também."
+      "resposta": "Se você faz lente e faceta, serve: na ficha você marca os dentes que tratou. Pra clínica geral, ainda não. Falta o odontograma completo, e a gente prefere te avisar antes."
     }
   ],
   "nunca": [

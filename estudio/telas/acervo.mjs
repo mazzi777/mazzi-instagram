@@ -164,8 +164,8 @@ Object.assign(T, {
       await vai(p, '/caixa'); await p.getByRole('button', { name: 'Fechar caixa' }).click(); await p.waitForTimeout(800); await foto();
       const esperado = await p.getByRole('dialog').textContent(); await p.getByLabel(/Dinheiro contado na gaveta/).fill(/Dinheiro esperado na gaveta\D*([\d.]+,\d\d)/.exec(esperado)[1]); await p.waitForTimeout(500); await foto(); await toca(p.getByRole('button', { name: /Fechar e imprimir/ }), false);
     } },
-  'clinica-assinar': { ramo: 'clinicas', tam: 'cel', em: MANHA, funcoes: ['clin.anamnese-termo'], mostra: 'a paciente assina o termo com o dedo, no celular dela, marca o aceite e envia', areas: { assinatura: [4, 41.5, 92, 29], aceite: [4, 72, 92, 17] },
-    olha: ['assinatura', 'assinatura', 'assinatura', 'assinatura', 'assinatura', 'aceite', undefined], passos: ['o termo aberto no celular da paciente', 'assinando', 'assinando', 'assinando', 'assinado', 'aceite marcado', 'enviado'],
+  'clinica-assinar': { ramo: 'clinicas', tam: 'cel', em: MANHA, funcoes: ['clin.anamnese-termo'], mostra: 'a paciente assina o termo com o dedo, no celular dela, marca o aceite e envia', areas: { assinatura: [4, 41.5, 92, 29], aceite: [4, 72, 92, 17], enviado: [8, 15, 84, 24] },
+    olha: ['assinatura', 'assinatura', 'assinatura', 'assinatura', 'assinatura', 'aceite', 'enviado'], passos: ['o termo aberto no celular da paciente', 'assinando', 'assinando', 'assinando', 'assinado', 'aceite marcado', 'enviado'],
     faz: async (p, s, { foto, toca }) => {
       await abreTermo(p, s); await assina(p, foto); await toca(p.getByLabel(/Li o termo acima/)); await p.waitForTimeout(250); await foto();
       await toca(p.getByRole('button', { name: /Assinar e enviar/ })); await p.waitForTimeout(1600); await p.evaluate(() => scrollTo(0, 0)); await foto();

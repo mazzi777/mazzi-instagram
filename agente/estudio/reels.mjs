@@ -78,7 +78,7 @@ function planoDeTela({ id, falas, de, ate, mundo, r, entra, janela = JANELA }) {
   const toques = [];
   const realces = [];
   const sons = [];
-  const olhar = (f, area) => { const antes = camera.at(-1); if (antes.area === area) return; camera.push({ f: Math.max(f, antes.f + 9), area, giro: lista(r, PERTO), janela, viagem: Math.min(18, Math.max(9, f - antes.f)) }); };
+  const olhar = (f, area, viagem = 18) => { const antes = camera.at(-1); if (antes.area === area) return; camera.push({ f: Math.max(f, antes.f + 9), area, giro: lista(r, PERTO), janela, viagem: Math.min(viagem, Math.max(9, f - antes.f)) }); };
   falas.forEach((b, i) => {
     const ini = b.de - de;
     const dur = b.ate - b.de;
@@ -87,9 +87,10 @@ function planoDeTela({ id, falas, de, ate, mundo, r, entra, janela = JANELA }) {
     const n = Math.max(0, alvo - agora);
     const primeiroToque = n ? t.passos[agora - 1].toque : null;
     if (foco && (!primeiroToque || dentro(primeiroToque, foco))) olhar(ini + (i === 0 ? 20 : 12), foco);
+    const ritmo = !foco && t.areas[t.passos?.[alvo - 1]?.olha] ? 0.6 : 0.72; // o último passo mostra outro canto da tela: sobra tempo para ler
     let livre = foco ? ini + (i === 0 ? 23 : 15) : null; // de quando até quando a área fica descolada da tela
     for (let k = 1; k <= n; k++) {
-      const f = ini + Math.round(n === 1 ? dur * 0.45 : 16 + ((dur * 0.72 - 16) * k) / n);
+      const f = ini + Math.round(n === 1 ? dur * 0.45 : 16 + ((dur * ritmo - 16) * k) / n);
       const { toque } = t.passos[agora - 1];
       if (toque) {
         const vista = camera.at(-1).area;
@@ -101,7 +102,7 @@ function planoDeTela({ id, falas, de, ate, mundo, r, entra, janela = JANELA }) {
       const novo = t.passos[agora - 1];
       passos.push({ f, img: imagens[agora - 1] });
       if (novo.som) sons.push(som(novo.som, de + f - (novo.som === 'prato' ? 6 : 0), { bip: 0.35, digitando: 0.4 }[novo.som] ?? 0.7, { dur: 40 }));
-      if (t.areas[novo.olha] && !(foco && k === n)) olhar(f + 8, t.areas[novo.olha]); // o que mudou está em outro canto
+      if (t.areas[novo.olha] && !(foco && k === n)) olhar(f + 12, t.areas[novo.olha], 12); // o que mudou está em outro canto: a câmera só sai depois do toque
       if (livre !== null) livre = Math.max(livre, f + 5); // a área só descola quando a tela já mudou
     }
     if (foco && camera.at(-1).area !== foco) { olhar(Math.max(livre - 2, camera.at(-1).f + 12), foco); livre = camera.at(-1).f + 3; }
@@ -171,7 +172,7 @@ export function telaViva(c, { ramo, voz, palavras, trilha, semente }) {
     const resta = Math.min(corte + 24 - uf, clipe.quadros - 2 - uc);
     if (resta > 0) ancoras.push([uf + resta, uc + resta]);
     planos.push({ de: 0, ate: corte, tipo: 'clipe', arquivo: c.abertura, ancoras, escala: [1.04, 1.1] });
-    textos.push({ de: 0, ate: falas[0].ate, linhas, x: 84, y: 250, max: clipe.gancho ?? 150, entra: 'lamina', cor: '#F6EFE2', de_: -4, sombra: '0 4px 40px rgba(3,7,18,0.45)' });
+    textos.push({ de: 0, ate: falas[0].ate, linhas, x: 84, y: 250, max: clipe.gancho ?? 150, entra: 'lamina', cor: '#F6EFE2', de_: -4, sombra: '0 4px 20px rgba(3,7,18,0.45)' });
     entra = { tipo: 'lamina', dur: 13 };
     sons.push(som('sfx/whoosh-1.ogg', corte - 4, 0.35, { dur: 25 }));
     const real = (m) => { const i = ancoras.findIndex(([, x]) => x >= m); if (i < 1) return null; const [f0, c0] = ancoras[i - 1], [f1, c1] = ancoras[i]; return Math.round(f0 + ((m - c0) / Math.max(1, c1 - c0)) * (f1 - f0)); };
@@ -313,7 +314,7 @@ export function letreiro(c, { ramo, trilha, semente }) {
 
 // ------------------------------------------------------------------------------------------------ filme (cinema 3D, sem voz)
 const ABERTURAS = ['clinica', 'restaurante', 'spa', 'barbearia'];
-/** c: { gancho, verbos[3–4], virada, fecho }: a cidade abre as portas, o sistema aparece no balcão, a noite cai. */
+/** c: { gancho, virada, fecho }: a cidade abre as portas, o sistema aparece no balcão de cada loja, a noite cai. */
 export function filme(c, { ramo, trilha, semente, ramos = ABERTURAS }) {
   const r = sorteio(semente);
   const comp = compasso(trilha, 24);
@@ -325,7 +326,7 @@ export function filme(c, { ramo, trilha, semente, ramos = ABERTURAS }) {
   const textos = [];
   const sons = [som('ambiente-manha', 0, 0.34, { dur: 360, some: 90 })];
   planos.push({ de: 0, ate: t0, tipo: 'porta', mundo: 'comum', luz: 'dia', pintado: ganchoPintado(c.gancho, { y: 800 }).pintado, aproxima: [1.0, 1.045] });
-  const portas = [{ desce: -40, bate: -30, sobe: t0 - 4, fim: t0 + 13, mundo: 'comum', luz: 'dia' }];
+  const portas = [{ desce: -40, bate: -30, sobe: t0 - 4, fim: t0 + 13, mundo: 'comum', luz: 'dia', farol: 6 }];
   // as portas das lojas sobem como se fossem uma só: cada corte continua a altura da anterior
   let f = t0;
   const passo = b(2 * compassoDe) || 30;
@@ -340,17 +341,17 @@ export function filme(c, { ramo, trilha, semente, ramos = ABERTURAS }) {
   portas[0].pintado = planos[0].pintado;
   planos[0].tipo = 'cor';
   sons.push(som('porta-sobe', t0 - 4, 0.95, { dur: 88 }));
-  // o sistema no balcão: um verbo por celular
-  const verbos = c.verbos.slice(0, 4);
-  const cel = lojas.length > 1 ? lojas : [lojas[0]];
-  verbos.forEach((v, i) => {
-    const l = cel[i % cel.length];
-    const dur = i === verbos.length - 1 ? passo + 8 : passo;
-    planos.push({ de: f, ate: f + dur, tipo: 'clipe', arquivo: `celular-${l}`, ancoras: reto(`celular-${l}`, dur, 4 + 18 * Math.floor(i / cel.length)), escala: [1.0, 1.05] });
-    textos.push({ de: f, ate: f + dur, linhas: [v], x: 84, y: 250, max: 215, entra: 'lamina', cor: '#F6EFE2', sombra: '0 6px 50px rgba(3,7,18,0.5)' });
+  // o sistema no balcão: um celular por loja, com a palavra da tela que ele mostra
+  const noBalcao = f;
+  lojas.forEach((l, i) => {
+    const id = `celular-${l}`;
+    const dur = lojas.length === 1 ? Math.min(passo * 2, 54) : i === lojas.length - 1 ? passo + 8 : passo;
+    planos.push({ de: f, ate: f + dur, tipo: 'clipe', arquivo: id, ancoras: reto(id, dur, 4), escala: [1.0, 1.05] });
+    textos.push({ de: f, ate: f + dur, linhas: [CLIPES[id].palavra], x: 84, y: 250, max: 215, entra: 'lamina', cor: '#F6EFE2', sombra: '0 6px 25px rgba(3,7,18,0.5)' });
     sons.push(som('sfx/clique-2.ogg', f, 0.4, { dur: 12 }));
     f += dur;
   });
+  textos.push({ de: noBalcao + 6, ate: f, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: 1500 });
   // a virada: a porta da própria loja sobe e o sistema está lá dentro. Depois, a noite
   const viraEm = f;
   const naLoja = TELA_NA_LOJA[mundoDe(ramo)];
@@ -365,7 +366,7 @@ export function filme(c, { ramo, trilha, semente, ramos = ABERTURAS }) {
   sons.push(som('porta-desce', fim - 1, 1, { dur: 92 }), som('lampada', fim + CLIPES.fechamento.marcas.luz, 0.7, { dur: 15 }), som('ambiente-noite', fim + 40, 0.3, { dur: 106, some: 30 }));
   void r;
   return acabar({ duracao: fim + 146, mundo: mundoDe(ramo), planos, portas, textos, sons, batidas: [{ f: fim + CLIPES.fechamento.marcas.bate, forca: 0.7 }], musica: trilha ? { arquivo: 'trilha.mp3', inicio: comp.inicio, volume: 0.52, some: 40, sobe: 20, baixa: [[t0 - 2, t0 + 16], [viraEm, viraEm + 4], [fim + 30, fim + 60]] } : null },
-    { capa: 40, abertura: 'porta-e-lojas', fecho: 'fechamento-3d', clipes: [...lojas.map((l) => `abertura-${l}`), ...new Set(verbos.map((_, i) => `celular-${cel[i % cel.length]}`)), 'fechamento'], telas: [] });
+    { capa: 40, abertura: 'porta-e-lojas', fecho: 'fechamento-3d', clipes: [...lojas.map((l) => `abertura-${l}`), ...lojas.map((l) => `celular-${l}`), 'fechamento'], telas: [] });
 }
 
 // ------------------------------------------------------------------------------------------------ maquete (clipe 3D com marcas, sem voz)
@@ -382,8 +383,9 @@ export function maquete(c, { ramo, trilha, semente }) {
   // a cena que já tem palavras em 3D pede o gancho numa linha só, separado delas
   const linhas = cl.palavras ? [c.gancho] : emLinhas(c.gancho, { max: 14, linhas: 3 });
   const marcas = (cl.palavras ? [] : c.legendas ?? []).map((l) => ({ ...l, f: cl.marcas[l.em] })).sort((a, b) => a.f - b.f);
-  const textos = [{ de: 0, ate: Math.min(marcas[0]?.f ?? 92, 96), linhas, x: 84, y: cl.palavras ? 306 : 236, max: cl.palavras ? 100 : 158, entra: 'lamina', cor: '#F6EFE2', de_: -4, sombra: '0 4px 44px rgba(3,7,18,0.4)' }];
-  marcas.forEach((l, i) => textos.push({ de: l.f + 2, ate: marcas[i + 1]?.f ?? cl.quadros - 8, linhas: emLinhas(l.texto, { max: 14, linhas: 2 }), x: 84, y: 250, max: 190, entra: 'lamina', cor: '#F6EFE2', sombra: '0 4px 44px rgba(3,7,18,0.4)' }));
+  const textos = [{ de: 0, ate: Math.min(marcas[0]?.f ?? 92, 96), linhas, x: 84, y: cl.palavras ? 306 : 236, max: cl.palavras ? 100 : 158, entra: 'lamina', cor: '#F6EFE2', de_: -4, sombra: '0 4px 22px rgba(3,7,18,0.4)' }];
+  marcas.forEach((l, i) => textos.push({ de: l.f + 2, ate: marcas[i + 1]?.f ?? cl.quadros - 8, linhas: emLinhas(l.texto, { max: 14, linhas: 2 }), x: 84, y: 250, max: 190, entra: 'lamina', cor: '#F6EFE2', sombra: '0 4px 22px rgba(3,7,18,0.4)' }));
+  if (cl.marcas.tela) textos.push({ de: cl.marcas.tela + 6, ate: cl.marcas.tela + 110, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: 1500 });
   const sonsDoClipe = SONS_DO_CLIPE[c.clipe]?.(cl.marcas) ?? [];
   const musica = trilha ? { arquivo: 'trilha.mp3', inicio: comp.inicio, volume: 0.42, some: 36 } : null;
   if (cl.final) {

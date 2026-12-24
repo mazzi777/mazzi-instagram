@@ -17,7 +17,7 @@ Sistema de gestão online para **clínicas de estética/harmonização** e **res
 
 ## Clínicas
 
-Estética, harmonização (HOF) e também **odontologia** (decisão de 01/11/2026: o site já atende dentistas). O foco continua em estética/HOF; odonto aparece de vez em quando.
+Estética, harmonização (HOF) e **odontologia estética** (lentes, facetas). O foco continua em estética/HOF; odonto aparece de vez em quando. A clínica odontológica geral ainda não é atendida, como diz o site: não há odontograma completo nem plano de tratamento.
 
 ## O que está no ar (pode divulgar)
 

@@ -77,7 +77,7 @@ export function Titulo({ linhas, x = 84, y = 300, largura = 880, max = 168, alin
   const alto = tams.reduce((s, t) => s + t * alturaLinha, 0);
   const topo = ancora === 'base' ? y - alto : ancora === 'meio' ? y - alto / 2 : y;
   return (
-    <div style={{ position: 'absolute', left: x, top: topo, width: largura, color: cor, textShadow: sombra }}>
+    <div style={{ position: 'absolute', left: x, top: topo, width: largura, color: cor, filter: sombra ? `drop-shadow(${sombra})` : undefined }}>{/* text-shadow seria cortada pelas fatias */}
       {linhas.map((l, i) => <Linha key={i} texto={l} tam={tams[i]} entra={entra} de={de + i * entreLinhas} passo={passo} peso={peso} fonte={fonte} espaco={espaco} alinha={alinha} alturaLinha={alturaLinha} />)}
     </div>
   );

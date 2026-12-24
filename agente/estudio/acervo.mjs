@@ -12,19 +12,19 @@ export const RESPIROS = JSON.parse(readFileSync(path.join(PASTA, 'telas', 'respi
 export const OBJETOS = JSON.parse(readFileSync(path.join(PASTA, 'objetos', 'objetos.json'), 'utf8'));
 
 // `quadros` a 30 por segundo. `marcas`: o quadro em que cada coisa acontece (som e texto entram nele). `funcoes`: o que o clipe afirma.
-// `palavras`: textos que já existem dentro da cena 3D; `gancho`: corpo máximo do título em cima de um clipe que já tem letreiro;
+// `palavra`: o que a tela do celular mostra (o texto por cima tem que combinar com ela); `palavras`: textos que já existem dentro da cena 3D; `gancho`: corpo máximo do título em cima de um clipe que já tem letreiro;
 // `placa`: altura da placa da voz quando o meio do quadro é o celular (ela não pode tapar o toque); `final`: o clipe já termina na porta da Mazzi com o logotipo.
 export const CLIPES = {
   'abertura-clinica': { ramo: 'clinica', quadros: 90, funcoes: [], mostra: 'a porta da clínica sobe e a luz da manhã entra na recepção' },
   'abertura-restaurante': { ramo: 'restaurante', quadros: 90, funcoes: [], mostra: 'a porta do restaurante sobe e a luz entra no salão, com a balança no balcão' },
   'abertura-spa': { ramo: 'spa', quadros: 90, funcoes: [], mostra: 'a porta do spa sobe, com toalhas, pedras e velas' },
   'abertura-barbearia': { ramo: 'barbearia', quadros: 90, funcoes: [], mostra: 'a porta da barbearia sobe, com o poste listrado e as ferramentas no balcão' },
-  'celular-clinica': { ramo: 'clinica', quadros: 60, funcoes: ['clin.agenda'], mostra: 'celular no balcão da clínica com o dia da agenda na tela' },
-  'celular-restaurante': { ramo: 'restaurante', quadros: 60, funcoes: ['rest.delivery.teclado'], mostra: 'celular no balcão do restaurante com os pedidos do dia' },
-  'celular-spa': { ramo: 'spa', quadros: 60, funcoes: ['spa.oficinas'], mostra: 'celular na bancada do spa com a oficina e quem já pagou' },
-  'celular-barbearia': { ramo: 'barbearia', quadros: 60, funcoes: ['barb.agenda'], mostra: 'celular na bancada da barbearia com a agenda do dia' },
+  'celular-clinica': { ramo: 'clinica', quadros: 60, palavra: 'Agenda.', funcoes: ['clin.agenda'], mostra: 'celular no balcão da clínica com o dia da agenda na tela' },
+  'celular-restaurante': { ramo: 'restaurante', quadros: 60, palavra: 'Pedidos.', funcoes: ['rest.delivery.teclado'], mostra: 'celular no balcão do restaurante com os pedidos do dia' },
+  'celular-spa': { ramo: 'spa', quadros: 60, palavra: 'Turmas.', funcoes: ['spa.oficinas'], mostra: 'celular na bancada do spa com a oficina e quem já pagou' },
+  'celular-barbearia': { ramo: 'barbearia', quadros: 60, palavra: 'Equipe.', funcoes: ['barb.agenda'], mostra: 'celular na bancada da barbearia com a agenda do dia' },
   fechamento: { ramo: 'comum', quadros: 150, funcoes: [], marcas: { bate: 44, luz: 62 }, mostra: 'a porta azul da Mazzi desce, bate, e o letreiro acende' },
-  'torre-restaurante': { ramo: 'restaurante', quadros: 540, palavras: ['Pesou.', 'Imprimiu.', 'Cobrou.', 'Fechou.'], final: true, funcoes: ['rest.balanca', 'rest.caixa', 'rest.relatorios'], marcas: { prato: 38, imprime: 126, solta: 170, chega: 205, bip: 216, toque1: 247, toque2: 288, barras: 337, porta: 439, fecha: 471 }, mostra: 'o caminho de um prato numa maquete: balança, nota, caixa, relatório e a porta fechando' },
+  'torre-restaurante': { ramo: 'restaurante', quadros: 540, palavras: ['Pesou.', 'Imprimiu.', 'Cobrou.', 'Fechou.'], final: true, funcoes: ['rest.balanca', 'rest.caixa', 'rest.relatorios'], marcas: { prato: 38, imprime: 126, solta: 170, chega: 205, tela: 205, bip: 216, toque1: 247, toque2: 288, barras: 337, porta: 439, fecha: 471 }, mostra: 'o caminho de um prato numa maquete: balança, nota, caixa, relatório e a porta fechando' },
   'noite-agenda': { ramo: 'barbearia', quadros: 390, gancho: 104, placa: 1350, funcoes: ['barb.agendamento-online'], marcas: { tela: 40, toque1: 84, toque2: 127, toque3: 176, digita: 195, toque4: 241, visto: 260 }, mostra: 'barbearia fechada à noite; o celular sobe na frente da porta e o cliente marca sozinho' },
 };
 export const temClipe = (id) => existsSync(path.join(PASTA, 'clipes', `${id}.mp4`));

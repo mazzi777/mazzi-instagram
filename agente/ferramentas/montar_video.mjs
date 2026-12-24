@@ -175,9 +175,12 @@ export async function montarFilme({ formato, conteudo, item, destino, ramos, evi
 }
 const copiar = (pasta, arquivo, publico) => { mkdirSync(path.join(publico, pasta), { recursive: true }); copyFileSync(path.join(ACERVO, pasta, arquivo), path.join(publico, pasta, arquivo)); };
 
-/** Instantes para o juiz visual: o começo (o que a pessoa vê primeiro) e o miolo de até 7 planos, longe das trocas. */
+/** Instantes para o juiz visual: o começo (o que a pessoa vê primeiro) e até 7 do miolo, longe das trocas. Plano comprido conta como vários. */
 export function temposDosPlanos(planos, fps = FPS, maximo = 7) {
-  const meio = planos.map((p) => (p.de + (p.ate - p.de) * 0.62) / fps);
+  const meio = planos.flatMap((p) => {
+    const partes = Math.max(1, Math.round((p.ate - p.de) / fps / 3.5));
+    return Array.from({ length: partes }, (_, k) => (p.de + ((p.ate - p.de) * (k + 0.62)) / partes) / fps);
+  });
   const escolhidos = meio.length <= maximo ? meio : Array.from({ length: maximo }, (_, k) => meio[Math.round((k * (meio.length - 1)) / (maximo - 1))]);
   return [0.4, ...escolhidos].map((t) => +t.toFixed(2)).filter((t, i, a) => i === 0 || t - a[i - 1] > 0.25);
 }

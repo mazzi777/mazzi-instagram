@@ -150,6 +150,12 @@
     72,
     92,
     17
+   ],
+   "enviado": [
+    8,
+    15,
+    84,
+    24
    ]
   },
   "passos": [
@@ -186,7 +192,8 @@
     ]
    },
    {
-    "mostra": "enviado"
+    "mostra": "enviado",
+    "olha": "enviado"
    }
   ]
  },
