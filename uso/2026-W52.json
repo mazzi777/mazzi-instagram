@@ -1,0 +1,110 @@
+{
+ "semana": "2026-W52",
+ "teto_usd": 8,
+ "chamadas": [
+  {
+   "em": "2026-12-25T13:46:35.150Z",
+   "etapa": "planejar",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.12956,
+   "entrada": 38109,
+   "saida": 4367
+  },
+  {
+   "em": "2026-12-25T13:46:57.845Z",
+   "etapa": "escrever:carrossel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.12359,
+   "entrada": 75655,
+   "saida": 3388
+  },
+  {
+   "em": "2026-12-25T13:47:01.863Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00133,
+   "entrada": 4001,
+   "saida": 552
+  },
+  {
+   "em": "2026-12-25T13:47:06.738Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00221,
+   "entrada": 4074,
+   "saida": 2236
+  },
+  {
+   "em": "2026-12-25T13:47:14.239Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.07376,
+   "entrada": 16777,
+   "saida": 639
+  },
+  {
+   "em": "2026-12-25T13:47:28.792Z",
+   "etapa": "escrever:carrossel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.05452,
+   "entrada": 38879,
+   "saida": 1964
+  },
+  {
+   "em": "2026-12-25T13:47:32.216Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.0004,
+   "entrada": 3858,
+   "saida": 401
+  },
+  {
+   "em": "2026-12-25T13:47:34.925Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00122,
+   "entrada": 3930,
+   "saida": 1422
+  },
+  {
+   "em": "2026-12-25T13:47:42.237Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06013,
+   "entrada": 16631,
+   "saida": 684
+  },
+  {
+   "em": "2026-12-25T13:47:59.308Z",
+   "etapa": "escrever:carrossel",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06518,
+   "entrada": 60611,
+   "saida": 2474
+  },
+  {
+   "em": "2026-12-25T13:48:02.455Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00074,
+   "entrada": 4030,
+   "saida": 339
+  },
+  {
+   "em": "2026-12-25T13:48:09.358Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00185,
+   "entrada": 4104,
+   "saida": 2636
+  },
+  {
+   "em": "2026-12-25T13:48:19.235Z",
+   "etapa": "juiz:visual",
+   "modelo": "claude-sonnet-5-5",
+   "custo_usd": 0.06434,
+   "entrada": 16808,
+   "saida": 1020
+  }
+ ]
+}

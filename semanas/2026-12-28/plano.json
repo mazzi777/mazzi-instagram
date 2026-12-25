@@ -1,0 +1,114 @@
+{
+  "semana": "2026-12-28",
+  "criado_em": "2026-12-25",
+  "tentativas": 1,
+  "pecas": [
+    {
+      "dia": "2026-12-28",
+      "horario": "18:40",
+      "tipo": "carrossel",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Lista de retornos na primeira semana do ano",
+      "angulo": "Primeira segunda depois do feriado: a dona da clínica tenta lembrar de cabeça quem deveria voltar. A lista de retornos mostra quem devia voltar e quando. Gancho: \"Primeira segunda do ano: quem era pra voltar?\". Cartão EXEMPLO com 3 linhas, sem dado real.",
+      "fatos": [
+        "clin.retornos"
+      ],
+      "exploracao": false,
+      "id": "A",
+      "situacao": "reserva"
+    },
+    {
+      "dia": "2026-12-29",
+      "horario": "07:40",
+      "tipo": "stories",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Primeiros passos até o primeiro agendamento",
+      "angulo": "Clínica nova entra no sistema numa terça de manhã e vê a lista curta até o primeiro agendamento. Cada passo abre a tela e fica pronto sozinho quando o dado existe. Gancho: \"Ficha nova, paciente nova: por onde começa?\". Fecha com 'me responde aqui nesse story' e chama no WhatsApp, link na bio.",
+      "fatos": [
+        "clin.primeiros-passos"
+      ],
+      "exploracao": false,
+      "id": "S1"
+    },
+    {
+      "dia": "2026-12-30",
+      "horario": "20:40",
+      "tipo": "reel",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Sangria e diferença no fechamento do caixa",
+      "angulo": "Sexta à noite, o dono tira dinheiro do caixa pra pagar o motoboy e anota num papel que some. No caixa da Mazzi a sangria fica lançada e o fechamento mostra a diferença. Uma cena só, cartão EXEMPLO. Gancho: \"Sexta à noite, o troco do caixa não bate?\". Reel em horário pouco testado.",
+      "fatos": [
+        "rest.caixa"
+      ],
+      "exploracao": true,
+      "id": "B"
+    },
+    {
+      "dia": "2026-12-31",
+      "horario": "20:40",
+      "tipo": "stories",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "conteudo": "opiniao",
+      "tema": "Ticket da balança já cobrado é recusado",
+      "angulo": "Último dia do ano, almoço cheio e fila na balança: o cliente tenta passar de novo o ticket que já pagou. O caixa lê o código e a nota já cobrada é recusada. Fecha com 'me responde aqui nesse story' e chama no WhatsApp, link na bio.",
+      "fatos": [
+        "rest.balanca"
+      ],
+      "exploracao": true,
+      "id": "S2"
+    },
+    {
+      "dia": "2027-01-01",
+      "horario": "18:40",
+      "tipo": "imagem",
+      "ramo": "clinica",
+      "objetivo": "alcance",
+      "conteudo": "ensina",
+      "tema": "Semana em lista no celular, dia livre",
+      "angulo": "Primeiro dia útil de janeiro: abrir a Semana no celular e ver por dia, com 'Dia livre · toque para agendar' nos dias vazios. Cartão EXEMPLO. Gancho: \"Janeiro: a terça tá vazia na sua agenda?\". Fecha pedindo para salvar pra olhar a agenda de segunda.",
+      "fatos": [
+        "clin.agenda-semana-lista-celular"
+      ],
+      "exploracao": false,
+      "id": "C"
+    },
+    {
+      "dia": "2027-01-02",
+      "horario": "07:40",
+      "tipo": "stories",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "conteudo": "ensina",
+      "tema": "Agenda do dia no celular com chips de profissional",
+      "angulo": "Sábado de manhã, a recepção abre a agenda do dia no celular e filtra pelos chips de profissional, com o botão Agendar em linha. Sem botão flutuante sobre a grade. Fecha com 'me responde aqui nesse story' e chama no WhatsApp.",
+      "fatos": [
+        "clin.agenda-dia-celular"
+      ],
+      "exploracao": false,
+      "id": "S3"
+    },
+    {
+      "dia": "2027-01-03",
+      "horario": "18:40",
+      "tipo": "imagem",
+      "ramo": "comum",
+      "objetivo": "conversa",
+      "conteudo": "dor",
+      "tema": "Senha esquecida no domingo",
+      "angulo": "Domingo à noite o dono esquece a senha e não entra. O suporte da Mazzi gera um link de nova senha, válido por 24 h e de uso único, e envia pelo WhatsApp do contato. A clínica vê o registro na Auditoria. Gancho: \"Esqueceu a senha no domingo? Ninguém te atende?\". Não prometer horário de atendimento.",
+      "fatos": [
+        "comum.recuperar-senha-suporte"
+      ],
+      "exploracao": false,
+      "id": "D"
+    }
+  ],
+  "porque": "Semana de virada de ano, com 4 posts de feed e 3 dias de stories. Carrossel de clínica abre a semana: clínica e carrossel são o que mais funciona, e o horário das 18:40 tem o melhor peso (1,6). Quatro dos 7 itens usam funções com 0 ou 1 uso: clin.retornos, clin.primeiros-passos, clin.agenda-dia-celular e comum.recuperar-senha-suporte. Os temas são decisão do dia, rotina de abrir e a conta de cabeça, não o papel que se perde. Feed: 3 de 4 posts são conversa e 1 é alcance (a imagem de 01/01, que pede para salvar). O restaurante aparece no reel de quarta e nos stories de 31/12. Dois itens são exploração: o reel às 20:40 e os stories às 20:40. Evitei bebida e estoque mínimo, que flopou. Evitei também o horário das 11:40, que tem peso 0,51. Os ganchos citados foram medidos e passaram."
+}
