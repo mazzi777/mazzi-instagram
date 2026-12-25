@@ -212,6 +212,7 @@ jobs:
           titulo="Agente do Instagram: problema"
           if [ -f agente/erros.md ]; then detalhe="$(cat agente/erros.md)"
           elif [ "$AGENTE" = "success" ]; then detalhe="O agente rodou, mas não consegui guardar o que ele produziu no repositório (commit/push). A produção desta rodada pode ter se perdido. Veja a rodada."
+          elif [ "$AGENTE" = "failure" ]; then detalhe="O agente parou no meio, sem escrever o motivo (passou dos 100 minutos ou caiu). O que já estava pronto foi guardado, e a próxima rodada continua dali. Veja a rodada."
           else detalhe="Um passo falhou antes do agente rodar (instalação ou checkout). Veja a rodada."; fi
           corpo="$detalhe
 

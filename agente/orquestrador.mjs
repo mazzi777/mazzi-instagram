@@ -246,6 +246,25 @@ export function agendaAlheia(saida, semana) {
 }
 
 /**
+ * Plano que gastou e não saiu (as regras recusaram, resposta fora do formato) usa o modelo mais caro: uma tentativa por dia. Nas
+ * outras rodadas do dia o aviso é o mesmo, para o workflow não fechar a issue como resolvida nem comentar de novo.
+ */
+export async function planoUmaVezPorDia({ saida, semana, hoje, cerebro }, planejar) {
+  const f = path.join(saida, 'semanas', semana, 'plano-falhou.json');
+  const falhou = lerJson(f, null);
+  if (falhou?.dia === hoje) throw new Error(falhou.mensagem);
+  const antes = cerebro.gastoSemana();
+  try {
+    const r = await planejar();
+    rmSync(f, { force: true });
+    return r;
+  } catch (e) {
+    if (!e.parar && cerebro.gastoSemana() > antes) gravarJson(f, { dia: hoje, mensagem: e.message });
+    throw e;
+  }
+}
+
+/**
  * Produz as peças do plano que ainda não estão na agenda, com dia entre `desde` e `ate`. A que já foi pulada hoje espera amanhã.
  * Para ao bater no teto ou no limite do plano (a próxima rodada continua).
  */
@@ -262,7 +281,10 @@ export async function produzirPendentes({ desde, ate, ...ctx }) {
   for (const item of plano.pecas) {
     if (prontas.has(item.id) || (item.tentada_em && item.tentada_em === hoje) || item.dia < desde || item.dia > ate) continue;
     try {
-      const r = await produzirPeca(item, ctx);
+      // A que já reprovou em outro dia só volta ao Claude com metade do uso da semana livre: a outra metade é do plano e da
+      // produção da semana seguinte. Sem essa folga, só a reserva.
+      const semFolga = item.tentada_em && ctx.cerebro.gastoSemana() >= ctx.config.uso.tetoSemanalUsd / 2;
+      const r = semFolga ? await usarReserva(item, ctx, ['já reprovou em outro dia e o uso da semana passou da metade']) : await produzirPeca(item, ctx);
       if (r.entrada) gravarNaAgenda(saida, semana, r.entrada);
       // G8 também dentro da rodada: o próximo gancho da semana não pode repetir este.
       if (r.entrada?.gancho) ctx.usados?.push({ data: item.dia, gancho: r.entrada.gancho });
@@ -306,8 +328,9 @@ export async function cobrirComReserva({ desde, ate, ...ctx }) {
  */
 export async function encherReserva({ banco, maximo = 1, ...ctx }) {
   const { produto, hoje, semana, cerebro, config } = ctx;
+  const jaSairam = config.estudio ? historico([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])]) : [];
   // Renova o banco até ter o mínimo de peças no visual novo (as do molde antigo seguem como última opção).
-  const falta = situacao(banco, { produto, hoje, inedita: Boolean(config.estudio) }).faltamNovas;
+  const falta = situacao(banco, { produto, hoje, inedita: Boolean(config.estudio), pecas: jaSairam }).faltamNovas;
   if (!falta.length || cerebro.economico()) return [];
   const tipos = falta.slice(0, maximo);
   // Pauta que reprovou nas últimas 4 semanas fica no fim da fila (revisão da PR #20: sem isso, com o banco cheio de
@@ -318,7 +341,7 @@ export async function encherReserva({ banco, maximo = 1, ...ctx }) {
   if (config.estudio) {
     // O que está guardado e ainda não saiu conta como peça desta semana: a reserva também não se repete.
     const guardadas = lerReserva(banco).filter((r) => r.estudio && !r.usada_em?.length).map((r) => ({ ...assinaturaDe(r), dia: semana, id: r.rid }));
-    pecas = [...guardadas, ...historico([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])])];
+    pecas = [...guardadas, ...jaSairam];
     pautas = await planejarReserva({ raiz: ctx.raiz, semana, tipos, config, produto, cerebro, pecas, recusadas });
   } else {
     // Semente = número da semana: pauta que reprovou não volta na semana seguinte só porque o banco não cresceu.

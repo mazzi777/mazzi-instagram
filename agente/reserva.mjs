@@ -45,9 +45,10 @@ export function motivosParaNaoUsar(r, { produto, hoje, inedita = false }) {
   return m;
 }
 
-/** Contagem de peças utilizáveis por formato, e o que falta para o mínimo. */
-export function situacao(raiz, { produto, hoje, inedita = false }) {
-  const uteis = lerReserva(raiz).filter((r) => motivosParaNaoUsar(r, { produto, hoje, inedita }).length === 0);
+/** Contagem de peças utilizáveis por formato, e o que falta para o mínimo. `pecas`: o que já saiu (com `inedita`, a parecida não serve). */
+export function situacao(raiz, { produto, hoje, inedita = false, pecas = [] }) {
+  const prontas = lerReserva(raiz).filter((r) => motivosParaNaoUsar(r, { produto, hoje, inedita }).length === 0);
+  const uteis = inedita ? menosParecidas(prontas, { dia: hoje }, pecas) : prontas;
   const por = Object.fromEntries(Object.keys(MINIMO).map((t) => [t, uteis.filter((r) => SUBSTITUTOS[t].includes(r.tipo)).length]));
   const faltam = Object.entries(MINIMO).flatMap(([t, min]) => Array(Math.max(0, min - por[t])).fill(t));
   if (inedita) return { total: uteis.length, por, faltam, faltamNovas: alternar(Object.entries(MINIMO).map(([t, min]) => [t, Math.max(0, min - por[t])])) };

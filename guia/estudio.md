@@ -62,7 +62,7 @@ Há um piloto de cada em `agente/estudio/pilotos.mjs`: é o padrão do que se es
 4. **Peça pronta, medida:** arquivo, tamanho, texto cortado, tela preta, imagem parada, silêncio, volume.
 5. **Diretor de arte:** olha as imagens ou os quadros do vídeo e dá nota em oito critérios. Os mínimos ficam em `config.json` › `checagens.estudio`.
 
-Reprovou três vezes, entra uma peça **inédita** da reserva. Não tem? O agente avisa e tenta de novo todo dia, até a data da peça. Se nada passar, ninguém posta. Peça que já saiu não volta.
+Reprovou três vezes, entra uma peça **inédita** da reserva. Não tem? O agente avisa e tenta de novo todo dia, até a data da peça, enquanto menos da metade do uso da semana foi gasta (a outra metade é da semana seguinte). Se nada passar, ninguém posta. Peça que já saiu não volta.
 
 O banco começou com 8 pilotos aprovados (2 reels, 2 carrosséis, 1 imagem e 3 stories). Eles só saem se uma peça da semana falhar.
 
