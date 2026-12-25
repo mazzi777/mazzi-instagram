@@ -154,11 +154,28 @@ test('maquete e tela viva: a tela do sistema leva o aviso de tela real', () => {
   assert.ok(cobre(torre.textos, CLIPES['torre-restaurante'].marcas.toque1, CLIPES['torre-restaurante'].marcas.toque2));
   const { conteudo } = piloto('TERMO');
   const voz = { inicios: conteudo.batidas.map((_, i) => i * 3), duracoes: conteudo.batidas.map(() => 2.6) };
-  const { props } = telaViva(conteudo, { ramo: 'clinica', voz, palavras: [], semente: 'x' });
-  const tela = props.planos.find((p) => p.tipo === 'tela');
-  assert.ok(cobre(props.textos, tela.de, tela.ate));
+  const { props } = telaViva({ ...conteudo, abertura: 'fachada' }, { ramo: 'clinica', voz, palavras: [], semente: 'x' });
+  const telas = props.planos.filter((p) => p.tipo === 'tela');
+  assert.equal(telas.length, 2);
+  for (const p of [...telas, props.planos.find((x) => x.tipo === 'fachada' && x.tela)]) {
+    const [aviso, outro] = props.textos.filter((t) => t.tipo === 'etiqueta' && t.de < p.ate && t.ate > p.de);
+    assert.ok(aviso && !outro && aviso.de <= p.de + 30 && aviso.ate >= p.ate, `${p.tipo} de ${p.de} a ${p.ate}`);
+  }
+  const [tela] = telas;
   // o termo termina no "Tudo certo!": a câmera sai do botão e vai para a confirmação
   assert.deepEqual(tela.camera.at(-1).area, TELAS['clinica-assinar'].areas.enviado);
+});
+
+test('agendamento no celular: a etiqueta não cobre o botão que confirma', () => {
+  const { conteudo } = piloto('NOITE');
+  const voz = { inicios: conteudo.batidas.map((_, i) => i * 3), duracoes: conteudo.batidas.map(() => 2.6) };
+  const { props } = telaViva({ ...conteudo, abertura: 'noite-agenda' }, { ramo: 'barbearia', voz, palavras: [], semente: 'x' });
+  const { ancoras: [, [fim, quadro]], ate } = props.planos[0];
+  const etiquetas = props.textos.filter((t) => t.tipo === 'etiqueta');
+  const [[entra, sai], ...outras] = etiquetas.filter((t) => t.de < ate).map((t) => [t.de, t.ate].map((f) => Math.round((f * quadro) / fim)));
+  const { toque2, toque3, digita } = CLIPES['noite-agenda'].marcas;
+  assert.ok(entra < toque2 && sai > toque3 && sai < digita - 8 && !outras.length, `${entra} a ${sai}`);
+  assert.ok(etiquetas.some((t) => t.de >= ate && t.de < ate + 20), 'volta na tela seguinte');
 });
 
 test('tela com passos: ou todos dizem para onde a câmera olha, ou nenhum', () => {
@@ -199,6 +216,9 @@ test('número gigante: estatística não passa por conta, e o juiz lê o número
   assert.deepEqual(conferirNumero({ numero: 'R$ 0,07', texto, formula: '69,90/1000' }), []);
   assert.match(conferirNumero({ numero: '80%', texto: 'dos restaurantes erram a tara.', formula: '80' }).join(), /não sai de conta nenhuma/);
   assert.match(conferirNumero({ numero: 'R$ 1.800', texto: 'É quanto você perde por mês.', formula: '45*40' }).join(), /45 e 40 entra na fórmula mas não está no texto/);
+  // 60, 100 e 1000 são conversão e não precisam aparecer, mas sozinhos não fazem conta nenhuma
+  for (const [numero, formula] of [['60%', '60/100*100'], ['10%', '100/1000*100'], ['6%', '60/1000*100']]) assert.match(conferirNumero({ numero, texto: 'dos restaurantes fecham o caixa com diferença.', formula }).join(), /não sai de nada que está na página/);
+  assert.match(conferirConta({ linhas: ['Restaurantes com diferença no caixa'], total: '60%', formula: '60/100*100' }).join(), /nenhuma linha da página/);
   const { conteudo } = piloto('GRAMA');
   const fora = FORMATOS.editorial.texto(conteudo).replace(/\[[^\]]*\]/g, '');
   for (const x of ['R$ 0,07', 'Parece nada.', 'Peso do prato vazio = 420 g', 'Sai do seu bolso = R$ 209,70']) assert.ok(fora.includes(x), x);
@@ -424,6 +444,8 @@ test('reserva: com o estúdio, peça usada não volta nunca e a do visual antigo
   assert.equal(situacao(banco, { produto, hoje: SEMANA, inedita: true }).por.carrossel, 1);
   const parecida = assinaturaDe({ ...lerReserva(banco)[0], dia: '2027-01-02', id: 'Z' });
   assert.equal(await pedir(SEMANA, [parecida]), null, 'parecida com a de anteontem: não sai');
+  const semServir = situacao(banco, { produto, hoje: SEMANA, inedita: true, pecas: [parecida] });
+  assert.deepEqual([semServir.total, semServir.faltamNovas.filter((t) => t === 'carrossel').length], [0, 2], 'e não conta no estoque: o banco repõe');
   const r = await pedir(SEMANA);
   assert.equal(r.entrada.dia, vaga.dia);
   assert.equal(r.entrada.estudio.formato, 'editorial', 'a impressão digital vai junto');

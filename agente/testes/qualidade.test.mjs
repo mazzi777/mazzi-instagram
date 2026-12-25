@@ -63,6 +63,7 @@ function cerebroFalso({ conteudos, fatos = fatosDe([]), editor = EDITOR_OK }) {
   return {
     pedidos,
     economico: () => false,
+    gastoSemana: () => 0,
     pedir: async (q) => { pedidos.push(q); return conteudos[Math.min(n++, conteudos.length - 1)]; },
     juiz: (_s, etapa) => async () => (etapa === 'juiz:visual' ? editor() : etapa === 'juiz:fatos' ? fatos() : { problemas: [] }),
   };

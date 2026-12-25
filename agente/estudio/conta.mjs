@@ -40,6 +40,7 @@ export function conferirConta({ linhas = [], total, formula }) {
   const usados = numerosDa(formula);
   const escondidos = usados.filter((n) => !CONVERSOES.has(n) && !naPagina.includes(n));
   if (linhas.length && escondidos.length) m.push(`conta: ${escondidos.join(' e ')} entra na fórmula mas não aparece nas linhas da página`);
+  else if (linhas.length && !usados.some((n) => naPagina.includes(n))) m.push('conta: nenhuma linha da página traz um número da fórmula');
   const sobrando = naPagina.filter((n) => !usados.includes(n));
   if (sobrando.length) m.push(`conta: a linha com ${sobrando.join(' e ')} não entra na fórmula`);
   return m;
@@ -51,6 +52,9 @@ export function conferirNumero({ numero, texto, formula }) {
   if (m.length) return m;
   if (!/[-+*/×÷x]/i.test(formula)) return [`o número "${numero}" não sai de conta nenhuma (a fórmula só repete ele): mostre a conta ou use um fato com fonte`];
   const ditos = valoresDe(texto).map((v) => v.valor);
-  const escondidos = numerosDa(formula).filter((n) => !CONVERSOES.has(n) && !ditos.includes(n));
-  return escondidos.length ? [`número: ${escondidos.join(' e ')} entra na fórmula mas não está no texto da página: quem lê precisa ver de onde "${numero}" saiu`] : [];
+  const parcelas = numerosDa(formula);
+  const escondidos = parcelas.filter((n) => !CONVERSOES.has(n) && !ditos.includes(n));
+  if (escondidos.length) return [`número: ${escondidos.join(' e ')} entra na fórmula mas não está no texto da página: quem lê precisa ver de onde "${numero}" saiu`];
+  // 60/100*100 só tem número de conversão: é o "60%" de uma pesquisa que não existe, disfarçado de conta.
+  return parcelas.some((n) => ditos.includes(n)) ? [] : [`o número "${numero}" não sai de nada que está na página: escreva as parcelas no texto, ou use um fato com fonte`];
 }

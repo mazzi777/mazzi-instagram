@@ -177,10 +177,14 @@ export function telaViva(c, { ramo, voz, palavras, trilha, semente }) {
     sons.push(som('sfx/whoosh-1.ogg', corte - 4, 0.35, { dur: 25 }));
     const real = (m) => { const i = ancoras.findIndex(([, x]) => x >= m); if (i < 1) return null; const [f0, c0] = ancoras[i - 1], [f1, c1] = ancoras[i]; return Math.round(f0 + ((m - c0) / Math.max(1, c1 - c0)) * (f1 - f0)); };
     for (const s of SONS_DO_CLIPE[c.abertura]?.(clipe.marcas) ?? []) { const f = s.f === 0 ? 0 : real(s.f); if (f !== null && f < corte) sons.push({ ...s, f, dur: s.f === 0 ? corte : s.dur }); }
-    if (clipe.marcas?.tela) { const de = Math.max(falas[0].ate, real(clipe.marcas.tela)) + 6; textos.push({ de, ate: Math.min(de + 80, corte), tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: (clipe.placa ?? 1196) + 196 }); }
+    if (clipe.marcas?.digita) {
+      // sai com o toque no horário: na página seguinte o botão "Confirmar horário" fica embaixo dela (volta na próxima tela)
+      textos.push({ de: Math.max(falas[0].ate, real(clipe.marcas.tela)) + 6, ate: real(clipe.marcas.toque3) + 4, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: clipe.placa + 196 });
+    }
   } else if (c.abertura === 'fachada') {
     planos.push({ de: 0, ate: corte, tipo: 'fachada', ramo: mundo, luz: 'dia', porta: [{ f: 0, alto: 0 }, { f: 10, alto: 0 }, { f: Math.min(52, corte - 8), alto: 1 }], tela: TELAS[falas[k0].tela]?.tipo === 'pc' ? imagensDaTela(falas[k0].tela)[0] : TELA_NA_LOJA[mundo], zoom: [1, 1.12] });
     textos.push({ de: 0, ate: corte, ...naParede(c.gancho), entra: 'lamina' });
+    if (planos[0].tela) textos.push({ de: 24, ate: corte, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: 1500 });
     sons.push(som('porta-sobe', 8, 0.6, { dur: 70 }));
     entra = { tipo: 'lamina', dur: 13 };
     capa = Math.min(56, corte - 6);
@@ -217,8 +221,13 @@ export function telaViva(c, { ramo, voz, palavras, trilha, semente }) {
     planos.push(p.plano);
     sons.push(...p.sons);
   });
-  const t0 = planos.find((p) => p.tipo === 'tela');
-  if (t0) textos.push({ de: t0.de + 16, ate: Math.min(t0.de + 96, falas[n - 1].de), tipo: 'etiqueta', texto: 'Tela real, dados de exemplo' });
+  // a etiqueta fica enquanto houver tela: telas seguidas dividem a mesma
+  const comTela = planos.filter((p) => p.tipo === 'tela').map((p) => [p.de, p.ate]);
+  comTela.filter(([de]) => !comTela.some(([, ate]) => ate === de)).forEach(([de]) => {
+    let ate = de;
+    for (let p; (p = comTela.find(([d]) => d === ate)); ) [, ate] = p;
+    textos.push({ de: de + 16, ate, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo' });
+  });
 
   // fechamento
   const f = final({ de: falas[n - 1].de - 3, duracao, fecho: c.fecho, ramo, r });
