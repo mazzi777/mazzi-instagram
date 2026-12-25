@@ -2,7 +2,7 @@
 
 Criado em 24/12/2026. É como o agente planeja, escreve, desenha e confere as peças desde então. O código está em `agente/estudio/`; o ateliê 3D e as telas, em `estudio/`.
 
-**Liga e desliga em um lugar só:** `"estudio"` em `agente/config.json`. `true` é o que está descrito aqui; `false` volta ao molde anterior (`guia/direcao-de-arte.md`), a partir da próxima semana planejada.
+**Liga e desliga em um lugar só:** `"estudio"` em `agente/config.json`. `true` é o que está descrito aqui; `false` volta ao molde anterior (`guia/direcao-de-arte.md`) na mesma hora, inclusive para o que já estava planejado.
 
 ## Por que mudou
 
@@ -56,13 +56,15 @@ Há um piloto de cada em `agente/estudio/pilotos.mjs`: é o padrão do que se es
 
 ## O que uma peça passa antes de sair
 
-1. **Plano:** pilar, ideia, formato e tipo de gancho descansados; nada parecido com as últimas 6 semanas (a "impressão digital" compara ideia, formato, funções, telas, abertura e ramo).
-2. **Texto, pelo código:** regras do formato, contas refeitas, gancho, legenda, voz, palavras proibidas.
+1. **Plano:** pilar, ideia, formato e tipo de gancho descansados; nada parecido com as últimas 6 semanas (a "impressão digital" compara ideia, formato, funções, telas, abertura e ramo). Formato que só mostra o que está pronto (maquete, passo a passo) só aceita função que tem tela ou clipe.
+2. **Texto, pelo código:** regras do formato, contas refeitas, gancho, legenda, voz, palavras proibidas. **Número gigante só entra com a conta escrita na página:** estatística solta é reprovada. **Texto repetido também:** legenda quase igual à de qualquer peça antiga, ou gancho parecido com o das últimas 6 semanas.
 3. **Texto, por dois juízes:** cada afirmação ligada a uma função da base ou a um fato com fonte; lista NUNCA.
 4. **Peça pronta, medida:** arquivo, tamanho, texto cortado, tela preta, imagem parada, silêncio, volume.
 5. **Diretor de arte:** olha as imagens ou os quadros do vídeo e dá nota em oito critérios. Os mínimos ficam em `config.json` › `checagens.estudio`.
 
-Reprovou três vezes, entra uma peça **inédita** da reserva. Não tem? Ninguém posta. Peça que já saiu não volta.
+Reprovou três vezes, entra uma peça **inédita** da reserva. Não tem? O agente avisa e tenta de novo todo dia, até a data da peça. Se nada passar, ninguém posta. Peça que já saiu não volta.
+
+O banco começou com 8 pilotos aprovados (2 reels, 2 carrosséis, 1 imagem e 3 stories). Eles só saem se uma peça da semana falhar.
 
 ## Modelos
 
@@ -73,7 +75,7 @@ Comparados em 24/12/2026 com a mesma semana, as mesmas pautas e as mesmas peças
 | Plano da semana | Opus 5.6, esforço médio | É uma chamada por semana e é onde nasce a ideia. Fez os ganchos mais originais (US$ 0,73, contra 0,37 do Sonnet 5.6 e 0,43 do 5.5). |
 | Texto | Sonnet 5.6, esforço médio | Quase tão bom quanto o Opus pela metade do custo (US$ 0,17 contra 0,33 por peça). |
 | Diretor de arte | Sonnet 5.6, esforço baixo | Foi o único que achou um erro de informação dentro da imagem, pela metade do custo do Opus. |
-| Fatos e lista NUNCA | Haiku 5.5, esforço baixo | Pegou as 12 mentiras plantadas em 12 textos e aprovou 22 dos 24 textos certos. As duas peças certas que ele segurou só voltam para o redator. |
+| Fatos e lista NUNCA | Haiku 5.5, esforço baixo | Pegou as 18 mentiras plantadas nas três rodadas e aprovou de 20 a 22 dos 26 textos certos. Os que ele segura à toa só voltam para o redator. |
 | Reserva | Sonnet 5.5 | Entra sozinho se um dos outros estiver fora do ar ou for aposentado. |
 
 A conta de uma semana fica perto de US$ 4 equivalentes. Trocar um modelo é trocar uma linha em `config.json`; o nome tem de existir na lista oficial da Anthropic e funcionar com a versão do `@anthropic-ai/claude-agent-sdk` instalada (a 0.3.316 não conhecia os 5.6).

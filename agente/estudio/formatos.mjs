@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { DINHEIRO } from '../checagens/direcao.mjs';
 import { estimarFala, estimarVideo } from '../lib/tempos.mjs';
 import { CLIPES, OBJETOS, TELAS, temClipe } from './acervo.mjs';
-import { conferirConta, valorDe } from './conta.mjs';
+import { conferirConta, conferirNumero, valorDe } from './conta.mjs';
 import OFICIO from './oficio.json' with { type: 'json' };
 
 export const FATOS_DO_OFICIO = OFICIO.fatos;
@@ -24,9 +24,11 @@ const verObjeto = (o) => (o ? `[no balcão, em 3D: ${OBJETOS[o]?.mostra ?? o}]` 
 const verFonte = (id) => (doOficio(id) ? `[a página traz a fonte: ${doOficio(id).fonte}]` : '');
 const junta = (...xs) => xs.flat().filter(Boolean).join('\n');
 const comLegenda = (c, partes) => junta(partes, c.legenda && `\nLEGENDA:\n${c.legenda}`);
+/** A nota vem entre colchetes; o número e a frase ficam fora, porque quem diz se a frase é conta ou estatística inventada é o juiz. */
+const CONTA_DE_EXEMPLO = '[CARTÃO EXEMPLO: embaixo está impresso "Conta de exemplo: refaça com os seus números."; o código refez a aritmética]';
 const VER_PAGINA = {
-  numero: (p) => junta(p.fato ? `${p.numero}\n${p.texto}` : `[CARTÃO EXEMPLO, conta de exemplo conferida: ${p.numero}: ${p.texto}]`, verFonte(p.fato), verObjeto(p.objeto)),
-  conta: (p) => junta(p.titulo, `[CARTÃO EXEMPLO, conta de exemplo conferida: ${p.linhas.map((l) => `${l.rotulo} = ${l.valor}`).join('; ')}; ${p.total.rotulo} = ${p.total.valor}]`, verObjeto(p.objeto)),
+  numero: (p) => junta(!p.fato && CONTA_DE_EXEMPLO, p.numero, p.texto, verFonte(p.fato), verObjeto(p.objeto)),
+  conta: (p) => junta(CONTA_DE_EXEMPLO, p.titulo, p.linhas.map((l) => `${l.rotulo} = ${l.valor}`), `${p.total.rotulo} = ${p.total.valor}`, verObjeto(p.objeto)),
   texto: (p) => junta(p.titulo, p.texto, verFonte(p.fato), verObjeto(p.objeto)),
   lista: (p) => junta(p.titulo, p.itens.map((i) => `- ${i}`)),
   tela: (p) => junta(p.titulo, verTela(p)),
@@ -145,7 +147,7 @@ Escreva para o ouvido: números por extenso quando a voz fala ("vinte e três e 
       };
     },
     guia: `"gancho" é o título da capa (até 44 letras) e "objeto" fica no balcão embaixo dele: escolha o que PROVA o gancho. Depois 4 a 6 "paginas"; varie os tipos, nunca dois iguais seguidos:
-- numero: um número gigante (até 9 caracteres) + o que ele quer dizer (até 120 letras) + objeto. Se for conta, mande "formula"; se for regra do ofício, mande "fato" (o número tem que estar no fato);
+- numero: um número gigante (até 9 caracteres) + o que ele quer dizer (até 120 letras) + objeto. Se for conta, mande "formula" e escreva no texto cada número que entrou nela; se for regra do ofício, mande "fato" (o número tem que estar no fato);
 - conta: título, 2 a 4 linhas {rotulo, valor} e o total, com "formula" que o código refaz (só números, + - × ÷; ex.: 30*100/1000*69,90). Todo número da fórmula aparece numa linha;
 - texto: título (até 44) + até 170 letras. Se afirmar uma regra, mande "fato": a fonte sai impressa na página;
 - lista: 3 a 5 coisas para conferir HOJE no próprio negócio (até 46 letras cada) + objeto. É a página que a pessoa salva;
@@ -165,7 +167,7 @@ A pessoa aprende alguma coisa mesmo sem contratar nada. "fecho" é a frase da po
         if (p.tipo === 'numero') {
           if (p.fato) { const n = valorDe(p.numero)?.valor; if (n == null || !(doOficio(p.fato).fato.match(/\d+/g) ?? []).map(Number).includes(n)) m.push(`${onde}o número "${p.numero}" não está no fato ${p.fato}`); }
           else if (!p.formula) m.push(`${onde}número sem "formula" nem "fato": de onde ele saiu?`);
-          else m.push(...conferirConta({ total: p.numero, formula: p.formula }).map((x) => onde + x));
+          else m.push(...conferirNumero(p).map((x) => onde + x));
         }
         if (['texto', 'lista', 'compara', 'tela'].includes(p.tipo)) m.push(...semDinheiro([p.titulo, p.texto, ...(p.itens ?? []), ...(p.antes?.itens ?? []), ...(p.depois?.itens ?? [])]).map((x) => onde + x));
       });
@@ -266,12 +268,20 @@ export const clipesDeMaquete = (ramos) => Object.entries(CLIPES).filter(([id, k]
 /** Formatos que dá para produzir hoje, com o material que está no acervo, para os ramos liberados. */
 export const formatosProntos = (ramos) => Object.keys(FORMATOS).filter((id) => FORMATOS[id].estado !== 'pausado' && (FORMATOS[id].pronto?.(ramos) ?? true));
 
+const temPassos = (t) => t.passos?.length > 2;
+/** Formatos que só mostram o que já está pronto no acervo: as funções que cada um consegue mostrar neste ramo. `null` = serve qualquer função. */
+export function funcoesQueMostra(formato, ramo, telas) {
+  if (formato === 'maquete') return new Set(clipesDeMaquete([ramo]).flatMap((c) => CLIPES[c].funcoes));
+  if (FORMATOS[formato].telas === 'com-passos') return new Set(telas.filter((t) => temPassos(t) && (ramo === 'comum' || t.ramo === ramo)).flatMap((t) => t.funcoes));
+  return null;
+}
+
 /** Telas que o redator pode usar nesta peça, conforme o formato. */
 export function telasDaPeca(formato, item, telas) {
   const f = FORMATOS[formato];
   if (!f.telas) return [];
   const doItem = telas.filter((t) => t.funcoes.some((x) => item.fatos.includes(x)));
-  if (f.telas === 'com-passos') return (doItem.some((t) => t.passos?.length > 2) ? doItem : telas).filter((t) => t.passos?.length > 2);
+  if (f.telas === 'com-passos') return doItem.filter(temPassos);
   if (f.telas === 'do-ramo') return telas;
   return doItem.length ? doItem : telas;
 }

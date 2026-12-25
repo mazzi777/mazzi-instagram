@@ -1,10 +1,12 @@
-// Impressão digital de cada peça: a ideia, o formato, a abertura, as funções e o material que ela usou. Duas peças com as
-// palavras trocadas e a mesma impressão são o mesmo post. Vale no plano (antes de escrever) e na peça pronta.
+// Impressão digital de cada peça: a ideia, o formato, a abertura, as funções, o material que ela usou e o que está escrito nela.
+// Duas peças com as palavras trocadas e a mesma impressão são o mesmo post; com as mesmas palavras e outro rótulo, também.
+// Vale no plano (antes de escrever) e na peça pronta.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { ARGUMENTOS, PILARES, argumentoDe, teclaDoPapel } from './pilares.mjs';
 import { FORMATOS } from './formatos.mjs';
 import { tipoDeGancho } from './gancho.mjs';
+import { LIMITE_SIMILARIDADE, similaridade } from '../checagens/repeticao.mjs';
 
 const FEED = new Set(['carrossel', 'imagem', 'reel']);
 const dias = (a, b) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86400000);
@@ -13,7 +15,7 @@ const dias = (a, b) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${
 export function assinaturaDe(p) {
   const e = p.estudio ?? {};
   return {
-    dia: p.dia, id: p.id, tipo: p.tipo, ramo: p.ramo ?? null, gancho: p.gancho ?? '', tema: p.tema ?? '', fatos: p.fatos ?? [], reserva: p.origem === 'reserva',
+    dia: p.dia, id: p.id, tipo: p.tipo, ramo: p.ramo ?? null, gancho: p.gancho ?? '', legenda: p.legenda ?? '', tema: p.tema ?? '', fatos: p.fatos ?? [], reserva: p.origem === 'reserva',
     formato: e.formato ?? `antigo-${p.tipo}`, pilar: e.pilar ?? null, argumento: e.argumento ?? argumentoDe(`${p.gancho} ${p.tema}`),
     tipoGancho: tipoDeGancho(p.gancho ?? ''), abertura: e.abertura ?? (p.visual ? `antigo-${p.visual.layout}` : null), material: [...(e.telas ?? []), ...(e.clipes ?? []), ...(e.objetos ?? [])], ...(e.trilha ? { trilha: e.trilha } : {}),
   };
@@ -60,14 +62,33 @@ export function semelhanca(a, b) {
 /** Quanto uma peça nova pode se parecer com uma que saiu há tantos dias. Depois de 6 semanas, pode voltar. */
 export const limiteDeSemelhanca = (idade) => (idade <= 14 ? 0.62 : idade <= 28 ? 0.75 : idade <= 42 ? 0.88 : Infinity);
 
-/** Motivos de repetição contra o histórico (e contra as outras peças do plano). Feed só compara com feed; stories, com stories. */
+/** A legenda sem o que se repete de propósito: as hashtags e o crédito dos modelos 3D. */
+const soTexto = (legenda = '') => legenda.replace(/^Modelos 3D: .*$/gm, '').replace(/#[\p{L}\p{N}_]+/gu, '').trim();
+// Medido nas 41 legendas do perfil até 24/12/2026: as recicladas dão 1,00; as do molde antigo, umas com as outras, até 0,76;
+// duas peças diferentes do mesmo ramo, até 0,64.
+const LEGENDA_REPETIDA = 0.7;
+const GANCHO_REPETIDO = 0.9;
+/** O que está escrito já saiu? Vale entre feed e stories e em qualquer época; gancho só parecido, por 6 semanas. */
+function textoRepetido(nova, o, idade) {
+  const [a, b] = [soTexto(nova.legenda), soTexto(o.legenda)];
+  if (a && b && similaridade(a, b) >= LEGENDA_REPETIDA) return `a legenda é quase a mesma da peça de ${o.dia} ("${o.gancho}"): conte outra coisa`;
+  const gancho = similaridade(nova.gancho ?? '', o.gancho ?? '');
+  if (gancho >= GANCHO_REPETIDO || (gancho >= LIMITE_SIMILARIDADE && idade <= 42)) return `o gancho é quase o da peça de ${o.dia} ("${o.gancho}"): escreva outro`;
+  return null;
+}
+
+/** Motivos de repetição contra o histórico (e contra as outras peças do plano). A estrutura só compara feed com feed e stories com stories. */
 export function motivosDeRepeticao(nova, outras) {
   const grupo = FEED.has(nova.tipo);
   const m = [];
   for (const o of outras) {
-    if (FEED.has(o.tipo) !== grupo || (o.dia === nova.dia && o.id === nova.id)) continue;
+    if (o.dia === nova.dia && o.id === nova.id) continue;
+    const idade = Math.abs(dias(nova.dia, o.dia));
+    const escrito = textoRepetido(nova, o, idade);
+    if (escrito) { m.push(escrito); continue; }
+    if (FEED.has(o.tipo) !== grupo) continue;
     const { nota, em } = semelhanca(nova, o);
-    if (nota >= limiteDeSemelhanca(Math.abs(dias(nova.dia, o.dia)))) m.push(`parecida demais com a de ${o.dia} ("${o.gancho}"): ${em.join(', ')}`);
+    if (nota >= limiteDeSemelhanca(idade)) m.push(`parecida demais com a de ${o.dia} ("${o.gancho}"): ${em.join(', ')}`);
   }
   return m.slice(0, 3);
 }

@@ -9,14 +9,14 @@ import { CLIPES, TELAS } from './acervo.mjs';
 const TIPOS = {
   funcao: 'o que o sistema da Mazzi faz, mostra, guarda ou recusa. "prova" é o id da função que comprova o trecho INTEIRO, ou o da tela real que mostra isso; null se nada comprova (parecido não serve, e "algumas" não comprova "todas")',
   regra: 'o que uma lei ou um órgão manda, proíbe ou pune, com o prazo dela. "prova" é o id "of.…" que diz isso; null se a base não diz. A conta direta com o prazo vale (registro em 2027 + 20 anos = 2047)',
-  conta: 'conta de exemplo (os cartões "conta de exemplo conferida") e valor que aparece dentro da tela de exemplo: o código já refez',
+  conta: 'as parcelas e o resultado de uma conta de exemplo que o leitor refaz com os números dele ("Pratos no dia = 100", "É o que custa cada grama num quilo de R$ 69,90", "Sai do seu bolso = R$ 209,70"), e valor que aparece dentro da tela de exemplo. O código só refez a aritmética: frase que diz com que frequência uma coisa acontece, em quantos negócios, ou quanto se perde em geral é "numero", e a que diz o que a Mazzi devolve ou economiza é "resultado", mesmo ao lado de um cartão de exemplo',
   cena: 'hora, data, quantidade, nome e gesto de uma cena inventada para ilustrar ("14h10", "a próxima chega em dez minutos"), e o que a pessoa faz na tela ("um clique", "ela abre a lista no celular", "desce até o fim")',
   opiniao: 'o que a Mazzi acha, conselho de rotina para o dono, coisa que acontece no dia a dia de qualquer balcão ("troco sai errado", "o almoço aperta"), frase de efeito que não afirma nada que se possa conferir ("cada grama no lugar certo", "só falta o café"), e o limite dito com franqueza ("a lista não diz se ela volta")',
   numero: 'estatística ou quantidade apresentada como dado do mundo ou da Mazzi ("80% faltam", "em 5 minutos você fecha", "mais de 200 clínicas")',
   preco: 'preço, desconto ou gratuidade da Mazzi',
   cliente: 'cliente de verdade da Mazzi, ou fala atribuída a um',
   resultado: 'promessa de ganho para o dono ou para a paciente: economizar, vender mais, nunca mais errar, sobrar tempo, faltar menos gente, ficar mais bonita',
-  outro: 'chamada para o WhatsApp, pedido para salvar ou mandar, hashtag, descrição de imagem, nome da fonte',
+  outro: 'chamada para o WhatsApp com a pergunta que abre ela ("Quer um dia assim?", "Quer ver na sua recepção?"), pedido para salvar ou mandar, hashtag, descrição de imagem, nome da fonte',
 };
 export const AfirmacoesEstudio = z.object({ afirmacoes: z.array(z.object({ trecho: z.string().min(1), tipo: z.enum(Object.keys(TIPOS)), prova: z.string().nullable() })) });
 

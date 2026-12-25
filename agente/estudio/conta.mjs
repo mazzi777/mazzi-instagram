@@ -20,12 +20,10 @@ export function calcular(formula) {
   return v;
 }
 
+/** Todos os números de um texto: "30 pratos a R$ 1.258,20" → [{ valor: 30, casas: 0 }, { valor: 1258.2, casas: 2 }]. */
+const valoresDe = (texto = '') => (texto.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g) ?? []).map((n) => ({ valor: Number(n.replace(/\./g, '').replace(',', '.')), casas: (n.split(',')[1] ?? '').length }));
 /** "R$ 1.258,20" → { valor: 1258.2, casas: 2 }; sem número → null. */
-export function valorDe(texto = '') {
-  const m = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/.exec(texto);
-  if (!m) return null;
-  return { valor: Number(m[0].replace(/\./g, '').replace(',', '.')), casas: (m[0].split(',')[1] ?? '').length };
-}
+export const valorDe = (texto) => valoresDe(texto)[0] ?? null;
 
 const CONVERSOES = new Set([1000, 100, 60]); // grama para quilo, porcento, minuto para hora
 const numerosDa = (formula) => (formula.replace(/,/g, '.').match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -45,4 +43,14 @@ export function conferirConta({ linhas = [], total, formula }) {
   const sobrando = naPagina.filter((n) => !usados.includes(n));
   if (sobrando.length) m.push(`conta: a linha com ${sobrando.join(' e ')} não entra na fórmula`);
   return m;
+}
+
+/** O número gigante de uma página sai de uma conta que o leitor refaz: tem operação, e cada parcela está no texto da página. Sem isso é estatística sem fonte. */
+export function conferirNumero({ numero, texto, formula }) {
+  const m = conferirConta({ total: numero, formula });
+  if (m.length) return m;
+  if (!/[-+*/×÷x]/i.test(formula)) return [`o número "${numero}" não sai de conta nenhuma (a fórmula só repete ele): mostre a conta ou use um fato com fonte`];
+  const ditos = valoresDe(texto).map((v) => v.valor);
+  const escondidos = numerosDa(formula).filter((n) => !CONVERSOES.has(n) && !ditos.includes(n));
+  return escondidos.length ? [`número: ${escondidos.join(' e ')} entra na fórmula mas não está no texto da página: quem lê precisa ver de onde "${numero}" saiu`] : [];
 }

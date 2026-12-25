@@ -15,9 +15,12 @@ Existir no código, ter migration, documentação ou seção no `docs/NOVIDADES.
 | `clinic` | `clinica` | sim |
 | `restaurant` | `restaurante` | sim |
 | `spa` | — | **não**: bloqueado até a liberação explícita |
+| `salon` | — | **não**: no ar no sistema e no site (barbearia e salão), ainda sem liberação para o Instagram |
 | `consultorio` | — | **não**: em desenvolvimento, sem cliente (psicólogo, nutricionista, fisioterapeuta, fonoaudiólogo) |
 | `pet` | — | **não**: em desenvolvimento, sem cliente (pet shop, veterinária, banho e tosa) |
 | qualquer outra | — | não (ramo desconhecido = bloqueado) |
+
+A peça de ramo **`comum`** segue a mesma lista: só mostra objeto, tela e fachada de ramo liberado, e o texto passa pela mesma barreira.
 
 No consultório, "consultório" é só **sinal** (clínica de estética também tem consultório): o que reprova peça é o nome da profissão. No pet, "pet" reprova também "garrafa pet": se um dia o restaurante precisar falar disso, escreva "garrafa plástica".
 

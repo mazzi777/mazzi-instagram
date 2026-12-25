@@ -492,6 +492,18 @@ test('revisão 7: aviso de "não pronta" num trecho aparado continua valendo par
   }
 });
 
+// ---------------------------------------------------------------- barbearia e salão (24/12/2026: no ar no sistema e no site, ainda fora do Instagram)
+test('política: barbearia e salão bloqueados; corte de cabelo e manicure são só sinais, porque clínica também fala deles', () => {
+  assert.equal(SEGMENTOS.salon.divulgar, false);
+  assert.equal(ramoLiberado('salon'), null);
+  for (const t of ['Agenda para barbearia', 'BARBEARIAS', 'o barbeiro certo', 'Cabeleireira', 'cabeleireiros', 'salão de beleza', 'Salões de beleza', '#barbearia', '#salaodebeleza']) {
+    assert.deepEqual(segmentosBloqueadosNoTexto(t), ['salon'], t);
+    assert.ok(palavrasProibidas(t).every((x) => !/barb|cabel|sal[aã]o/i.test(x)), 'o motivo não nomeia o ramo');
+  }
+  for (const t of ['Barba feita', 'corte de cabelo', 'manicure', 'o salão do restaurante cheio', '#barbacoa']) assert.deepEqual(segmentosBloqueadosNoTexto(t), [], t);
+  assert.deepEqual(segmentosBloqueadosNoTexto('manicure e corte de cabelo', SEGMENTOS, { comSinais: true }), ['salon']);
+});
+
 // ---------------------------------------------------------------- consultório e pet (Ondas, PR IG)
 test('política: consultório e pet bloqueados (nome do ramo, profissão, hashtag), motivo sem o nome', () => {
   for (const id of ['consultorio', 'pet']) {

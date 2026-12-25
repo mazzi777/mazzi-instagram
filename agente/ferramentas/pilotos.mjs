@@ -4,7 +4,7 @@ import { mkdirSync, copyFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { FORMATOS, materialDe } from '../estudio/formatos.mjs';
 import { PILOTOS } from '../estudio/pilotos.mjs';
-import { montarMidia } from '../estudio/producao.mjs';
+import { entradaDoEstudio, montarMidia } from '../estudio/producao.mjs';
 
 const [saida, quais] = process.argv.slice(2);
 if (!saida) { console.error('uso: node agente/ferramentas/pilotos.mjs <pasta> [id,id]'); process.exit(1); }
@@ -17,7 +17,8 @@ for (const { item, conteudo, trilha, abertura } of PILOTOS.filter((p) => !quais 
   const inicio = Date.now();
   const m = await montarMidia(item, conteudo, { semana: 'piloto', pasta: saida, abertura: abertura ?? f.aberturas?.(item.ramo)[0], navegador, semente: `piloto/${item.id}`, trilha });
   m.quadros.forEach((q, i) => f.tipo === 'reel' && copyFileSync(q, path.join(saida, `piloto-${item.id}-quadro-${i}.jpg`)));
-  if (conteudo.legenda) writeFileSync(path.join(saida, `piloto-${item.id}-legenda.txt`), conteudo.legenda);
+  const { legenda } = entradaDoEstudio(item, conteudo, { arquivos: [], texto: { material: materialDe(conteudo), fatos: [], oficio: [] }, tentativa: 1, video: m.video }); // com o crédito dos modelos 3D
+  if (legenda) writeFileSync(path.join(saida, `piloto-${item.id}-legenda.txt`), legenda);
   falhas += m.tecnica.length;
   console.log(`${item.id} ${item.formato}: ${m.arquivos.length} arquivo(s)${m.video ? `, ${m.video.duracao} s, ${m.video.loudness} LUFS, trilha ${m.video.trilha}` : ''}, ${Math.round((Date.now() - inicio) / 1000)} s${m.tecnica.length ? `\n  ${m.tecnica.join('\n  ')}` : ''} ${JSON.stringify(materialDe(conteudo))}`);
   m.limpar();

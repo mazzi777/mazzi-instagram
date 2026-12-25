@@ -22,7 +22,7 @@ const CLIMA = { marca: 'groove', demonstracao: 'groove', situacao: 'groove', ofi
 /** Entrada da agenda: o formato do publicador + a impressão digital da peça em `estudio`. */
 export function entradaDoEstudio(item, conteudo, { arquivos, texto, abertura, tentativa, video }) {
   const f = FORMATOS[item.formato];
-  const credito = creditos(oQueUsa(item, texto.material, abertura, video));
+  const credito = creditos(oQueUsa(item, texto.material, video));
   return {
     id: item.id, dia: item.dia, horario: item.horario, tipo: f.tipo, arquivos,
     tema: `${item.ramo} · ${item.tema}`, gancho: conteudo.gancho, ramo: item.ramo, objetivo: item.objetivo,
@@ -36,8 +36,8 @@ export function entradaDoEstudio(item, conteudo, { arquivos, texto, abertura, te
     ...(video ? { capa_ms: video.capa_ms, ...(f.duracaoMin ? { duracao_min: f.duracaoMin } : {}) } : {}),
   };
 }
-/** Tudo do acervo que aparece na peça, com a fachada da rua. */
-const oQueUsa = (item, material, abertura, video) => ({ clipes: video?.ficha.clipes ?? material.clipes, objetos: material.objetos, fachadas: FORMATOS[item.formato].fachada || abertura === 'fachada' ? [item.ramo] : [] });
+/** Tudo do acervo que aparece na peça, com a fachada da rua: num reel, quem sabe é a montagem. */
+const oQueUsa = (item, material, video) => ({ objetos: material.objetos, ...(video ? { clipes: video.ficha.clipes, fachadas: video.ficha.fachadas } : { fachadas: FORMATOS[item.formato].fachada ? [item.ramo] : [] }) });
 /** A licença CC BY dos modelos 3D pede o crédito: ele entra antes das hashtags. */
 function comCredito(legenda, credito) {
   const m = /\n*((?:#[\p{L}\p{N}_]+\s*)+)$/u.exec(legenda);
@@ -55,7 +55,7 @@ export async function montarMidia(item, conteudo, { semana, pasta, abertura, pro
   limpar(pasta, nome);
   if (f.tipo !== 'reel') {
     // stories não têm legenda: o crédito dos modelos 3D vai na última imagem
-    const credito = f.tipo === 'stories' ? creditos(oQueUsa(item, materialDe(conteudo), abertura)) : '';
+    const credito = f.tipo === 'stories' ? creditos(oQueUsa(item, materialDe(conteudo))) : '';
     const paginas = COMPOSICOES[item.formato](montado, { ramo: item.ramo, semente, credito });
     const arquivos = await (fns.capturar ?? capturar)(paginas.map((html, i) => ({ html, formato: f.tipo === 'stories' ? 'story' : f.tipo, arquivo: path.join(pasta, `${nome}-${String(i + 1).padStart(2, '0')}.jpg`) })), { navegador });
     return { arquivos, quadros: arquivos, tecnica: (arquivos.problemas ?? []).map((p) => `diagramação: ${p}`), limpar: () => {} };
@@ -100,7 +100,7 @@ export async function produzirPecaEstudio(item, ctx, usarReserva) {
         if (f.tipo === 'reel' && !ctx.sondar) process.env.FFPROBE ??= ffprobe();
         const tecnica = midia.arquivos.length ? [...midia.tecnica, ...validarPeca(pasta, semana, entrada, { agente: true, ...(ctx.sondar ? { sondar: ctx.sondar } : {}) })] : midia.tecnica;
         const rev = tecnica.length ? { motivos: [], notas: {} } : await revisarEstudio(midia.quadros, { juiz: juizFinal, item, conteudo, texto: f.texto(conteudo), pecas, fatos: podeAfirmar, limites: config.checagens.estudio });
-        const repetida = motivosDeRepeticao({ ...item, tipo: f.tipo, gancho: conteudo.gancho, tipoGancho: entrada.estudio.tipoGancho, abertura: abre, material: [...entrada.estudio.telas, ...entrada.estudio.clipes, ...entrada.estudio.objetos] }, pecas);
+        const repetida = motivosDeRepeticao({ ...item, tipo: f.tipo, gancho: conteudo.gancho, legenda: conteudo.legenda, tipoGancho: entrada.estudio.tipoGancho, abertura: abre, material: [...entrada.estudio.telas, ...entrada.estudio.clipes, ...entrada.estudio.objetos] }, pecas);
         motivos = [...tecnica, ...rev.motivos, ...repetida];
         registrar({ tipo: motivos.length ? 'tentativa' : 'aprovada', peca: onde, notas: { ...texto.notas, ...rev.notas }, motivos, detalhe: `tentativa ${tentativa}: ${f.tipo === 'reel' ? 'vídeo' : 'imagens'} (${item.formato}${abre ? `, abre em ${abre}` : ''})` });
         if (!motivos.length) return { status: 'aprovada', entrada };

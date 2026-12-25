@@ -35,11 +35,14 @@ export const imagensDaTela = (id) => (TELAS[id].passos ? TELAS[id].passos.map((_
 /** Telas que uma peça pode mostrar: do ramo dela e só com função que está no ar na base do produto. */
 export function telasPara(ramo, produto) {
   const noAr = new Set(produto.funcoes.filter((f) => f.status === 'no_ar').map((f) => f.id));
-  return Object.entries(TELAS).filter(([, t]) => (ramo === 'comum' || t.ramo === ramo) && t.funcoes.every((f) => noAr.has(f))).map(([id, t]) => ({ id, ...t }));
+  return Object.entries(TELAS).filter(([, t]) => (ramo === 'comum' ? produto.ramos.includes(t.ramo) : t.ramo === ramo) && t.funcoes.every((f) => noAr.has(f))).map(([id, t]) => ({ id, ...t }));
 }
 
-/** Objetos que combinam com o ramo (os "comuns" servem a todos). */
-export const objetosPara = (ramo) => Object.entries(OBJETOS).filter(([, o]) => ramo === 'comum' || o.ramos.includes(ramo) || o.ramos.includes('comum')).map(([id, o]) => ({ id, ...o }));
+/** Objetos que combinam com o ramo (os "comuns" servem a todos). A peça "comum" usa os dos ramos liberados (`ramos`), nunca os de um que o perfil ainda não divulga. */
+export const objetosPara = (ramo, ramos = []) => {
+  const serve = new Set(['comum', ...(ramo === 'comum' ? ramos : [ramo])]);
+  return Object.entries(OBJETOS).filter(([, o]) => o.ramos.some((r) => serve.has(r))).map(([id, o]) => ({ id, ...o }));
+};
 
 // Modelos 3D de terceiros com licença CC BY 4.0: ela pede o nome do autor em cada peça que os mostra. O resto é feito em casa
 // ou CC0. Endereço de cada modelo em estudio/CREDITOS.md.

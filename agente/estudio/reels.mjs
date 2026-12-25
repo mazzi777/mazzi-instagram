@@ -280,6 +280,7 @@ export function letreiro(c, { ramo, trilha, semente }) {
     if (i === respiro) {
       planos.push({ de, ate, tipo: 'fachada', ramo: mundo, luz: 'dia', tela: TELA_NA_LOJA[mundo], porta: [{ f: 0, alto: 0 }, { f: 6, alto: 0 }, { f: 34, alto: 1 }], zoom: [1.02, 1.14], entra: { tipo: 'lamina', dur: 12 } });
       textos.push({ de: de + 4, ate: ate + 4, ...naParede(p.texto), entra: 'lamina' });
+      if (TELA_NA_LOJA[mundo]) textos.push({ de: de + 14, ate: ate + 1, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: 1500 });
       sons.push(som('porta-sobe', de + 4, 0.55, { dur: 60 }));
     } else if (p.tela) {
       const t = planoDeTela({ id: p.tela, falas: [{ de, ate, foco: p.foco, passo: p.passo }], de, ate, mundo, r, entra: recolhe ? undefined : { tipo: 'lamina', dur: 12 }, janela: [66, 670, 948, 780] });
@@ -402,9 +403,12 @@ export function maquete(c, { ramo, trilha, semente }) {
     { capa: 12, abertura: 'maquete', fecho: f.jeito, clipes: [c.clipe], telas: [] });
 }
 
-/** Últimos retoques comuns: o atraso de entrada dos textos (de_) vira a prop `de` do componente, sem confundir com o quadro da linha do tempo. */
+/**
+ * Últimos retoques comuns: o atraso de entrada dos textos (de_) vira a prop `de` do componente, sem confundir com o quadro da linha
+ * do tempo. As fachadas entram na ficha porque têm modelos 3D de terceiros no balcão, e a legenda precisa dar o crédito.
+ */
 function acabar(props, ficha) {
   const textos = props.textos.map(({ de_, ...t }) => ({ ...t, atraso: de_ ?? 0 }));
-  return { props: { ...props, textos }, ficha };
+  return { props: { ...props, textos }, ficha: { ...ficha, fachadas: [...new Set(props.planos.filter((p) => p.tipo === 'fachada').map((p) => p.ramo))] } };
 }
 export const MONTAGENS = { 'tela-viva': telaViva, letreiro, filme, maquete };

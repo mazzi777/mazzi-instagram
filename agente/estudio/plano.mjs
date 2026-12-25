@@ -8,7 +8,7 @@ import { contextoMarca } from '../etapas/contexto.mjs';
 import { idsDoPlano, regrasDoPlano, usoDasFuncoes } from '../etapas/planejar.mjs';
 import { cardapioDeTelas, objetosPara, telasPara } from './acervo.mjs';
 import { doFeed, motivosDeDescanso, motivosDeRepeticao } from './assinatura.mjs';
-import { FATOS_DO_OFICIO, FORMATOS, formatosProntos } from './formatos.mjs';
+import { FATOS_DO_OFICIO, FORMATOS, formatosProntos, funcoesQueMostra } from './formatos.mjs';
 import { checarGanchoEstudio, palavrasGastas, tipoDeGancho, TIPOS_DE_GANCHO } from './gancho.mjs';
 import { datas, descansando, formatosDaSemana, telasEsquecidas } from './oportunidades.mjs';
 import { ARGUMENTOS, PILARES } from './pilares.mjs';
@@ -32,13 +32,15 @@ const comTipo = (p) => ({ ...p, tipo: FORMATOS[p.formato].tipo });
 const assinatura = (p, k) => ({ dia: p.dia, id: `plano-${k}`, tipo: p.tipo, ramo: p.ramo, gancho: p.gancho, fatos: p.fatos, formato: p.formato, pilar: p.pilar, argumento: p.argumento, tipoGancho: tipoDeGancho(p.gancho), abertura: null, material: [] });
 
 /** Regras de uma peça do plano contra `antes` (o que já saiu e o que já foi aceito). A da reserva não tem dia certo: o descanso e o tipo de gancho se conferem no uso. */
-function regrasDaPeca(p, k, { antes, comTela, novidades = [], reserva = false }) {
+function regrasDaPeca(p, k, { antes, telas, novidades = [], reserva = false }) {
   const f = FORMATOS[p.formato];
   const m = [];
   if (!f.pilares.includes(p.pilar)) m.push(`o formato ${p.formato} serve aos pilares ${f.pilares.join(', ')}, não a ${p.pilar}`);
   if (!PILARES[p.pilar].objetivos.includes(p.objetivo)) m.push(`pilar ${p.pilar} tem objetivo ${PILARES[p.pilar].objetivos.join(' ou ')}`);
   if (p.pilar === 'lancamento' && !p.fatos.some((x) => novidades.some((n) => n.id === x))) m.push('lançamento só com função que acabou de entrar na base');
-  if (['demonstracao', 'lancamento'].includes(p.pilar) && !p.fatos.some((x) => comTela.has(x))) m.push('demonstração precisa de uma função que tenha tela no acervo');
+  if (['demonstracao', 'lancamento'].includes(p.pilar) && !telas.some((t) => t.funcoes.some((x) => p.fatos.includes(x)))) m.push('demonstração precisa de uma função que tenha tela no acervo');
+  const mostra = funcoesQueMostra(p.formato, p.ramo, telas);
+  if (mostra && !p.fatos.some((x) => mostra.has(x))) m.push(`em ${p.ramo}, este formato só tem material pronto para ${[...mostra].join(', ') || 'nenhuma função'}: troque o formato ou a função`);
   if (p.pilar === 'oficio' && p.tipo === 'carrossel' && !p.fatos.some((x) => x.startsWith('of.')) && !/\d/.test(p.angulo)) m.push('peça de ofício cita um fato "of.…" ou traz a conta no ângulo');
   if (p.ramo !== 'comum' && p.fatos.some((x) => x.startsWith('of.') && !FATOS_DO_OFICIO.find((o) => o.id === x)?.ramos.includes(p.ramo))) m.push('o fato do ofício é de outro ramo');
   const nova = assinatura(p, k);
@@ -57,13 +59,18 @@ export function regrasDoPlanoEstudio(plano, { semana, desde = semana, config, pr
   if (new Set(feed.map((p) => p.pilar)).size < Math.min(3, feed.length)) m.push('o feed da semana precisa de pelo menos 3 pilares diferentes');
   if (!feed.some((p) => p.pilar === 'demonstracao')) m.push('falta uma peça de demonstração (o sistema de verdade funcionando)');
   if (lista.filter((p) => p.argumento === 'registro-perdido').length > 1) m.push('a ideia "registro-perdido" aparece no máximo uma vez na semana, somando feed e stories');
-  const comTela = new Set(telas.flatMap((t) => t.funcoes));
   const antes = [...pecas.filter((p) => p.dia < (lista[0]?.dia ?? semana))];
-  lista.forEach((p, k) => m.push(...regrasDaPeca(p, k, { antes, comTela, novidades })));
+  lista.forEach((p, k) => m.push(...regrasDaPeca(p, k, { antes, telas, novidades })));
   return [...new Set(m)];
 }
 
 const linhas = (xs) => xs.map((x) => `- ${x}`).join('\n') || '- nada';
+
+/** ". Só tem material pronto para: clinica (…), restaurante (…)", nos formatos que dependem de tela com passos ou de clipe. */
+function soMostra(formato, ramos, telas) {
+  const de = ramos.map((r) => [r, funcoesQueMostra(formato, r, telas)]).filter(([, f]) => f?.size);
+  return de.length ? `. Só tem material pronto para: ${de.map(([r, f]) => `${r} (${[...f].join(', ')})`).join('; ')}` : '';
+}
 
 /** O que o diretor de criação tem na mão: pilares, ideias, formatos livres, regra do gancho, o que saiu, telas, objetos e fatos. */
 function cardapio({ semana, produto, pecas, formatos, telas }) {
@@ -77,7 +84,7 @@ IDEIAS (o argumento por trás):
 ${linhas(Object.entries(ARGUMENTOS).map(([k, v]) => `${k}: ${v.ideia}`))}
 
 FORMATOS LIVRES NESTA SEMANA (cada um é uma linguagem; escolha pelo que a ideia precisa MOSTRAR):
-${linhas(formatos.map((id) => `${id} [${FORMATOS[id].tipo}; pilares: ${FORMATOS[id].pilares.join(', ')}; gancho até ${FORMATOS[id].gancho} letras]: ${FORMATOS[id].linguagem}`))}
+${linhas(formatos.map((id) => `${id} [${FORMATOS[id].tipo}; pilares: ${FORMATOS[id].pilares.join(', ')}; gancho até ${FORMATOS[id].gancho} letras]: ${FORMATOS[id].linguagem}${soMostra(id, produto.ramos, telas)}`))}
 
 GANCHO: "gancho" é a frase da capa, já pronta para sair. Tipos: ${Object.entries(TIPOS_DE_GANCHO).map(([k, v]) => `${k} = ${v}`).join('; ')}. No feed, o tipo muda de uma peça para a outra (nunca igual ao das 2 anteriores). Um gancho bom põe uma imagem na cabeça e deixa uma pergunta aberta sem precisar do "seu… sumiu?". Teste: se ele serve para qualquer sistema de gestão, jogue fora. (Os exemplos entre aspas já foram usados: não copie.)${gastas.length ? ` Palavras gastas, proibidas no gancho: ${gastas.join(', ')}.` : ''}
 
@@ -90,7 +97,7 @@ Uso de cada função nas últimas 6 semanas (prefira as esquecidas): ${uso.map((
 TELAS REAIS NO ACERVO (o que dá para mostrar de verdade):
 ${cardapioDeTelas(telas)}
 
-OBJETOS 3D PARA O BALCÃO: ${[...new Set(produto.ramos.flatMap((r) => objetosPara(r).map((o) => `${o.id} (${o.mostra})`)))].join('; ')}
+OBJETOS 3D PARA O BALCÃO: ${objetosPara('comum', produto.ramos).map((o) => `${o.id} (${o.mostra})`).join('; ')}
 
 FATOS DO OFÍCIO, COM FONTE (para ensinar; cite o id em "fatos"):
 ${linhas(FATOS_DO_OFICIO.map((o) => `${o.id} [${o.ramos.join(', ')}]: ${o.fato} (${o.fonte})`))}
@@ -173,11 +180,10 @@ export async function planejarEstudio({ raiz, semana, desde = semana, config: ge
 const ocupa = (tipo, pedido) => tipo === pedido || (pedido === 'carrossel' && tipo === 'imagem');
 export function regrasDaReserva(plano, { tipos, pecas, telas }) {
   const lista = plano.pecas.map(comTipo);
-  const comTela = new Set(telas.flatMap((t) => t.funcoes));
   const antes = [...pecas];
   const m = lista.flatMap((p, k) => [
     ...(ocupa(p.tipo, tipos[k]) ? [] : [`peça ${k + 1}: precisa ser ${tipos[k]}, e ${p.formato} é ${p.tipo}`]),
-    ...regrasDaPeca({ ...p, dia: pecas[0]?.dia ?? '2026-01-01' }, k, { antes, comTela, reserva: true }),
+    ...regrasDaPeca({ ...p, dia: pecas[0]?.dia ?? '2026-01-01' }, k, { antes, telas, reserva: true }),
   ]);
   return [...new Set(m)];
 }

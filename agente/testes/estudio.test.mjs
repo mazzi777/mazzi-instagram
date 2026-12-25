@@ -13,11 +13,11 @@ import { criarReserva, guardar, lerReserva, motivosParaNaoUsar, situacao } from 
 import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
 import { variedade } from '../relatorio.mjs';
 import { Peca, validar } from '../lib/schemas.mjs';
-import { CLIPES, creditos, imagensDaTela, OBJETOS, PASTA, RESPIROS, TELAS, telasPara, temClipe } from '../estudio/acervo.mjs';
+import { CLIPES, creditos, imagensDaTela, OBJETOS, objetosPara, PASTA, RESPIROS, TELAS, telasPara, temClipe } from '../estudio/acervo.mjs';
 import { assinaturaDe, desviouDaIdeia, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
-import { calcular, conferirConta } from '../estudio/conta.mjs';
+import { calcular, conferirConta, conferirNumero } from '../estudio/conta.mjs';
 import { conferirTexto, materialDaPeca } from '../estudio/escrita.mjs';
-import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, formatosProntos } from '../estudio/formatos.mjs';
+import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, formatosProntos, funcoesQueMostra } from '../estudio/formatos.mjs';
 import { checarGanchoEstudio, tipoDeGancho } from '../estudio/gancho.mjs';
 import { julgarEstudio, julgarTexto, provas } from '../estudio/juizes.mjs';
 import { MUNDOS, TINTAS } from '../estudio/identidade.mjs';
@@ -25,9 +25,10 @@ import { emCartaz } from '../estudio/linhas.mjs';
 import { datas } from '../estudio/oportunidades.mjs';
 import { COMPOSICOES } from '../estudio/paginas.mjs';
 import { PILOTOS } from '../estudio/pilotos.mjs';
-import { comOficio, doEstudio, regrasDaReserva, regrasDoPlanoEstudio } from '../estudio/plano.mjs';
-import { filme, maquete, telaViva } from '../estudio/reels.mjs';
-import { CRITERIOS, lerMedidas, motivosDaRevisao } from '../estudio/revisao.mjs';
+import { comOficio, doEstudio, promptPlanoEstudio, regrasDaReserva, regrasDoPlanoEstudio } from '../estudio/plano.mjs';
+import { entradaDoEstudio } from '../estudio/producao.mjs';
+import { filme, letreiro, maquete, telaViva } from '../estudio/reels.mjs';
+import { CRITERIOS, lerMedidas, medirVideo, motivosDaRevisao } from '../estudio/revisao.mjs';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..', '..');
 const config = { ...JSON.parse(readFileSync(path.join(RAIZ, 'agente', 'config.json'), 'utf8')), estudio: true };
@@ -173,6 +174,17 @@ test('quadros para o diretor de arte: plano comprido entra em vários momentos',
   assert.ok(temposDosPlanos(Array.from({ length: 12 }, (_, i) => ({ de: i * 60, ate: i * 60 + 60 }))).length <= 8);
 });
 
+test('letreiro: a fachada com o sistema na tela leva a etiqueta, e os modelos 3D do balcão levam o crédito', () => {
+  const { item, conteudo } = piloto('SERVE');
+  const { props, ficha } = letreiro(FORMATOS.letreiro.montar(conteudo), { ramo: item.ramo, semente: `${SEMANA}/B` });
+  const rua = props.planos.find((p) => p.tipo === 'fachada');
+  assert.ok(rua?.tela, 'a rua entra no meio do vídeo com o sistema aberto');
+  assert.ok(props.textos.some((t) => t.tipo === 'etiqueta' && t.de >= rua.de && t.de < rua.ate), 'tela na loja sem "Tela real, dados de exemplo"');
+  assert.deepEqual(ficha.fachadas, ['restaurante']);
+  const e = entradaDoEstudio(item, conteudo, { arquivos: ['x.mp4'], texto: { material: { telas: [], clipes: [], objetos: [] }, fatos: [], oficio: [] }, tentativa: 1, video: { ficha, duracao: 20, capa_ms: 0 } });
+  assert.match(e.legenda, /Modelos 3D: Fridqeir, Devden e MagicGo/);
+});
+
 test('conta: só passa o total que a fórmula dá, com todas as parcelas escritas na página', () => {
   assert.equal(calcular('30 * 100 / 1000 * 69,90').toFixed(2), '209.70');
   assert.throws(() => calcular('process.exit()'));
@@ -180,6 +192,16 @@ test('conta: só passa o total que a fórmula dá, com todas as parcelas escrita
   const linhas = ['30 pratos', '100 g', 'R$ 69,90'];
   assert.deepEqual(conferirConta({ linhas, total: 'R$ 209,70', formula: '30 * 100 / 1000 * 69,90' }), []);
   assert.ok(conferirConta({ linhas, total: 'R$ 219,70', formula: '30 * 100 / 1000 * 69,90' }).length);
+});
+
+test('número gigante: estatística não passa por conta, e o juiz lê o número fora dos colchetes', () => {
+  const texto = 'É o que custa cada grama num quilo de R$ 69,90.';
+  assert.deepEqual(conferirNumero({ numero: 'R$ 0,07', texto, formula: '69,90/1000' }), []);
+  assert.match(conferirNumero({ numero: '80%', texto: 'dos restaurantes erram a tara.', formula: '80' }).join(), /não sai de conta nenhuma/);
+  assert.match(conferirNumero({ numero: 'R$ 1.800', texto: 'É quanto você perde por mês.', formula: '45*40' }).join(), /45 e 40 entra na fórmula mas não está no texto/);
+  const { conteudo } = piloto('GRAMA');
+  const fora = FORMATOS.editorial.texto(conteudo).replace(/\[[^\]]*\]/g, '');
+  for (const x of ['R$ 0,07', 'Parece nada.', 'Peso do prato vazio = 420 g', 'Sai do seu bolso = R$ 209,70']) assert.ok(fora.includes(x), x);
 });
 
 // ---------- juiz de fatos ----------
@@ -239,6 +261,19 @@ test('repetição: a mesma ideia com outras palavras é a mesma peça; ideia, fo
   assert.equal(semelhanca(velha, velha).nota, 1);
 });
 
+test('repetição: o que está escrito também conta, com outro rótulo, em outro formato e em qualquer época', () => {
+  const { item, conteudo } = piloto('GRAMA');
+  const saiu = assinaturaDe({ ...item, dia: '2026-10-05', id: 'A', tipo: 'carrossel', gancho: conteudo.gancho, legenda: conteudo.legenda });
+  const nova = { ...item, id: 'B', tipo: 'imagem', formato: 'cartaz', argumento: 'decisao-do-dono', gancho: 'A louça também sobe na balança.', legenda: conteudo.legenda.replace('Salva esse post', 'Guarda esse post') };
+  assert.match(motivosDeRepeticao(nova, [saiu]).join(), /a legenda é quase a mesma da peça de 2026-10-05/);
+  assert.match(motivosDeRepeticao({ ...nova, tipo: 'stories', legenda: '', gancho: 'Quanto vale um grama' }, [saiu]).join(), /o gancho é quase o da peça/);
+  const hoje = (gancho, dia) => motivosDeRepeticao({ ...nova, legenda: '', gancho }, [{ ...saiu, dia }]).join();
+  assert.match(hoje('Quanto vale 1 grama de prato?', '2026-12-28'), /o gancho é quase/, 'parecido: descansa 6 semanas');
+  assert.equal(hoje('Quanto vale 1 grama de prato?', '2026-10-05'), '');
+  const credito = '\n\nModelos 3D: Fridqeir (Sketchfab, CC BY 4.0)\n\n#restaurante #selfservice';
+  assert.deepEqual(motivosDeRepeticao({ ...nova, legenda: `Curta e nova.${credito}` }, [{ ...saiu, legenda: `Outra coisa.${credito}` }]), [], 'crédito e hashtag não contam');
+});
+
 test('descanso: pilar, ideia e formato esperam a vez; quem planeja uma ideia não volta para a do papel', () => {
   const ontem = antiga('2027-01-03', 'Pese um prato vazio.', { estudio: { formato: 'cartaz', pilar: 'posicao', argumento: 'conta-exata' } });
   const nova = { ...ontem, dia: SEMANA, id: 'B' };
@@ -287,7 +322,18 @@ test('plano da reserva: cobra o tipo pedido e não aceita ideia que já está gu
   assert.match(regrasDaReserva({ pecas: [termo] }, { tipos: ['carrossel'], pecas: [], telas }).join(), /precisa ser carrossel/);
   const { item, conteudo } = piloto('TERMO');
   const guardada = assinaturaDe({ ...item, tipo: 'reel', gancho: conteudo.gancho, estudio: { formato: item.formato, pilar: item.pilar, argumento: item.argumento } });
-  assert.match(regrasDaReserva({ pecas: [termo] }, { tipos, pecas: [guardada], telas }).join(), /parecida demais/);
+  assert.match(regrasDaReserva({ pecas: [termo] }, { tipos, pecas: [guardada], telas }).join(), /o gancho é quase o da peça/);
+  assert.match(regrasDaReserva({ pecas: [termo] }, { tipos, pecas: [{ ...guardada, gancho: 'Nada de prancheta no colo.' }], telas }).join(), /parecida demais/);
+});
+
+test('plano: formato que só mostra o que está pronto não aceita função sem material', () => {
+  const troca = (id, extra) => { const p = semanaBoa(); const k = p.pecas.findIndex((x) => x.tema === piloto(id).item.tema); p.pecas[k] = { ...p.pecas[k], ...extra }; return regras(p).join('\n'); };
+  assert.equal(funcoesQueMostra('editorial', 'clinica', telas), null, 'formato livre');
+  assert.deepEqual([...funcoesQueMostra('passo-na-tela', 'clinica', telas)].sort(), ['clin.anamnese-termo', 'clin.lembrete-1-clique']);
+  assert.match(troca('TECLADO', { fatos: ['rest.estoque'] }), /só tem material pronto para rest\.caixa/);
+  assert.match(troca('TERMO', { formato: 'maquete', ramo: 'clinica' }), /em clinica, este formato só tem material pronto para nenhuma função/);
+  const pedido = promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], formatos: formatosProntos(produto.ramos), telas });
+  assert.match(pedido, /- maquete .*Só tem material pronto para: restaurante \(rest\.balanca/);
 });
 
 test('datas: Páscoa, Dia das Mães e a virada de mês', () => {
@@ -302,6 +348,21 @@ test('formatos: sem o clipe que ele precisa, o formato não é oferecido', () =>
   assert.equal(prontos.includes('filme'), ['fechamento', ...produto.ramos.flatMap((r) => [`abertura-${r}`, `celular-${r}`])].every(temClipe));
   for (const [id, c] of Object.entries(CLIPES)) for (const f of c.funcoes) if (produto.ramos.includes(c.ramo)) assert.ok(produto.funcoes.some((x) => x.id === f && x.status === 'no_ar'), `${id}: ${f}`);
   assert.ok(FATOS_DO_OFICIO.every((f) => f.fonte && /^https:/.test(f.link)), 'fato do ofício tem fonte e endereço');
+});
+
+// ---------- ramo que o perfil ainda não divulga ----------
+
+test('peça "comum": nem objeto, nem tela, nem palavra de ramo bloqueado; e a ética médica vale para ela', () => {
+  const serve = new Set(['comum', ...produto.ramos]);
+  assert.ok(objetosPara('comum', produto.ramos).every((o) => o.ramos.some((r) => serve.has(r))));
+  assert.ok(objetosPara('comum', produto.ramos).length < Object.keys(OBJETOS).length, 'os de barbearia e spa ficam de fora');
+  assert.ok(telasPara('comum', { ...produto, funcoes: Object.values(TELAS).flatMap((t) => t.funcoes).map((id) => ({ id, status: 'no_ar' })) }).every((t) => produto.ramos.includes(t.ramo)));
+  const { item, conteudo } = piloto('PORTA');
+  const motivos = (gancho) => conferirTexto({ ...item, ramo: 'comum' }, { ...conteudo, gancho }, { config, pecas: [] }).motivos.join();
+  assert.match(motivos('Na barbearia, a porta sobe às nove.'), /ainda não divulga/);
+  assert.doesNotMatch(motivos('Na loja, a porta sobe às nove.'), /ainda não divulga/);
+  const cfm = motivosDaRevisao({ problemas: [], notas: boas, sugestoes: [], cfm: [{ trecho: 'pele lisa', motivo: 'promete resultado' }] }, { texto: 'A pele lisa em três sessões.', limites: { minimo: 5, media: 6.5, pisos: {} } });
+  assert.equal(cfm.motivos.length, 1);
 });
 
 // ---------- produção de ponta a ponta ----------
@@ -319,6 +380,13 @@ test('produção: o plano do estúdio vai pelo estúdio e a peça sai com a impr
   assert.ok(e.estudio.objetos.includes('prato'));
   assert.match(e.legenda, /Modelos 3D: .*\n\n#/s, 'o crédito entra antes das hashtags');
   assert.equal(cerebro.pedidos[0].ferramentas[0].name, 'conferir_peca');
+});
+
+test('produção: desligado o estúdio, a peça que ele planejou sai na hora pelo molde anterior', async () => {
+  const cerebro = cerebroFalso([{}]);
+  await produzirPeca(itemDe('GRAMA'), contexto(cerebro, { config: { ...config, estudio: false } }));
+  assert.match(cerebro.pedidos[0].prompt, /^Escreva a peça abaixo/);
+  assert.doesNotMatch(cerebro.pedidos[0].prompt, /undefined/);
 });
 
 test('produção: o diretor de arte reprova, o redator recebe o motivo e a segunda versão passa', async () => {
@@ -386,7 +454,7 @@ test('reserva: o banco se enche com ideias do planejador, uma por tipo que falta
 test('revisão: piso por critério, média, defeito visível e CFM só com trecho que existe', () => {
   const limites = { minimo: 5, media: 6.5, pisos: { novidade: 6 } };
   const r = (extra) => ({ problemas: [], notas: boas, sugestoes: [], cfm: [], ...extra });
-  const motivos = (extra, ramo = 'clinica') => motivosDaRevisao(r(extra), { texto: 'A agenda abre às oito.', ramo, limites }).motivos;
+  const motivos = (extra) => motivosDaRevisao(r(extra), { texto: 'A agenda abre às oito.', limites }).motivos;
   assert.deepEqual(motivos({}), []);
   assert.equal(motivos({ notas: { ...boas, novidade: 5 } }).length, 1);
   assert.equal(motivos({ notas: Object.fromEntries(Object.keys(boas).map((c) => [c, 6])) }).length, 1, 'tudo 6 é correto e esquecível');
@@ -398,6 +466,10 @@ test('medidas: tela preta, imagem parada e silêncio no meio reprovam; o fim pod
   const log = 'black_start:3.1 black_end:3.9 black_duration:0.8\nlavfi.freezedetect.freeze_start: 6\nlavfi.freezedetect.freeze_end: 8.2\nfreeze_start: 21\nsilence_start: 10.5\nsilence_end: 12.4 | silence_duration: 1.9';
   const m = lerMedidas(log, 23);
   assert.deepEqual(m, ['vídeo: tela preta de 3.1 a 3.9 s', 'vídeo: imagem parada de 6.0 a 8.2 s', 'vídeo: silêncio de 10.5 a 12.4 s']);
+  const medir = (r) => medirVideo('x.mp4', { duracao: 20 }, { rodar: () => r }).join();
+  assert.equal(medir({ status: 0, stderr: '' }), '');
+  assert.match(medir({ status: 1, stderr: 'Invalid data' }), /não deu para medir/);
+  assert.match(medir({ status: null, error: { code: 'ENOENT' } }), /ENOENT/, 'sem ffmpeg ninguém aprova vídeo no escuro');
 });
 
 // ---------- aprendizado ----------

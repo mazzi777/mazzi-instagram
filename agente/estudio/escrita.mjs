@@ -18,7 +18,7 @@ import { comOficio } from './plano.mjs';
 /** Tudo o que o redator pode usar nesta peça. */
 export function materialDaPeca(item, produto) {
   const telas = telasDaPeca(item.formato, item, telasPara(item.ramo, produto));
-  const objetos = objetosPara(item.ramo);
+  const objetos = objetosPara(item.ramo, produto.ramos);
   const ids = { ramo: item.ramo, telas: telas.map((t) => t.id), objetos: objetos.map((o) => o.id) };
   return { telas, objetos, schema: z.object(FORMATOS[item.formato].campos(ids)) };
 }
@@ -87,7 +87,7 @@ export function conferirTexto(item, c, { config, pecas = [] }) {
   const tudo = f.texto(c);
   motivos.push(...palavrasProibidas(`${tudo}\n${c.alt_text ?? ''}`), ...desviouDaIdeia(item.argumento, tudo.replace(/\[[^\]]*\]/g, '')));
   const material = materialDe(c);
-  const nova = { dia: item.dia, id: item.id, tipo: f.tipo, ramo: item.ramo, gancho: c.gancho, fatos: item.fatos, formato: item.formato, pilar: item.pilar, argumento: item.argumento, tipoGancho: gancho.tipo, abertura: null, material: Object.values(material).flat() };
+  const nova = { dia: item.dia, id: item.id, tipo: f.tipo, ramo: item.ramo, gancho: c.gancho, legenda: c.legenda, fatos: item.fatos, formato: item.formato, pilar: item.pilar, argumento: item.argumento, tipoGancho: gancho.tipo, abertura: null, material: Object.values(material).flat() };
   motivos.push(...motivosDeRepeticao(nova, pecas));
   return { motivos: [...new Set(motivos)], notas: { humano: humano.nota }, tudo, material };
 }

@@ -47,10 +47,10 @@ PARTE 2, "notas": inteiro de 0 a 10 em cada critério. Régua: 5 = correto e esq
 ${NOMES.map((c) => `- ${c}: ${CRITERIOS[c]}`).join('\n')}
 Em "sugestoes", para cada nota abaixo de 7, diga em uma frase o que o redator muda (texto, ordem, tela, objeto escolhido). Só vale o que está em O QUE A PEÇA PODE AFIRMAR. Cor, fonte e tamanho são do sistema: não sugira.
 
-PARTE 3, "cfm": só em peça de clínica (Resolução CFM 2.336/2023). Copie os trechos que EXISTEM no texto e que prometem ou insinuam resultado de procedimento, descrevem paciente real ou antes e depois, usam medo ou urgência sobre saúde, superlativo ou garantia, ou falam de preço de procedimento. Falar da gestão da clínica é permitido. Sem problema: lista vazia.`;
+PARTE 3, "cfm": só no que a peça diz de clínica, paciente ou procedimento (Resolução CFM 2.336/2023). Copie os trechos que EXISTEM no texto e que prometem ou insinuam resultado de procedimento, descrevem paciente real ou antes e depois, usam medo ou urgência sobre saúde, superlativo ou garantia, ou falam de preço de procedimento. Falar da gestão da clínica é permitido. Sem problema: lista vazia.`;
 
 /** Reprova: algum critério abaixo do piso, média baixa, defeito visível ou trecho de CFM que esteja mesmo no texto. */
-export function motivosDaRevisao(r, { texto, ramo, limites }) {
+export function motivosDaRevisao(r, { texto, limites }) {
   const { bloqueiam, avisos } = separarVisuais(r.problemas);
   const media = NOMES.reduce((s, c) => s + r.notas[c], 0) / NOMES.length;
   const baixos = NOMES.filter((c) => r.notas[c] < Math.max(limites.minimo, limites.pisos?.[c] ?? 0));
@@ -60,7 +60,7 @@ export function motivosDaRevisao(r, { texto, ramo, limites }) {
     motivos.push(`diretor de arte: média ${media.toFixed(1)} (mínima ${limites.media}); ${NOMES.map((c) => `${c} ${r.notas[c]}`).join(', ')}`,
       ...r.sugestoes.filter((s) => fracos.includes(s.criterio)).map((s) => `${s.criterio} ${r.notas[s.criterio]}/10${s.imagem ? `, imagem ${s.imagem}` : ''}: ${s.motivo}`));
   }
-  if (ramo === 'clinica') motivos.push(...r.cfm.filter((c) => trechoNaPeca(c.trecho, texto)).map((c) => `ética médica (CFM) em "${c.trecho}": ${c.motivo}`));
+  motivos.push(...r.cfm.filter((c) => trechoNaPeca(c.trecho, texto)).map((c) => `ética médica (CFM) em "${c.trecho}": ${c.motivo}`));
   return { motivos, media, avisos };
 }
 
@@ -80,7 +80,7 @@ AS ÚLTIMAS PEÇAS DO PERFIL:
 ${pecas.slice(0, 12).map((p) => `- ${p.dia} · ${p.formato} · ideia ${p.argumento} · "${p.gancho}"`).join('\n') || '(sem histórico)'}`;
   try {
     const r = await juiz(TAREFA, pedido, imagens);
-    const { motivos, media, avisos } = motivosDaRevisao(r, { texto, ramo: item.ramo, limites });
+    const { motivos, media, avisos } = motivosDaRevisao(r, { texto, limites });
     return { ok: motivos.length === 0, motivos, avisos, notas: { ...Object.fromEntries(NOMES.map((c) => [`arte_${c}`, r.notas[c]])), arte_media: +media.toFixed(1) }, conteudo };
   } catch (e) {
     if (e.parar) throw e; // limite, teto ou login: para a rodada, não reprova a peça
@@ -91,6 +91,7 @@ ${pecas.slice(0, 12).map((p) => `- ${p.dia} · ${p.formato} · ideia ${p.argumen
 /** Defeitos que se medem: tela preta, imagem congelada e silêncio no meio do vídeo. O fim (a porta da marca) pode parar. */
 export function medirVideo(arquivo, { duracao }, { rodar = spawnSync } = {}) {
   const r = rodar(ffmpeg(), ['-hide_banner', '-nostats', '-i', arquivo, '-vf', 'blackdetect=d=0.35:pix_th=0.05,freezedetect=n=0.0006:d=1.5', '-af', 'silencedetect=n=-48dB:d=1.2', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.error || r.status !== 0) return [`vídeo: não deu para medir (${r.error?.code ?? `ffmpeg saiu com ${r.status}`}): na dúvida, não posta`];
   return lerMedidas(`${r.stderr ?? ''}`, duracao);
 }
 export function lerMedidas(log, duracao) {
