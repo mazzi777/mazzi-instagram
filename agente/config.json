@@ -1,7 +1,7 @@
 {
   "nota": "Configuração do agente. Limites de G3/G5 vêm de agente/checagens/calibracao.md (01/11/2026).",
   "estudio": true,
-  "nota_estudio": "true = plano, texto, imagens e vídeos do estúdio (agente/estudio, guia/estudio.md) e reserva só com peça inédita. false = volta ao molde anterior, sem mexer em mais nada.",
+  "nota_estudio": "true = plano, texto, imagens e vídeos do estúdio (agente/estudio, guia/estudio.md) e reserva só com peça inédita. false = volta ao molde anterior na hora, também para o que já estava planejado, sem mexer em mais nada.",
   "modelos": { "planejador": "claude-opus-5-6", "redator": "claude-sonnet-5-6", "juizVisual": "claude-sonnet-5-6", "juiz": "claude-haiku-5-5", "reserva": "claude-sonnet-5-5" },
   "nota_modelos": "Comparados em 24/12/2026 com a mesma semana e as mesmas peças (guia/estudio.md, seção Modelos). \"reserva\" entra sozinho se um dos outros estiver fora do ar.",
   "esforco": { "planejador": "medium", "redator": "medium", "juizVisual": "low", "juizTexto": "low" },

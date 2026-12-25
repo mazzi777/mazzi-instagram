@@ -54,7 +54,9 @@ export function montarRelatorio({ semanaIso, de, ate, raiz, saida = raiz, estrat
 
   const aprovadas = porTipo('aprovada');
   const reservas = porTipo('reserva');
-  const puladas = porTipo('pulada');
+  // A peça pode ficar sem post num dia e sair no outro: conta como terminou.
+  const fim = new Map(reg.filter((r) => ['aprovada', 'reserva', 'pulada'].includes(r.tipo)).map((r) => [r.peca, r]));
+  const puladas = [...fim.values()].filter((r) => r.tipo === 'pulada');
   L.push('', '## Produção', '',
     `- Aprovadas pelas checagens: ${aprovadas.length}.`,
     `- Trocadas por peça do banco reserva: ${reservas.length}${reservas.length ? ` (${reservas.map((r) => r.peca).join(', ')})` : ''}.`,

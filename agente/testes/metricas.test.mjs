@@ -9,7 +9,7 @@ import { notas, ajustar, resumoParaPlano, atualizarEstrategia, postsComMetricas 
 import { guardar, situacao, motivosParaNaoUsar, criarReserva, lerReserva, pautasEvergreen } from '../reserva.mjs';
 import { montarRelatorio, gravarRelatorio } from '../relatorio.mjs';
 import { produzirPeca, cobrirComReserva, encherReserva, criarRegistro } from '../orquestrador.mjs';
-import { avisosDaReserva } from '../agente.mjs';
+import { avisosDaReserva, semanaQueFalta } from '../agente.mjs';
 import { lerProduto } from '../checagens/fatos.mjs';
 import { dataMais } from '../../publicar/validar.mjs';
 
@@ -337,24 +337,32 @@ test('cobrirComReserva e modo só reserva: o que falta sai do banco; sem banco, 
   const agenda = JSON.parse(readFileSync(path.join(dir, 'agenda.json'), 'utf8'));
   assert.equal(agenda.pecas[0].origem, 'reserva');
   const plano = JSON.parse(readFileSync(path.join(dir, 'plano.json'), 'utf8'));
-  assert.deepEqual(plano.pecas.map((p) => p.situacao), ['reserva', 'pulada']);
+  assert.deepEqual(plano.pecas.map((p) => p.situacao), ['reserva', undefined], 'a descoberta continua pendente: quando o Claude voltar, ela é produzida');
 
   const so = await produzirPeca(itens[1], { ...ctx, soReserva: true, cerebro: { juiz: () => { throw new Error('não pode chamar o Claude'); } } });
   assert.equal(so.status, 'pulada');
 });
 
-test('avisos: 2 horários seguidos sem post viram aviso', () => {
+test('avisos: cada peça dos próximos 3 dias que reprovou sem ter reserva vira um aviso', () => {
   const saida = tmp();
   const seg = '2026-11-16';
   gravar(path.join(saida, 'semanas', seg, 'plano.json'), { semana: seg, pecas: [
-    { id: 'A', dia: seg, horario: '11:40', situacao: 'aprovada' },
-    { id: 'S1', dia: '2026-11-17', horario: '07:40', situacao: 'pulada' },
-    { id: 'B', dia: '2026-11-17', horario: '11:40', situacao: 'pulada' },
+    { id: 'A', dia: seg, horario: '11:40', tipo: 'carrossel', situacao: 'aprovada' },
+    { id: 'S1', dia: '2026-11-17', horario: '07:40', tipo: 'stories', situacao: 'pulada' },
+    { id: 'B', dia: '2026-11-19', horario: '11:40', tipo: 'reel', situacao: 'pulada' },
+    { id: 'C', dia: '2026-11-21', horario: '11:40', tipo: 'imagem', situacao: 'pulada' },
   ] });
-  const avisos = avisosDaReserva({ saida, hoje: seg, produto, banco: tmp() });
-  assert.equal(avisos.length, 1);
-  assert.match(avisos[0].mensagem, /S1 e B/);
-  assert.equal(avisosDaReserva({ saida, hoje: '2026-11-18', produto, banco: tmp() }).length, 0, 'o que já passou não avisa');
+  const avisos = (hoje) => avisosDaReserva({ saida, hoje, produto, banco: tmp() }).map((a) => a.mensagem);
+  assert.equal(avisos(seg).length, 2, 'a de sábado ainda tem dias para tentar');
+  assert.match(avisos(seg)[0], /2026-11-16\/S1 \(stories de 2026-11-17, 07:40\)/);
+  assert.match(avisos('2026-11-18').join(), /\/B .*\/C /, 'o que já passou não avisa');
+});
+
+test('plano que faltou: sexta a domingo planeja a semana seguinte; segunda a quinta salva o resto da que está correndo', () => {
+  assert.deepEqual(semanaQueFalta('2026-12-25'), { semana: '2026-12-28', desde: '2026-12-28' });
+  assert.deepEqual(semanaQueFalta('2026-12-27'), { semana: '2026-12-28', desde: '2026-12-28' });
+  assert.deepEqual(semanaQueFalta('2026-12-28'), { semana: '2026-12-28', desde: '2026-12-29' });
+  assert.deepEqual(semanaQueFalta('2026-12-31'), { semana: '2026-12-28', desde: '2027-01-01' });
 });
 
 // ---------- relatório ----------
@@ -366,6 +374,10 @@ test('relatório: junta o que saiu, a reserva, reprovações, honestidade com po
     { em: '2026-11-12T06:00:00Z', tipo: 'aprovada', peca: '2026-11-16/A' },
     { em: '2026-11-12T06:01:00Z', tipo: 'reprovada', peca: '2026-11-16/B', motivos: ['gancho fraco (nota 40)'] },
     { em: '2026-11-12T06:02:00Z', tipo: 'reserva', peca: '2026-11-16/B', detalhe: 'usou a reserva r1' },
+    { em: '2026-11-12T06:02:10Z', tipo: 'pulada', peca: '2026-11-16/C' },
+    { em: '2026-11-13T06:02:10Z', tipo: 'pulada', peca: '2026-11-16/C' },
+    { em: '2026-11-12T06:02:20Z', tipo: 'pulada', peca: '2026-11-16/D' },
+    { em: '2026-11-13T06:02:20Z', tipo: 'aprovada', peca: '2026-11-16/D' },
     { em: '2026-11-12T06:03:00Z', tipo: 'base', detalhe: 'adicionadas: clin.nova; recusadas: 0; ramos sem base: nenhum' },
   ].map((l) => JSON.stringify(l)).join('\n'));
   const f = gravarRelatorio({ saida: raiz, raiz, hoje: '2026-11-14', semanaIso: '2026-W46', reserva: { total: 2, por: { carrossel: 1, reel: 1, stories: 0 }, faltam: ['carrossel', 'reel', 'stories', 'stories'] }, gasto: 1.234 });
@@ -375,6 +387,7 @@ test('relatório: junta o que saiu, a reserva, reprovações, honestidade com po
   assert.match(t, /10\/11 carrossel: Paciente faltou\?/);
   assert.match(t, /gancho fraco/);
   assert.match(t, /banco reserva: 1 \(2026-11-16\/B\)/);
+  assert.match(t, /Puladas .*: 1 \(2026-11-16\/C\)/, 'a peça conta uma vez, e como terminou');
   assert.match(t, /Só 0 post\(s\) com métrica/);
   assert.match(t, /clin\.nova/);
   assert.match(t, /US\$ 1\.23/);

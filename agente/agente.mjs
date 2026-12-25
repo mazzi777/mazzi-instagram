@@ -48,6 +48,12 @@ export function semanaAlvo(hoje, pedida) {
   throw new Error(`a semana ${semana} já começou: só dá para assumir a semana em curso pedindo na mão, até sábado`);
 }
 
+/** Que semana o diário planeja se ninguém planejou: de sexta a domingo, a seguinte; de segunda a quinta, o que resta da que está correndo. */
+export function semanaQueFalta(hoje) {
+  const proxima = segundaSeguinte(hoje);
+  return [5, 6, 0].includes(new Date(`${hoje}T12:00:00Z`).getUTCDay()) ? { semana: proxima, desde: proxima } : { semana: segundaDa(hoje), desde: dataMais(hoje, 1) };
+}
+
 /** Ganchos das agendas do agente (além do guia/log.md), para a checagem de repetição. */
 export function ganchosDasAgendas(saida) {
   const base = path.join(saida, 'semanas');
@@ -137,19 +143,17 @@ async function conferirChaveMeta({ env, erros, log, fetch }) {
   }
 }
 
-/** Avisos do banco reserva: poucas peças válidas (depois que ele já encheu uma vez) ou 2 horários seguidos sem post. */
+/** Avisos do banco reserva: poucas peças válidas (depois que ele já encheu uma vez), e cada peça dos próximos 3 dias que reprovou sem ter reserva. */
 export function avisosDaReserva({ saida, hoje, produto, banco = RAIZ, inedita = false }) {
   const avisos = [];
   const st = situacao(banco, { produto, hoje, inedita });
   if (st.total < ALERTA && lerReserva(banco).filter((r) => !inedita || r.estudio).length >= 6) avisos.push({ peca: 'banco reserva', mensagem: `só ${st.total} peça(s) válida(s) no banco reserva (mínimo ${ALERTA}). Se o Claude parar, horários vão ficar sem post.` });
-  const itens = [segundaDa(hoje), dataMais(segundaDa(hoje), 7)].flatMap((s) => {
-    const f = path.join(saida, 'semanas', s, 'plano.json');
-    return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).pecas.map((p) => ({ ...p, semana: s })) : [];
-  }).filter((p) => p.dia >= hoje).sort((a, b) => a.dia.localeCompare(b.dia) || a.horario.localeCompare(b.horario));
-  for (let i = 1; i < itens.length; i++) {
-    if (itens[i - 1].situacao === 'pulada' && itens[i].situacao === 'pulada') {
-      avisos.push({ peca: 'horários sem post', mensagem: `${itens[i - 1].semana}/${itens[i - 1].id} e ${itens[i].id} reprovaram e não havia reserva: 2 horários seguidos vão ficar sem post.` });
-      break;
+  const ate = dataMais(hoje, 3);
+  for (const semana of new Set([segundaDa(hoje), segundaDa(ate)])) {
+    const f = path.join(saida, 'semanas', semana, 'plano.json');
+    if (!existsSync(f)) continue;
+    for (const p of JSON.parse(readFileSync(f, 'utf8')).pecas) {
+      if (p.situacao === 'pulada' && p.dia >= hoje && p.dia <= ate) avisos.push({ peca: 'horário sem post', mensagem: `${semana}/${p.id} (${p.tipo} de ${p.dia}, ${p.horario}) reprovou e não há reserva que sirva. O agente tenta de novo todo dia até a data dela; se continuar assim, esse horário fica sem post.` });
     }
   }
   return avisos;
@@ -198,6 +202,7 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
       for (const semana of [...new Set([segundaDa(hoje), segundaDa(dataMais(hoje, 3))])]) {
         const r = await cobrirComReserva({ ...ctxBase, produto, semana, desde: hoje, ate: dataMais(hoje, 3) });
         if (r.cobertas.length || r.descobertas.length) log.push(`${semana}: da reserva ${r.cobertas.join(', ') || 'nenhuma'}; sem post ${r.descobertas.join(', ') || 'nenhuma'}`);
+        for (const id of r.descobertas) erros.push({ peca: 'horário sem post', mensagem: `${semana}/${id}: o agente está em modo só reserva e o banco não tem peça que sirva. Esse horário fica sem post.` });
       }
       erros.push(...avisosDaReserva({ saida, hoje, produto, inedita }));
     }
@@ -254,11 +259,9 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
       const f = gravarRelatorio({ saida, hoje, semanaIso: semanaIso(new Date(`${hoje}T12:00:00Z`)), raiz: RAIZ, estrategia, reserva: situacao(RAIZ, { produto, hoje, inedita }), gasto: cerebro.gastoSemana() });
       log.push(`Relatório: ${path.relative(RAIZ, f)}`);
     } else if (comando === 'diario') {
-      // Sexta a domingo: se o semanal de sábado não conseguiu planejar (limite, erro), o diário tenta de novo.
-      const proxima = segundaSeguinte(hoje);
-      if ([5, 6, 0].includes(new Date(`${hoje}T12:00:00Z`).getUTCDay()) && !agendaAlheia(saida, proxima) && await planejarSeFaltar(proxima)) {
-        log.push(`O plano de ${proxima} faltava: planejado no diário.`);
-      }
+      // Se o semanal de sábado não conseguiu planejar (limite, erro), o diário tenta de novo.
+      const falta = semanaQueFalta(hoje);
+      if (!agendaAlheia(saida, falta.semana) && await planejarSeFaltar(falta.semana, [], falta.desde)) log.push(`O plano de ${falta.semana} faltava: planejado no diário.`);
       const ate = dataMais(hoje, 3);
       for (const semana of [...new Set([segundaDa(hoje), segundaDa(ate)])]) {
         for (const x of revalidarAgenda({ raiz: RAIZ, saida, semana, desde: hoje, ate, registrar })) log.push(`${semana}/${x.id} ficou inválida e vai ser refeita: ${x.motivos.join(' | ')}`);
