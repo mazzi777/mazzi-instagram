@@ -44,6 +44,50 @@
    ]
   }
  },
+ "barbearia-lembrar": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.lembrete-1-clique"
+  ],
+  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu",
+  "areas": {
+   "lista": [
+    3,
+    40.3,
+    94,
+    45
+   ],
+   "mensagem": [
+    3,
+    68.7,
+    94,
+    22
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "a lista de amanhã, ninguém avisado",
+    "olha": "lista",
+    "toque": [
+     85.6,
+     46.9
+    ]
+   },
+   {
+    "mostra": "a mensagem pronta, com o link de confirmar",
+    "olha": "mensagem",
+    "toque": [
+     50,
+     95.5
+    ]
+   },
+   {
+    "mostra": "a primeira já marcada como enviada",
+    "olha": "lista"
+   }
+  ]
+ },
  "barbearia-marcar": {
   "ramo": "barbearia",
   "tipo": "cel",
@@ -83,6 +127,42 @@
    },
    {
     "mostra": "horário confirmado"
+   }
+  ]
+ },
+ "barbearia-pacote": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.pacotes"
+  ],
+  "mostra": "o horário concluído desconta a sessão do pacote, e a ficha do cliente mostra quantas faltam",
+  "areas": {
+   "botao": [
+    3,
+    61,
+    94,
+    26
+   ],
+   "pacote": [
+    3,
+    8,
+    94,
+    17
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "o horário do cliente, com o botão que conclui e desconta",
+    "olha": "botao",
+    "toque": [
+     50,
+     70.9
+    ]
+   },
+   {
+    "mostra": "a ficha do cliente, com quantas sessões faltam",
+    "olha": "pacote"
    }
   ]
  },
@@ -275,7 +355,7 @@
     3,
     36.5,
     97,
-    10.5
+    13
    ],
    "lista": [
     3,
@@ -860,6 +940,28 @@
    ]
   }
  },
+ "spa-fila": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.oficinas"
+  ],
+  "mostra": "a lista de espera da oficina: abriram vagas e o sistema mostra de quem é a vez",
+  "areas": {
+   "aviso": [
+    3,
+    46.6,
+    94,
+    11.2
+   ],
+   "fila": [
+    3,
+    41.5,
+    96,
+    43
+   ]
+  }
+ },
  "spa-hoje": {
   "ramo": "spa",
   "tipo": "cel",
@@ -876,11 +978,55 @@
    ],
    "vagas": [
     3,
-    38,
+    36.5,
     97,
-    10.5
+    13
    ]
   }
+ },
+ "spa-lembrar": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.lembrete-1-clique"
+  ],
+  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu",
+  "areas": {
+   "lista": [
+    3,
+    40.3,
+    94,
+    45
+   ],
+   "mensagem": [
+    3,
+    68.7,
+    94,
+    22
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "a lista de amanhã, ninguém avisado",
+    "olha": "lista",
+    "toque": [
+     85.6,
+     46.9
+    ]
+   },
+   {
+    "mostra": "a mensagem pronta, com o link de confirmar",
+    "olha": "mensagem",
+    "toque": [
+     50,
+     95.5
+    ]
+   },
+   {
+    "mostra": "a primeira já marcada como enviada",
+    "olha": "lista"
+   }
+  ]
  },
  "spa-oficina": {
   "ramo": "spa",
@@ -903,5 +1049,83 @@
     34
    ]
   }
+ },
+ "spa-pacote": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.pacotes"
+  ],
+  "mostra": "o horário concluído desconta a sessão do pacote, e a ficha do cliente mostra quantas faltam",
+  "areas": {
+   "botao": [
+    3,
+    61,
+    94,
+    26
+   ],
+   "pacote": [
+    3,
+    8,
+    94,
+    17
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "o horário do cliente, com o botão que conclui e desconta",
+    "olha": "botao",
+    "toque": [
+     50,
+     70.9
+    ]
+   },
+   {
+    "mostra": "a ficha do cliente, com quantas sessões faltam",
+    "olha": "pacote"
+   }
+  ]
+ },
+ "spa-sala": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.agenda"
+  ],
+  "mostra": "a recepção tenta marcar numa sala que já está ocupada, e o sistema avisa e não deixa",
+  "areas": {
+   "sala": [
+    2,
+    62,
+    96,
+    37
+   ],
+   "aviso": [
+    3,
+    27.4,
+    94,
+    6.6
+   ],
+   "campo": [
+    3,
+    69.6,
+    94,
+    11.6
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "horário novo na Sala Jasmim, às dez",
+    "olha": "sala",
+    "toque": [
+     73.5,
+     96
+    ]
+   },
+   {
+    "mostra": "sala ocupada: o sistema avisa e não marca",
+    "olha": "aviso"
+   }
+  ]
  }
 }
