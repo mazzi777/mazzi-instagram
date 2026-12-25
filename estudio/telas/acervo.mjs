@@ -189,7 +189,7 @@ Object.assign(T, {
       for (const [n, c] of ['1', '1', '4'].entries()) { const i = p.getByLabel('Código', { exact: true }); await i.fill(c); await i.press('Enter'); await p.waitForTimeout(250); const q = p.getByLabel(/Quantidade/).first(); if (await q.isVisible().catch(() => false)) await q.press('Enter'); await p.waitForTimeout(250); if (n === 1) { await p.evaluate(() => scrollTo(0, 0)); await foto(); } }
       await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); await foto(); await toca(p.getByRole('button', { name: /Imprimir pedido/ }), false);
     } },
-  'restaurante-fechar': { ramo: 'restaurantes', tam: 'pc', em: `${HOJE}T19:20`, funcoes: ['rest.caixa'], mostra: 'o fechamento do caixa: vendas por forma de pagamento, o que deveria ter na gaveta e a diferença na hora', areas: { tudo: [25.8, 7, 48, 87], formas: [26.5, 16, 46.5, 21], gaveta: [26.5, 47, 46.5, 24] },
+  'restaurante-fechar': { ramo: 'restaurantes', tam: 'pc', em: `${HOJE}T19:20`, funcoes: ['rest.caixa'], mostra: 'o fechamento do caixa: vendas por forma de pagamento, o que deveria ter na gaveta e a diferença na hora', areas: { tudo: [25.8, 7, 48, 87], formas: [26.5, 16, 46.5, 21], gaveta: [26.5, 45.2, 46.5, 26] },
     sons: [null, 'digitando'], olha: [null, 'gaveta'],
     olha: ['tudo', 'gaveta'], passos: ['vendas por forma de pagamento e o dinheiro esperado na gaveta', 'dinheiro contado: bateu'],
     faz: async (p, s, { foto, toca }) => {
