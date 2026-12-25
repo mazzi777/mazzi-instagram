@@ -1,0 +1,31 @@
+{
+  "rid": "2026-12-25-stories-a-paciente-que-chega-atrasada",
+  "criado_em": "2026-12-25",
+  "usada_em": [],
+  "tipo": "stories",
+  "arquivos": [
+    "2027-01-04-ATRASO-01.jpg",
+    "2027-01-04-ATRASO-02.jpg",
+    "2027-01-04-ATRASO-03.jpg",
+    "2027-01-04-ATRASO-04.jpg",
+    "2027-01-04-ATRASO-05.jpg"
+  ],
+  "tema": "clinica · a paciente que chega atrasada",
+  "gancho": "Atrasou 15 minutos. Atende ou remarca?",
+  "ramo": "clinica",
+  "objetivo": "alcance",
+  "ia": false,
+  "fatos": [],
+  "estudio": {
+    "formato": "pergunta-na-porta",
+    "pilar": "posicao",
+    "argumento": "ritmo-do-atendimento",
+    "tipoGancho": "pergunta",
+    "telas": [],
+    "clipes": [],
+    "objetos": [
+      "campainha",
+      "relogio"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "rid": "2026-12-25-reel-quem-recebe-o-pagamento-nao-mexe-na-comi",
+  "criado_em": "2026-12-25",
+  "usada_em": [],
+  "tipo": "reel",
+  "arquivos": [
+    "2027-01-04-SERVE.mp4"
+  ],
+  "legenda": "Na correria do meio-dia, a mesma mão pega a nota de vinte e a colher do arroz.\n\nA Anvisa pede pra separar: quem recebe o pagamento não deve manipular alimento preparado, embalado ou não. Vale até pra você, que é o dono.\nNo self-service, dá pra dividir seu balcão em dois. Uma pessoa pesa, outra cobra. Cada uma com a tela dela.\n\nManda para quem trabalha no balcão com você.\n\nModelos 3D: Fridqeir, Devden e MagicGo (Sketchfab, CC BY 4.0)\n\n#selfservice #restauranteporquilo",
+  "tema": "restaurante · quem recebe o pagamento não mexe na comida",
+  "gancho": "Quem cobra não serve.",
+  "ramo": "restaurante",
+  "objetivo": "alcance",
+  "ia": false,
+  "fatos": [
+    "rest.balanca",
+    "rest.caixa"
+  ],
+  "capa_ms": 767,
+  "estudio": {
+    "formato": "letreiro",
+    "pilar": "oficio",
+    "argumento": "regra-do-jogo",
+    "tipoGancho": "cena",
+    "telas": [
+      "restaurante-pesar",
+      "restaurante-cobrar"
+    ],
+    "clipes": [],
+    "objetos": [],
+    "oficio": [
+      "of.caixa-nao-serve"
+    ],
+    "duracao_s": 20.27,
+    "trilha": "house-flying"
+  },
+  "duracao_min": 12
+}

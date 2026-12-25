@@ -1,0 +1,37 @@
+{
+  "rid": "2026-12-25-stories-um-dia-de-clinica-do-abrir-ao-fechar",
+  "criado_em": "2026-12-25",
+  "usada_em": [],
+  "tipo": "stories",
+  "arquivos": [
+    "2027-01-04-DIA-01.jpg",
+    "2027-01-04-DIA-02.jpg",
+    "2027-01-04-DIA-03.jpg",
+    "2027-01-04-DIA-04.jpg",
+    "2027-01-04-DIA-05.jpg"
+  ],
+  "tema": "clinica · um dia de clínica, do abrir ao fechar",
+  "gancho": "Dez minutos antes de abrir a clínica.",
+  "ramo": "clinica",
+  "objetivo": "conversa",
+  "ia": false,
+  "fatos": [
+    "clin.agenda",
+    "clin.agenda-dia-celular",
+    "clin.anamnese-termo",
+    "clin.lembrete-1-clique"
+  ],
+  "estudio": {
+    "formato": "dia-da-loja",
+    "pilar": "situacao",
+    "argumento": "abrir-e-fechar",
+    "tipoGancho": "numero",
+    "telas": [
+      "clinica-hoje",
+      "clinica-assinar",
+      "clinica-lembrar"
+    ],
+    "clipes": [],
+    "objetos": []
+  }
+}

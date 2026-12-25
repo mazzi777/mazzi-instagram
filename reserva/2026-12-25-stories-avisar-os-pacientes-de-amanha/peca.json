@@ -1,0 +1,32 @@
+{
+  "rid": "2026-12-25-stories-avisar-os-pacientes-de-amanha",
+  "criado_em": "2026-12-25",
+  "usada_em": [],
+  "tipo": "stories",
+  "arquivos": [
+    "2027-01-04-LEMBRE-01.jpg",
+    "2027-01-04-LEMBRE-02.jpg",
+    "2027-01-04-LEMBRE-03.jpg",
+    "2027-01-04-LEMBRE-04.jpg",
+    "2027-01-04-LEMBRE-05.jpg"
+  ],
+  "tema": "clinica · avisar os pacientes de amanhã",
+  "gancho": "Cinco horários amanhã. Ninguém avisado.",
+  "ramo": "clinica",
+  "objetivo": "conversa",
+  "ia": false,
+  "fatos": [
+    "clin.lembrete-1-clique"
+  ],
+  "estudio": {
+    "formato": "um-minuto",
+    "pilar": "demonstracao",
+    "argumento": "como-funciona",
+    "tipoGancho": "numero",
+    "telas": [
+      "clinica-lembrar"
+    ],
+    "clipes": [],
+    "objetos": []
+  }
+}
