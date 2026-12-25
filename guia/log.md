@@ -2,6 +2,7 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 24/12/2026 · PUBLICADO · stories (S2, 5 arquivo(s)) · restaurante · Delivery de Natal: o pedido que faltou no número · "Seu delivery de Natal tem pedido sem número?" · ids 18109550009530185, 18184950949444449, 18020199525003977, 18387863071209601, 18121234010030767 · via API da Meta
 - 24/12/2026 · PUBLICADO · carrossel (C, 7 arquivo(s)) · clinica · em que sessão do pacote a paciente está · "Sua paciente pergunta da sessão e o caderno some?" · ids 18078556670789320 · via API da Meta
 - 23/12/2026 · PUBLICADO · reel (B, 1 arquivo(s)) · restaurante · Fim de mês: vendas menos compras no relatório · "Fechou o mês e você não sabe quanto sobrou?" · ids 18410838067207393 · via API da Meta
 - 22/12/2026 · PUBLICADO · stories (S1, 5 arquivo(s)) · comum · Backup diário automático · "Terça à noite, o computador do caixa não liga?" · ids 18111534653566210, 18673649230034177, 18137893567667959, 17915975298308006, 18132605401852645 · via API da Meta
