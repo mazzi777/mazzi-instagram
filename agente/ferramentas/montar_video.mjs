@@ -25,14 +25,14 @@ export function medirLoudness(arquivo) {
   return m ? parseFloat(m[1]) : NaN;
 }
 
-/** Renderiza a composição com o Remotion (bundle por reel, porque a pasta pública muda). */
+/** Renderiza a composição com o Remotion (bundle por reel, porque a pasta pública muda). Em bt709, que é como o celular lê vídeo em HD: no padrão antigo, o azul e o laranja da marca saíam um pouco trocados. */
 export async function renderizar({ publico, props, saida, entrada = 'raiz.jsx', id = 'ReelMotion' }) {
   const { bundle } = await import('@remotion/bundler');
   const { selectComposition, renderMedia } = await import('@remotion/renderer');
   const serveUrl = await bundle({ entryPoint: path.join(AQUI, '..', 'video', entrada), publicDir: publico });
   const composition = await selectComposition({ serveUrl, id, inputProps: props });
   const tmp = `${saida}.parcial.mp4`;
-  await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: tmp, inputProps: props, crf: 18, pixelFormat: 'yuv420p', audioCodec: 'aac', concurrency: null });
+  await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: tmp, inputProps: props, crf: 18, pixelFormat: 'yuv420p', colorSpace: 'bt709', audioCodec: 'aac', concurrency: null });
   renameSync(tmp, saida); // só vira o nome final se terminou
 }
 
