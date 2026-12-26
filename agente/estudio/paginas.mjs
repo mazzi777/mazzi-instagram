@@ -81,8 +81,11 @@ function acerto(nome, { corte, centro, a, fy, s, giro, livre }) {
   }).filter((o) => o.move >= -livre[0] && o.move <= livre[1]);
   return opcoes.sort((x, y) => x.nota - y.nota)[0]?.move ?? 0;
 }
-/** Tela real do sistema em perspectiva, com a área em foco descolada. A caixa é a parte da página que ela pode ocupar; `corte`: a soleira da porta que a cobre. */
-function tela(id, { passo = 1, foco, caixa: [cx, cy, cl, ca], giro, corte }) {
+/**
+ * Tela real do sistema em perspectiva, com a área em foco descolada. A caixa é a parte da página que ela pode ocupar; `corte`: a soleira
+ * da porta que a cobre; `aoAlto`: o foco começa logo embaixo da porta, para a página que só mostra o começo da caixa.
+ */
+function tela(id, { passo = 1, foco, caixa: [cx, cy, cl, ca], giro, corte, aoAlto }) {
   const t = TELAS[id];
   const [l, a] = t.tipo === 'pc' ? [2832, 1824] : [1170, 2532];
   foco ??= t.passos?.[passo - 1].olha;
@@ -94,8 +97,9 @@ function tela(id, { passo = 1, foco, caixa: [cx, cy, cl, ca], giro, corte }) {
   const alca = foco ? `<div class="descola" style="left:${area[0]}%;top:${area[1]}%;width:${area[2]}%;height:${area[3]}%;background-image:${img};background-size:${l}px ${a}px;background-position:${-ax}px ${-ay}px"></div>` : '';
   const fx = ax + aw / 2;
   const fy = ay + ah / 2;
-  const folga = Math.max(0, (ca - ah * s) / 2 - 8);
-  const meio = cy + ca / 2 + (corte ? acerto(nome, { corte, centro: cy + ca / 2, a, fy, s, giro, livre: [folga, folga] }) : 0);
+  const centro = cy + (aoAlto ? Math.min(ca, ah * s + 112) : ca) / 2;
+  const folga = Math.max(0, centro - cy - (ah * s) / 2 - 8);
+  const meio = centro + (corte ? acerto(nome, { corte, centro, a, fy, s, giro, livre: [folga, folga] }) : 0);
   return `<div class="cena3d" style="perspective-origin:${cx + cl / 2}px ${meio}px"><div class="tela ${t.tipo}" style="width:${l}px;height:${a}px;left:${cx + cl / 2 - fx}px;top:${meio - fy}px;transform-origin:${fx}px ${fy}px;transform:scale(${s.toFixed(4)}) rotateX(${giro[0]}deg) rotateY(${giro[1]}deg) rotateZ(${giro[2]}deg);background-image:${img}">${foco ? '<i class="veu"></i>' : ''}${alca}</div></div>`;
 }
 /** O aviso de que a tela é de verdade e os dados são de mentira vai na soleira da porta, sem tapar a tela. */
@@ -313,7 +317,7 @@ export function umMinuto(c, { ramo, semente, credito }) {
   const lado = sorteio(semente)() < 0.5 ? 1 : -1;
   const pe = 1420;
   const pc = TELAS[c.tela].tipo === 'pc';
-  const capa = pagina(`${fundoPorta(mundo)}${tela(c.tela, { passo: c.passos[0].passo, corte: pe, caixa: pc ? [44, pe + 40, 992, 760] : [120, pe + 40, 840, 900], giro: [6, 9 * lado, -1.4 * lado] })}${porta({ mundo, base: pe, conteudo: pintado({ linhas: emCartaz(c.gancho, { alto: 980, max: 300 }), mundo, base: pe, y0: 262, y1: pe - BARRA - 30, max: 300 }) })}${aviso(pe)}`, { formato: 'story' });
+  const capa = pagina(`${fundoPorta(mundo)}${tela(c.tela, { passo: c.passos[0].passo, corte: pe, caixa: pc ? [44, pe + 40, 992, 760] : [120, pe + 40, 840, 900], giro: [6, 9 * lado, -1.4 * lado], aoAlto: true })}${porta({ mundo, base: pe, conteudo: pintado({ linhas: emCartaz(c.gancho, { alto: 980, max: 300 }), mundo, base: pe, y0: 262, y1: pe - BARRA - 30, max: 300 }) })}${aviso(pe)}`, { formato: 'story' });
   return [capa, ...c.passos.map((p, i) => quadroDeTela({ ...p, tela: c.tela }, { grande: String(i + 1), mundo, pe: 880, alto: 230, lado: i % 2 ? -lado : lado })), fechoStory({ titulo: c.fecho, pede: c.pede }, credito)];
 }
 

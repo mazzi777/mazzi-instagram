@@ -8,7 +8,7 @@ import path from 'node:path';
 import { validarPeca, dataMais } from '../publicar/validar.mjs';
 import { palavrasProibidas } from './checagens/nunca.mjs';
 import { checarRepeticao } from './checagens/repeticao.mjs';
-import { menosParecidas } from './estudio/assinatura.mjs';
+import { assinaturaDe, menosParecidas } from './estudio/assinatura.mjs';
 import { ffprobe } from './ferramentas/binarios.mjs';
 
 // SPEC 8.5: 2 de cada formato de feed + 2 conjuntos de stories. Abaixo de ALERTA peças válidas vira issue.
@@ -27,6 +27,13 @@ export function lerReserva(raiz) {
   return readdirSync(base).filter((d) => existsSync(path.join(base, d, 'peca.json')))
     .map((d) => ({ ...JSON.parse(readFileSync(path.join(base, d, 'peca.json'), 'utf8')), pasta: path.join(base, d) }));
 }
+
+/**
+ * As peças do estúdio prontas que ainda não saíram, como se fossem de `dia`: quem planeja não faz de novo o que já está pronto.
+ * O plano da semana conta como se tivessem saído há 3 semanas: o texto, a aula e a cópia não voltam, mas a peça que fica meses no
+ * banco não prende a ideia inteira. Entre elas, no banco, vale a régua da mesma semana.
+ */
+export const guardadas = (raiz, dia) => lerReserva(raiz).filter((r) => r.estudio && !r.usada_em?.length).map((r) => ({ ...assinaturaDe(r), dia, id: r.rid, guardada: true }));
 
 /** Pode ser usada hoje? Devolve a lista de motivos (vazia = pode). */
 export function motivosParaNaoUsar(r, { produto, hoje, inedita = false }) {

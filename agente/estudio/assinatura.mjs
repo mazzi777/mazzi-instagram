@@ -15,7 +15,7 @@ const dias = (a, b) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${
 export function assinaturaDe(p) {
   const e = p.estudio ?? {};
   return {
-    dia: p.dia, id: p.id, tipo: p.tipo, ramo: p.ramo ?? null, gancho: p.gancho ?? '', legenda: p.legenda ?? '', tema: p.tema ?? '', fatos: p.fatos ?? [], reserva: p.origem === 'reserva',
+    dia: p.dia, id: p.id, tipo: p.tipo, ramo: p.ramo ?? null, gancho: p.gancho ?? '', legenda: p.legenda ?? '', tema: p.tema ?? '', fatos: [...(p.fatos ?? []), ...(e.oficio ?? [])], reserva: p.origem === 'reserva',
     formato: e.formato ?? `antigo-${p.tipo}`, pilar: e.pilar ?? null, argumento: e.argumento ?? argumentoDe(`${p.gancho} ${p.tema}`),
     tipoGancho: tipoDeGancho(p.gancho ?? ''), abertura: e.abertura ?? (p.visual ? `antigo-${p.visual.layout}` : null), material: [...(e.telas ?? []), ...(e.clipes ?? []), ...(e.objetos ?? [])], ...(e.trilha ? { trilha: e.trilha } : {}),
   };
@@ -72,13 +72,22 @@ const soTexto = (legenda = '') => legenda.replace(/^Modelos 3D: .*$/gm, '').repl
 // duas peças diferentes do mesmo ramo, até 0,64.
 const LEGENDA_REPETIDA = 0.7;
 const GANCHO_REPETIDO = 0.9;
+const qual = (o) => `${o.guardada ? 'guardada na reserva' : `de ${o.dia}`} ("${o.gancho}")`;
 /** O que está escrito já saiu? Vale entre feed e stories e em qualquer época; gancho só parecido, por 6 semanas. */
 function textoRepetido(nova, o, idade) {
   const [a, b] = [soTexto(nova.legenda), soTexto(o.legenda)];
-  if (a && b && similaridade(a, b) >= LEGENDA_REPETIDA) return `a legenda é quase a mesma da peça de ${o.dia} ("${o.gancho}"): conte outra coisa`;
+  if (a && b && similaridade(a, b) >= LEGENDA_REPETIDA) return `a legenda é quase a mesma da peça ${qual(o)}: conte outra coisa`;
   const gancho = similaridade(nova.gancho ?? '', o.gancho ?? '');
-  if (gancho >= GANCHO_REPETIDO || (gancho >= LIMITE_SIMILARIDADE && idade <= 42)) return `o gancho é quase o da peça de ${o.dia} ("${o.gancho}"): escreva outro`;
+  if (gancho >= GANCHO_REPETIDO || (gancho >= LIMITE_SIMILARIDADE && idade <= 42)) return `o gancho é quase o da peça ${qual(o)}: escreva outro`;
   return null;
+}
+
+/** Numa peça de ofício, a regra é a aula: ensinar a mesma em 6 semanas é repetir o post, com qualquer gancho e em qualquer formato. */
+export const DESCANSO_DA_REGRA = 42;
+function mesmaAula(nova, o, idade) {
+  if (nova.pilar !== 'oficio' || o.pilar !== 'oficio' || idade >= DESCANSO_DA_REGRA) return null;
+  const regra = nova.fatos.find((f) => f.startsWith('of.') && o.fatos.includes(f));
+  return regra ? `a regra ${regra} já foi a aula da peça ${qual(o)}: ensine outra coisa` : null;
 }
 
 /** Motivos de repetição contra o histórico (e contra as outras peças do plano). A estrutura só compara feed com feed e stories com stories. */
@@ -88,11 +97,11 @@ export function motivosDeRepeticao(nova, outras) {
   for (const o of outras) {
     if (o.dia === nova.dia && o.id === nova.id) continue;
     const idade = Math.abs(dias(nova.dia, o.dia));
-    const escrito = textoRepetido(nova, o, idade);
-    if (escrito) { m.push(escrito); continue; }
+    const conteudo = textoRepetido(nova, o, idade) ?? mesmaAula(nova, o, idade);
+    if (conteudo) { m.push(conteudo); continue; }
     if (FEED.has(o.tipo) !== grupo) continue;
     const { nota, em } = semelhanca(nova, o);
-    if (nota >= limiteDeSemelhanca(idade)) m.push(`parecida demais com a de ${o.dia} ("${o.gancho}"): ${em.join(', ')}`);
+    if (nota >= limiteDeSemelhanca(idade)) m.push(`parecida demais com a ${qual(o)}: ${em.join(', ')}`);
   }
   return m.slice(0, 3);
 }

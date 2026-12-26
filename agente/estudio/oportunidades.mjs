@@ -2,8 +2,8 @@
 // descansando. Tudo sai do repositório; o agente não pesquisa na internet sozinho (texto de fora poderia mandar nele).
 import { dataMais } from '../../publicar/validar.mjs';
 import { ARGUMENTOS, PILARES } from './pilares.mjs';
-import { FORMATOS, clipesDeMaquete, formatosProntos } from './formatos.mjs';
-import { doFeed } from './assinatura.mjs';
+import { FATOS_DO_OFICIO, FORMATOS, clipesDeMaquete, formatosProntos } from './formatos.mjs';
+import { DESCANSO_DA_REGRA, doFeed } from './assinatura.mjs';
 
 const FIXAS = [
   ['01-02', 'comum', 'primeiros dias úteis do ano: arrumar a casa, conferir estoque e validade, combinar os cargos da equipe'],
@@ -40,7 +40,7 @@ export function datas(desde, ate) {
   return todas.filter(([d]) => d >= desde && d <= ate).sort((x, y) => x[0].localeCompare(y[0])).map(([dia, ramo, ideia]) => ({ dia, ramo, ideia }));
 }
 
-const livreEm = (feed, cond, dias) => { const u = feed.find(cond); return u && dias ? dataMais(u.dia, dias) : ''; };
+const livreEm = (pecas, cond, dias) => { const u = pecas.find(cond); return u && dias ? dataMais(u.dia, dias) : ''; };
 
 /** Formatos que cabem na semana: com material pronto e sem estar em descanso até o domingo dela. */
 export function formatosDaSemana({ ramos, pecas, semana }) {
@@ -53,13 +53,14 @@ export function formatosDaSemana({ ramos, pecas, semana }) {
   });
 }
 
-/** O que está descansando na semana, com a data em que volta a poder: pilares e ideias. */
+/** O que está descansando na semana, com a data em que volta a poder: pilares e ideias no feed, regras do ofício em tudo. */
 export function descansando({ pecas, semana }) {
-  const feed = doFeed(pecas).filter((p) => p.dia < semana);
-  const ate = (cond, dias) => { const d = livreEm(feed, cond, dias); return d > semana ? d : ''; };
+  const antes = pecas.filter((p) => p.dia < semana);
+  const ate = (lista, cond, dias) => { const d = livreEm(lista, cond, dias); return d > semana ? d : ''; };
   return [
-    ...Object.entries(PILARES).map(([k, v]) => ['pilar', k, ate((p) => p.pilar === k, v.descanso)]),
-    ...Object.entries(ARGUMENTOS).map(([k, v]) => ['ideia', k, ate((p) => p.argumento === k, v.descanso)]),
+    ...Object.entries(PILARES).map(([k, v]) => ['pilar', k, ate(doFeed(antes), (p) => p.pilar === k, v.descanso)]),
+    ...Object.entries(ARGUMENTOS).map(([k, v]) => ['ideia', k, ate(doFeed(antes), (p) => p.argumento === k, v.descanso)]),
+    ...FATOS_DO_OFICIO.map(({ id }) => ['regra', id, ate(antes, (p) => p.pilar === 'oficio' && p.fatos.includes(id), DESCANSO_DA_REGRA)]),
   ].filter(([, , d]) => d).map(([tipo, nome, livre]) => ({ tipo, nome, livre }));
 }
 

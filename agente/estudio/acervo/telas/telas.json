@@ -173,7 +173,7 @@
    "clin.agenda",
    "clin.agenda-dia-celular"
   ],
-  "mostra": "agenda do dia no celular, com o horário de cada paciente e a linha da hora de agora parada em 11:12",
+  "mostra": "agenda de segunda, 11 de janeiro, no celular, com o horário de cada paciente e a linha da hora de agora parada em 11:12",
   "areas": {
    "topo": [
     3,
@@ -195,7 +195,7 @@
   "funcoes": [
    "clin.agenda"
   ],
-  "mostra": "agenda do dia no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12",
+  "mostra": "agenda de segunda, 11 de janeiro, no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12",
   "areas": {
    "colunas": [
     23.5,
@@ -217,7 +217,7 @@
   "funcoes": [
    "clin.anamnese-termo"
   ],
-  "mostra": "a paciente assina o termo com o dedo, no celular dela, marca o aceite e envia",
+  "mostra": "a paciente assina o termo de 24 de dezembro de 2026 com o dedo, no celular dela, marca o aceite e envia",
   "areas": {
    "assinatura": [
     4,
@@ -283,7 +283,7 @@
   "funcoes": [
    "clin.comissoes"
   ],
-  "mostra": "comissão de cada profissional calculada no mês",
+  "mostra": "comissão de cada profissional calculada no mês (dezembro de 2026)",
   "areas": {
    "numeros": [
     3,
@@ -308,7 +308,7 @@
    "clin.orcamento",
    "clin.pacotes"
   ],
-  "mostra": "a ficha da paciente com anamnese assinada, orçamento aprovado, pacote de sessões e a linha do tempo",
+  "mostra": "a ficha da paciente com anamnese assinada, orçamento aprovado, pacote de sessões e a linha do tempo de dezembro de 2026 e janeiro de 2027",
   "areas": {
    "anamnese": [
     23.5,
@@ -343,7 +343,7 @@
    "clin.agenda",
    "clin.agenda-dia-celular"
   ],
-  "mostra": "tela Hoje no celular às 08:12: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não",
+  "mostra": "tela Hoje no celular às 08:12 de segunda, 11 de janeiro: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não",
   "areas": {
    "dia": [
     3,
@@ -371,7 +371,7 @@
   "funcoes": [
    "clin.lembrete-1-clique"
   ],
-  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu",
+  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta (horário de terça, 12/01) e a lista marca quem já recebeu",
   "areas": {
    "titulo": [
     3,
@@ -443,7 +443,7 @@
   "funcoes": [
    "clin.estoque-lote"
   ],
-  "mostra": "estoque da clínica com o aviso do lote que vence em até 30 dias e o item acabando",
+  "mostra": "estoque da clínica com o aviso do lote que vence em até 30 dias (14/01/2027) e o item acabando",
   "areas": {
    "alerta": [
     3,
@@ -465,7 +465,7 @@
   "funcoes": [
    "clin.retornos"
   ],
-  "mostra": "lista de retornos atrasados: os dias de atraso, o botão do WhatsApp e a marca \"Já tem horário\" só em quem já marcou",
+  "mostra": "lista de retornos atrasados, com datas de dezembro de 2026: os dias de atraso, o botão do WhatsApp e a marca \"Já tem horário\" só em quem já marcou",
   "areas": {
    "titulo": [
     3,
@@ -499,7 +499,7 @@
   "funcoes": [
    "clin.anamnese-termo"
   ],
-  "mostra": "o termo aberto no celular da paciente, com a assinatura feita com o dedo e o aceite",
+  "mostra": "o termo de 24 de dezembro de 2026 aberto no celular da paciente, com a assinatura feita com o dedo e o aceite",
   "areas": {
    "assinatura": [
     4,
@@ -924,7 +924,7 @@
    "rest.relatorios",
    "rest.estoque"
   ],
-  "mostra": "vendas do mês, compras, lucro bruto e o aviso de item acabando no estoque",
+  "mostra": "vendas do mês (dezembro de 2026), compras, lucro bruto e o aviso de item acabando no estoque",
   "areas": {
    "numeros": [
     3,

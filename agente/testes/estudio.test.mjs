@@ -9,20 +9,20 @@ import { z } from 'zod';
 import { lerProduto } from '../checagens/fatos.mjs';
 import { temposDosPlanos } from '../ferramentas/montar_video.mjs';
 import { cobrirComReserva, criarRegistro, encherReserva, produzirPeca } from '../orquestrador.mjs';
-import { criarReserva, guardar, lerReserva, motivosParaNaoUsar, situacao } from '../reserva.mjs';
+import { criarReserva, guardadas, guardar, lerReserva, motivosParaNaoUsar, situacao } from '../reserva.mjs';
 import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
 import { variedade } from '../relatorio.mjs';
 import { Peca, validar } from '../lib/schemas.mjs';
 import { CLIPES, creditos, imagensDaTela, OBJETOS, objetosPara, PASTA, RESPIROS, TELAS, telasPara, temClipe } from '../estudio/acervo.mjs';
 import { assinaturaDe, desviouDaIdeia, historico, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
 import { calcular, conferirConta, conferirNumero } from '../estudio/conta.mjs';
-import { conferirTexto, materialDaPeca } from '../estudio/escrita.mjs';
+import { conferirTexto, materialDaPeca, promptEstudio } from '../estudio/escrita.mjs';
 import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, formatosProntos, funcoesQueMostra } from '../estudio/formatos.mjs';
 import { checarGanchoEstudio, tipoDeGancho } from '../estudio/gancho.mjs';
 import { julgarEstudio, julgarTexto, provas } from '../estudio/juizes.mjs';
 import { MUNDOS, TINTAS } from '../estudio/identidade.mjs';
 import { emCartaz } from '../estudio/linhas.mjs';
-import { datas } from '../estudio/oportunidades.mjs';
+import { datas, descansando } from '../estudio/oportunidades.mjs';
 import { COMPOSICOES } from '../estudio/paginas.mjs';
 import { PILOTOS } from '../estudio/pilotos.mjs';
 import { comOficio, doEstudio, promptPlanoEstudio, regrasDaReserva, regrasDoPlanoEstudio } from '../estudio/plano.mjs';
@@ -187,6 +187,16 @@ test('tela com passos: ou todos dizem para onde a câmera olha, ou nenhum', () =
   }
 });
 
+test('stories "um-minuto": a capa mostra a parte da tela que importa, e não a borda de um cartão', () => {
+  for (const [id, t] of Object.entries(TELAS)) for (const [i, { olha }] of (t.passos ?? []).entries()) {
+    if (!olha) continue;
+    const [capa] = COMPOSICOES['um-minuto']({ gancho: 'O telefone toca.', tela: id, passos: [{ titulo: 'Um passo', passo: i + 1 }], fecho: 'Fim', pede: 'Chama' }, { ramo: t.ramo, semente: 'x' });
+    const [, altura, topo, meio, escala] = capa.match(/class="tela \w+" style="width:\d+px;height:(\d+)px;left:[-\d.]+px;top:([-\d.]+)px;transform-origin:[-\d.]+px ([\d.]+)px;transform:scale\(([\d.]+)\)/).map(Number);
+    const comeca = topo + meio - ((t.areas[olha][3] / 100) * altura * escala) / 2;
+    assert.ok(comeca > 1420 && comeca < 1600, `${id}, passo ${i + 1}: o foco começa em ${Math.round(comeca)} (a porta termina em 1420 e a página, em 1920)`);
+  }
+});
+
 test('quadros para o diretor de arte: plano comprido entra em vários momentos', () => {
   assert.deepEqual(temposDosPlanos([{ de: 0, ate: 540 }]).length, 6);
   assert.ok(temposDosPlanos(Array.from({ length: 12 }, (_, i) => ({ de: i * 60, ate: i * 60 + 60 }))).length <= 8);
@@ -295,6 +305,17 @@ test('repetição: o que está escrito também conta, com outro rótulo, em outr
   assert.deepEqual(motivosDeRepeticao({ ...nova, legenda: `Curta e nova.${credito}` }, [{ ...saiu, legenda: `Outra coisa.${credito}` }]), [], 'crédito e hashtag não contam');
 });
 
+test('repetição: a mesma regra do ofício é a mesma aula, com outro gancho, outra ideia e em outro formato', () => {
+  const aula = (dia, gancho, estudio) => antiga(dia, gancho, { fatos: [], estudio: { formato: 'letreiro', pilar: 'oficio', argumento: 'regra-do-jogo', oficio: ['of.caixa-nao-serve'], ...estudio } });
+  const saiu = aula('2026-12-28', 'Quem cobra não serve.');
+  const nova = { ...aula(SEMANA, 'A mão do troco não pega no pão.', { formato: 'editorial', argumento: 'quem-faz-o-que' }), id: 'B' };
+  assert.match(motivosDeRepeticao(nova, [saiu]).join(), /a regra of\.caixa-nao-serve já foi a aula da peça de 2026-12-28/);
+  assert.match(motivosDeRepeticao({ ...nova, tipo: 'stories' }, [saiu]).join(), /já foi a aula/, 'nos stories também');
+  assert.deepEqual(motivosDeRepeticao({ ...nova, dia: '2027-02-08' }, [saiu]), [], 'depois de 6 semanas pode voltar');
+  assert.deepEqual(motivosDeRepeticao({ ...nova, pilar: 'demonstracao' }, [saiu]), [], 'de passagem, numa peça que não é a aula, pode');
+  assert.deepEqual(descansando({ pecas: [saiu], semana: SEMANA }).filter((d) => d.tipo === 'regra'), [{ tipo: 'regra', nome: 'of.caixa-nao-serve', livre: '2027-02-08' }], 'quem planeja fica sabendo antes');
+});
+
 test('descanso: pilar, ideia e formato esperam a vez; quem planeja uma ideia não volta para a do papel', () => {
   const ontem = antiga('2027-01-03', 'Pese um prato vazio.', { estudio: { formato: 'cartaz', pilar: 'posicao', argumento: 'conta-exata' } });
   const nova = { ...ontem, dia: SEMANA, id: 'B' };
@@ -373,6 +394,27 @@ test('plano: formato que só mostra o que está pronto não aceita função sem 
   assert.match(troca('TERMO', { formato: 'maquete', ramo: 'clinica' }), /em clinica, este formato só tem material pronto para nenhuma função/);
   const pedido = promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], formatos: formatosProntos(produto.ramos), telas });
   assert.match(pedido, /- maquete .*Só tem material pronto para: restaurante \(rest\.balanca/);
+});
+
+test('plano: a ideia que já está pronta na reserva não é feita de novo, e quem planeja vê o que está guardado', () => {
+  const guardar1 = (id) => { const { item, conteudo } = piloto(id); return assinaturaDe({ ...item, dia: SEMANA, id: `r-${id}`, tipo: FORMATOS[item.formato].tipo, gancho: conteudo.gancho, guardada: true, estudio: { formato: item.formato, pilar: item.pilar, argumento: item.argumento } }); };
+  const prontas = [{ ...guardar1('SERVE'), guardada: true }];
+  assert.deepEqual(regras(semanaBoa(), { guardadas: prontas }), [], 'o que é outra ideia passa, e o que está guardado não conta no descanso');
+  const p = semanaBoa();
+  p.pecas[2] = { ...p.pecas[2], formato: 'letreiro', pilar: 'oficio', argumento: 'quem-faz-o-que', objetivo: 'alcance', ramo: 'restaurante', fatos: ['of.caixa-nao-serve'], gancho: 'Quem cobra não monta marmita.', exploracao: true };
+  assert.deepEqual(regras(p).filter((x) => /aula|parecida|gancho é quase/.test(x)), []);
+  assert.match(regras(p, { guardadas: prontas }).join('\n'), /já foi a aula da peça guardada na reserva \("Quem cobra não serve\."\)/);
+  const pedido = promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], guardadas: prontas, formatos: formatosProntos(produto.ramos), telas });
+  assert.match(pedido, /JÁ PRONTAS NA RESERVA[^\n]*\n- letreiro .*"Quem cobra não serve\."/);
+  assert.doesNotMatch(promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], formatos: formatosProntos(produto.ramos), telas }), /JÁ PRONTAS/);
+});
+
+test('telas: a data que aparece na foto é fixa, e quem planeja e quem escreve ficam sabendo', () => {
+  const pedido = promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], formatos: formatosProntos(produto.ramos), telas });
+  assert.match(pedido, /A data e a hora que aparecem na tela são fixas/);
+  for (const id of ['clinica-hoje', 'clinica-agenda', 'clinica-agenda-pc']) assert.match(TELAS[id].mostra, /segunda, 11 de janeiro/, id);
+  const { item } = piloto('DIA');
+  assert.match(promptEstudio(item, { produto }), /A data e a hora que aparecem na tela são fixas/);
 });
 
 test('datas: Páscoa, Dia das Mães e a virada de mês', () => {
@@ -461,6 +503,7 @@ test('reserva: com o estúdio, peça usada não volta nunca e a do visual antigo
   const reserva = criarReserva({ raiz: banco, saida: tmp(), produto, inedita: true });
   const pedir = (hoje, pecas = []) => reserva.pegar({ tipo: 'carrossel', item: vaga, semana: SEMANA, hoje, pecas });
   assert.equal(situacao(banco, { produto, hoje: SEMANA, inedita: true }).por.carrossel, 1);
+  assert.deepEqual(guardadas(banco, SEMANA).map((g) => [g.dia, g.id, g.guardada, g.gancho]), [[SEMANA, 'r-grama', true, 'Quanto vale um grama?']]);
   const parecida = assinaturaDe({ ...lerReserva(banco)[0], dia: '2027-01-02', id: 'Z' });
   assert.equal(await pedir(SEMANA, [parecida]), null, 'parecida com a de anteontem: não sai');
   const semServir = situacao(banco, { produto, hoje: SEMANA, inedita: true, pecas: [parecida] });
@@ -470,6 +513,7 @@ test('reserva: com o estúdio, peça usada não volta nunca e a do visual antigo
   assert.equal(r.entrada.estudio.formato, 'editorial', 'a impressão digital vai junto');
   assert.equal(await pedir('2028-01-04'), null);
   const [usada] = lerReserva(banco);
+  assert.deepEqual(guardadas(banco, SEMANA), [], 'a que já saiu não está mais guardada');
   assert.match(motivosParaNaoUsar(usada, { produto, hoje: '2028-01-04', inedita: true }).join(), /repetida não volta/);
   assert.match(motivosParaNaoUsar({ ...usada, usada_em: [], estudio: undefined }, { produto, hoje: SEMANA, inedita: true }).join(), /visual antigo/);
   assert.deepEqual(motivosParaNaoUsar(usada, { produto, hoje: '2028-01-04' }), [], 'com o estúdio desligado, vale o descanso de antes');

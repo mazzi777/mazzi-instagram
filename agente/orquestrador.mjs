@@ -19,7 +19,7 @@ import { capturar, paginasDaPeca } from './imagens/capturar.mjs';
 import { montarReel } from './ferramentas/montar_video.mjs';
 import { ffprobe } from './ferramentas/binarios.mjs';
 import { Registro, validar } from './lib/schemas.mjs';
-import { situacao, guardar, pautasEvergreen, escolherPautas, lerReserva } from './reserva.mjs';
+import { situacao, guardadas, guardar, pautasEvergreen, escolherPautas, lerReserva } from './reserva.mjs';
 import { produzirPecaEstudio } from './estudio/producao.mjs';
 import { planejarReserva } from './estudio/plano.mjs';
 import { assinaturaDe, historico } from './estudio/assinatura.mjs';
@@ -346,8 +346,7 @@ export async function encherReserva({ banco, maximo = 1, ...ctx }) {
   let pecas;
   if (config.estudio) {
     // O que está guardado e ainda não saiu conta como peça desta semana: a reserva também não se repete.
-    const guardadas = lerReserva(banco).filter((r) => r.estudio && !r.usada_em?.length).map((r) => ({ ...assinaturaDe(r), dia: semana, id: r.rid }));
-    pecas = [...guardadas, ...jaSairam];
+    pecas = [...guardadas(banco, semana), ...jaSairam];
     pautas = await planejarReserva({ raiz: ctx.raiz, semana, tipos, config, produto, cerebro, pecas, recusadas });
   } else {
     // Semente = número da semana: pauta que reprovou não volta na semana seguinte só porque o banco não cresceu.

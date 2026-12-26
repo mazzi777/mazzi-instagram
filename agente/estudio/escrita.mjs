@@ -7,7 +7,7 @@ import { palavrasProibidas } from '../checagens/nunca.mjs';
 import { DINHEIRO } from '../checagens/direcao.mjs';
 import { contextoMarca } from '../etapas/contexto.mjs';
 import { limparTexto, REGUA_VOZ } from '../etapas/escrever.mjs';
-import { cardapioDeTelas, objetosPara, telasPara } from './acervo.mjs';
+import { cardapioDeTelas, HORA_DA_TELA, objetosPara, telasPara } from './acervo.mjs';
 import { desviouDaIdeia, doFeed, motivosDeRepeticao } from './assinatura.mjs';
 import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, funcoesDoMaterial, materialDe, telasDaPeca } from './formatos.mjs';
 import { checarGanchoEstudio, tipoDeGancho } from './gancho.mjs';
@@ -47,7 +47,7 @@ Gancho do plano: "${item.gancho}" (tipo ${tipoDeGancho(item.gancho)}). Já passo
 
 O QUE PODE AFIRMAR (só isto, com estas palavras; não amplie, não some função, não prometa resultado):
 ${fatos || '- nada sobre o produto: a peça fala do ofício e da loja, não de função.'}
-${telas.length ? `\nTELAS REAIS (use o id em "tela"; "passo" e "foco" só do que está listado aqui):\n${cardapioDeTelas(telas)}\n` : ''}${usaObjeto ? `\nOBJETOS 3D (use o id em "objeto"): ${objetos.map((o) => `${o.id} (${o.mostra})`).join('; ')}\n` : ''}
+${telas.length ? `\nTELAS REAIS (use o id em "tela"; "passo" e "foco" só do que está listado aqui). ${HORA_DA_TELA}\n${cardapioDeTelas(telas)}\n` : ''}${usaObjeto ? `\nOBJETOS 3D (use o id em "objeto"): ${objetos.map((o) => `${o.id} (${o.mostra})`).join('; ')}\n` : ''}
 COMO A MAZZI ESCREVE AQUI
 - Uma ideia, do gancho ao fim. Cada quadro diz algo que o anterior não disse; se tirar um quadro não fizer falta, tire.
 - Objeto, hora, gesto, número: o que dá para ver. Nada de "organização", "praticidade", "controle", "gestão eficiente", nem frase que sirva para qualquer sistema.

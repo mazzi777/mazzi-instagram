@@ -6,7 +6,7 @@ import { HORARIOS, RAMOS } from '../lib/schemas.mjs';
 import { dobrar } from '../lib/texto.mjs';
 import { contextoMarca } from '../etapas/contexto.mjs';
 import { idsDoPlano, regrasDoPlano, usoDasFuncoes } from '../etapas/planejar.mjs';
-import { cardapioDeTelas, objetosPara, telasPara } from './acervo.mjs';
+import { cardapioDeTelas, HORA_DA_TELA, objetosPara, telasPara } from './acervo.mjs';
 import { doFeed, motivosDeDescanso, motivosDeRepeticao } from './assinatura.mjs';
 import { FATOS_DO_OFICIO, FORMATOS, formatosProntos, funcoesQueMostra } from './formatos.mjs';
 import { checarGanchoEstudio, palavrasGastas, tipoDeGancho, TIPOS_DE_GANCHO } from './gancho.mjs';
@@ -31,8 +31,11 @@ export const planoEstudio = (formatos) => z.object({
 const comTipo = (p) => ({ ...p, tipo: FORMATOS[p.formato].tipo });
 const assinatura = (p, k) => ({ dia: p.dia, id: `plano-${k}`, tipo: p.tipo, ramo: p.ramo, gancho: p.gancho, fatos: p.fatos, formato: p.formato, pilar: p.pilar, argumento: p.argumento, tipoGancho: tipoDeGancho(p.gancho), abertura: null, material: [] });
 
-/** Regras de uma peça do plano contra `antes` (o que já saiu e o que já foi aceito). A da reserva não tem dia certo: o descanso e o tipo de gancho se conferem no uso. */
-function regrasDaPeca(p, k, { antes, telas, novidades = [], reserva = false }) {
+/**
+ * Regras de uma peça do plano contra `antes` (o que já saiu e o que já foi aceito) e `guardadas` (o que está pronto na reserva: só não pode
+ * ser feito de novo). A da reserva não tem dia certo: o descanso e o tipo de gancho se conferem no uso.
+ */
+function regrasDaPeca(p, k, { antes, guardadas = [], telas, novidades = [], reserva = false }) {
   const f = FORMATOS[p.formato];
   const m = [];
   if (!f.pilares.includes(p.pilar)) m.push(`o formato ${p.formato} serve aos pilares ${f.pilares.join(', ')}, não a ${p.pilar}`);
@@ -45,13 +48,13 @@ function regrasDaPeca(p, k, { antes, telas, novidades = [], reserva = false }) {
   if (p.ramo !== 'comum' && p.fatos.some((x) => x.startsWith('of.') && !FATOS_DO_OFICIO.find((o) => o.id === x)?.ramos.includes(p.ramo))) m.push('o fato do ofício é de outro ramo');
   const nova = assinatura(p, k);
   const recentes = p.tipo === 'stories' ? [] : doFeed(antes);
-  m.push(...checarGanchoEstudio(p.gancho, { max: f.gancho, recentes, variedade: p.tipo !== 'stories' && !reserva }).motivos, ...motivosDeRepeticao(nova, antes), ...(reserva ? [] : motivosDeDescanso(nova, antes)));
+  m.push(...checarGanchoEstudio(p.gancho, { max: f.gancho, recentes, variedade: p.tipo !== 'stories' && !reserva }).motivos, ...motivosDeRepeticao(nova, [...antes, ...guardadas]), ...(reserva ? [] : motivosDeDescanso(nova, antes)));
   antes.unshift(nova);
   return m.map((x) => `${reserva ? '' : `${p.dia} `}${p.formato} ("${p.gancho}"): ${x}`);
 }
 
 /** Regras do plano. `pecas`: histórico (assinatura.mjs). Devolve os motivos (vazio = aceito). */
-export function regrasDoPlanoEstudio(plano, { semana, desde = semana, config, produto, pecas, novidades = [], telas }) {
+export function regrasDoPlanoEstudio(plano, { semana, desde = semana, config, produto, pecas, guardadas = [], novidades = [], telas }) {
   const lista = plano.pecas.map(comTipo).sort((a, b) => a.dia.localeCompare(b.dia) || a.horario.localeCompare(b.horario));
   const m = regrasDoPlano({ ...plano, pecas: lista }, { semana, desde, config, produto: comOficio(produto), formatos: [...new Set(lista.map((p) => p.tipo))] });
   const feed = lista.filter((p) => p.tipo !== 'stories');
@@ -60,7 +63,7 @@ export function regrasDoPlanoEstudio(plano, { semana, desde = semana, config, pr
   if (!feed.some((p) => p.pilar === 'demonstracao')) m.push('falta uma peça de demonstração (o sistema de verdade funcionando)');
   if (lista.filter((p) => p.argumento === 'registro-perdido').length > 1) m.push('a ideia "registro-perdido" aparece no máximo uma vez na semana, somando feed e stories');
   const antes = [...pecas.filter((p) => p.dia < (lista[0]?.dia ?? semana))];
-  lista.forEach((p, k) => m.push(...regrasDaPeca(p, k, { antes, telas, novidades })));
+  lista.forEach((p, k) => m.push(...regrasDaPeca(p, k, { antes, guardadas, telas, novidades })));
   return [...new Set(m)];
 }
 
@@ -73,7 +76,7 @@ function soMostra(formato, ramos, telas) {
 }
 
 /** O que o diretor de criação tem na mão: pilares, ideias, formatos livres, regra do gancho, o que saiu, telas, objetos e fatos. */
-function cardapio({ semana, produto, pecas, formatos, telas }) {
+function cardapio({ semana, produto, pecas, guardadas = [], formatos, telas }) {
   const uso = usoDasFuncoes(produto, pecas.filter((p) => p.dia >= dataMais(semana, -42)));
   const gastas = [...palavrasGastas(doFeed(pecas))];
   const nunca = telasEsquecidas(telas, pecas).filter((t) => !t.ultima).map((t) => t.id);
@@ -90,11 +93,14 @@ GANCHO: "gancho" é a frase da capa, já pronta para sair. Tipos: ${Object.entri
 
 AS ÚLTIMAS PEÇAS:
 ${linhas(pecas.slice(0, 16).map((p) => `${p.dia} · ${p.formato}${p.pilar ? ` · ${p.pilar}` : ''} · ideia ${p.argumento} · "${p.gancho}"`))}
-
+${guardadas.length ? `
+JÁ PRONTAS NA RESERVA, para o dia em que uma peça reprovar (pode ser nesta semana: a sua ideia é outra, não uma versão delas):
+${linhas(guardadas.map((p) => `${p.formato} · ${p.pilar} · ideia ${p.argumento}${p.fatos.length ? ` · ${p.fatos.join(', ')}` : ''} · "${p.gancho}"`))}
+` : ''}
 Telas que o perfil nunca mostrou: ${nunca.join(', ') || 'nenhuma'}
 Uso de cada função nas últimas 6 semanas (prefira as esquecidas): ${uso.map((u) => `${u.id} ${u.vezes}`).join('; ')}
 
-TELAS REAIS NO ACERVO (o que dá para mostrar de verdade):
+TELAS REAIS NO ACERVO (o que dá para mostrar de verdade). ${HORA_DA_TELA}
 ${cardapioDeTelas(telas)}
 
 OBJETOS 3D PARA O BALCÃO: ${objetosPara('comum', produto.ramos).map((o) => `${o.id} (${o.mostra})`).join('; ')}
@@ -109,7 +115,7 @@ COMO ENTREGAR CADA PEÇA
 - Clínica fala da gestão (agenda, ficha, termo, retorno, lote, comissão), nunca de procedimento nem de resultado.`;
 }
 
-export function promptPlanoEstudio({ semana, desde = semana, config, produto, pecas, formatos, telas, estadoResumo, novidades = [] }) {
+export function promptPlanoEstudio({ semana, desde = semana, config, produto, pecas, guardadas, formatos, telas, estadoResumo, novidades = [] }) {
   const f = config.frequencia;
   const fim = dataMais(semana, 6);
   return `Monte a pauta do Instagram @mazzisystems de ${semana} (segunda) a ${fim} (domingo).${desde > semana ? ` A semana já começou: nada antes de ${desde}.` : ''}
@@ -126,10 +132,10 @@ OPORTUNIDADES
 Datas até duas semanas à frente:
 ${linhas(datas(desde, dataMais(fim, 7)).map((d) => `${d.dia} (${d.ramo}): ${d.ideia}`))}${novidades.length ? `\nFunções que acabaram de entrar no ar:\n${linhas(novidades.map((n) => `${n.id}: ${n.fato}`))}` : ''}
 
-DESCANSANDO (não use no feed antes da data):
+DESCANSANDO (não use antes da data; pilar e ideia, só no feed; regra do ofício, nem nos stories):
 ${linhas(descansando({ pecas, semana }).map((d) => `${d.tipo} ${d.nome}: livre em ${d.livre}`))}
 
-${cardapio({ semana, produto, pecas, formatos, telas })}
+${cardapio({ semana, produto, pecas, guardadas, formatos, telas })}
 - As peças de stories não repetem a ideia do feed da mesma semana, e o formato muda de um conjunto para o seguinte.
 Antes de responder, passe o plano inteiro na ferramenta conferir_plano e só entregue com aceito=true. Em "porque", explique a semana em poucas linhas: o que cada peça faz que a outra não faz.`;
 }
@@ -165,11 +171,11 @@ async function pedirPlano({ raiz, etapa, schema, prompt, regras, config, produto
 export const doEstudio = (config) => ({ ...config, frequencia: { ...config.frequencia, ...config.frequencia.estudio } });
 
 /** Mesmo contrato do planejarSemana: { plano, tentativas }, com ids e tipo em cada peça. */
-export async function planejarEstudio({ raiz, semana, desde = semana, config: geral, produto, cerebro, pecas, estadoResumo = '', novidades = [], ocupados = new Set() }) {
+export async function planejarEstudio({ raiz, semana, desde = semana, config: geral, produto, cerebro, pecas, guardadas = [], estadoResumo = '', novidades = [], ocupados = new Set() }) {
   const config = doEstudio(geral);
   const telas = produto.ramos.flatMap((r) => telasPara(r, produto));
   const formatos = formatosDaSemana({ ramos: produto.ramos, pecas, semana });
-  const ctx = { semana, desde, config, produto, pecas, novidades, telas };
+  const ctx = { semana, desde, config, produto, pecas, guardadas, novidades, telas };
   const { plano, tentativas } = await pedirPlano({
     raiz, etapa: 'planejar', schema: planoEstudio(formatos), config, produto, cerebro,
     prompt: promptPlanoEstudio({ ...ctx, formatos, estadoResumo }), regras: (p) => regrasDoPlanoEstudio(p, ctx),
