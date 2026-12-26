@@ -431,7 +431,7 @@ test('plano: a ideia que já está pronta na reserva não é feita de novo, e qu
 test('telas: a data e os itens que aparecem na foto são fixos, e quem planeja e quem escreve ficam sabendo', () => {
   const pedido = promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], formatos: formatosProntos(produto.ramos), telas });
   assert.match(pedido, /A data, a hora e os itens que aparecem na tela são fixos/);
-  for (const id of ['clinica-hoje', 'clinica-agenda', 'clinica-agenda-pc']) assert.match(TELAS[id].mostra, /segunda, 11 de janeiro/, id);
+  for (const id of ['clinica-hoje', 'clinica-agenda', 'clinica-agenda-pc']) assert.match(TELAS[id].mostra, /segunda, 28 de dezembro/, id);
   assert.match(TELAS['restaurante-estoque'].mostra, /só o feijão está acabando/);
   const { item } = piloto('DIA');
   assert.match(promptEstudio(item, { produto }), /A data, a hora e os itens que aparecem na tela são fixos/);

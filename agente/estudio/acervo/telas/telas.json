@@ -190,7 +190,7 @@
    "clin.agenda",
    "clin.agenda-dia-celular"
   ],
-  "mostra": "agenda de segunda, 11 de janeiro, no celular, com o horário de cada paciente e a linha da hora de agora parada em 11:12",
+  "mostra": "agenda de segunda, 28 de dezembro, no celular, com o horário de cada paciente e a linha da hora de agora parada em 11:12",
   "areas": {
    "topo": [
     3,
@@ -212,7 +212,7 @@
   "funcoes": [
    "clin.agenda"
   ],
-  "mostra": "agenda de segunda, 11 de janeiro, no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12",
+  "mostra": "agenda de segunda, 28 de dezembro, no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12",
   "areas": {
    "colunas": [
     23.5,
@@ -381,7 +381,7 @@
    "clin.agenda",
    "clin.agenda-dia-celular"
   ],
-  "mostra": "tela Hoje no celular às 08:12 de segunda, 11 de janeiro: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não",
+  "mostra": "tela Hoje no celular às 08:12 de segunda, 28 de dezembro: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não",
   "areas": {
    "dia": [
     3,

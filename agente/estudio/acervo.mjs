@@ -64,5 +64,5 @@ export const temArea = (t, area, passo = 1) => Boolean(t.areas[area]) && (t.so?.
 
 /** A lista de telas como o redator lê: id, o que mostra, passos e áreas. */
 /** Vai junto do cardápio: a foto foi tirada num dia, e a peça sai em outro. */
-export const HORA_DA_TELA = 'A data, a hora e os itens que aparecem na tela são fixos: o texto não precisa citar, mas não pode dizer outros (a agenda de 11 de janeiro não serve para a véspera de Natal, nem para "a primeira segunda do ano"; se quem está acabando na tela é o feijão, não é o refrigerante).';
+export const HORA_DA_TELA = 'A data, a hora e os itens que aparecem na tela são fixos: o texto não precisa citar, mas não pode dizer outros (a agenda de 28 de dezembro não serve para a véspera de Natal, nem para "a primeira segunda do ano"; se quem está acabando na tela é o feijão, não é o refrigerante).';
 export const cardapioDeTelas = (telas) => telas.map((t) => `- ${t.id} (${t.tipo === 'pc' ? 'computador' : 'celular'}; funções ${t.funcoes.join(', ')}): ${t.mostra}.${t.passos ? ` Passos: ${t.passos.map((p, i) => `${i + 1} ${p.mostra}`).join('; ')}.` : ''}${Object.keys(t.areas).length ? ` Áreas para o foco: ${Object.keys(t.areas).map((a) => (t.so?.[a] ? `${a} (passo ${t.so[a].join(', ')})` : a)).join(', ')}.` : ''}`).join('\n');
