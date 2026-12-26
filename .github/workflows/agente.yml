@@ -195,6 +195,12 @@ jobs:
             printf '### publicador parado\n\nO workflow "Publicar no Instagram" não roda há %s horas (última: %s). Confira em Actions se ele foi desativado.\n' "$horas" "$ultima" > agente/erros.md
             exit 1
           fi
+          # Na hora marcada, quem chama é a rotina da Cloudflare (ver publicar.yml). Sem ela as peças saem, mas horas depois.
+          ultima=$(gh run list -R "$GITHUB_REPOSITORY" -w publicar.yml -u 'mazzi-disparador-limpeza[bot]' -L 1 --json createdAt -q '.[0].createdAt')
+          if [ -n "$ultima" ] && [ "$(date -u -d "$ultima" +%s)" -lt "$(date -u -d '30 hours ago' +%s)" ]; then
+            printf '### publicações fora da hora\n\nA rotina da Cloudflare não chama o publicador desde %s. As peças continuam saindo pelo agendamento do GitHub, mas horas depois do horário.\n' "$ultima" > agente/erros.md
+            exit 1
+          fi
 
       - name: Vigia (heartbeat)
         if: always() && steps.agente.outcome == 'success' && steps.guardar.outcome == 'success'

@@ -11,6 +11,10 @@ name: Publicar no Instagram
 # concorrência "publicar" impede duas rodadas ao mesmo tempo.
 # Janela 07:40–22:40: igual à de antes para peça sem horário e para atrasada (nada de madrugada).
 #
+# Desde 26/12/2026 quem chama na hora é a rotina da Cloudflare (Worker mazzi-disparador-limpeza, em infra/disparador-limpeza do
+# aj-clinic), por workflow_dispatch com simular=false: o GitHub só começava 3 das 16 rodadas do dia. O agendamento abaixo ficou de
+# reserva. Se renomear este arquivo ou a entrada "simular", ajuste lá também.
+#
 # Horário: o cron do GitHub é sempre em UTC. Brasília é UTC−3 fixo (sem horário de verão desde 2019);
 # se o horário de verão voltar, a janela anda 1 h e este cron precisa ser ajustado. O GitHub também não
 # garante o minuto exato: "40" é o pedido, a rodada pode começar bem depois (ou ser descartada).
