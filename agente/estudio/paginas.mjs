@@ -35,6 +35,7 @@ function porta({ mundo, luz = 'dia', base, conteudo = '', sombra = true }) {
 }
 /** Letreiro: linhas que enchem a largura, na mesma chapa da porta, só que da cor da tinta. */
 const pintado = ({ linhas, mundo, luz = 'dia', base, x = 66, largura = 948, y0, y1, max = 300, ancora = 'meio', modo = 'cartaz' }) => `<div class="pintado" data-cabe data-modo="${modo}" data-max="${max}" data-ancora="${ancora}" data-topo="${base - PORTA.soleira}" style="left:${x}px;top:${y0}px;width:${largura}px;height:${y1 - y0}px;--chapa:var(--porta-${pinturaDe(mundo, luz)}-${luz})">${linhas.map((l) => `<b>${esc(l)}</b>`).join('')}</div>`;
+// A altura da marca na porta foi medida: "SYSTEMS" é letra fina e some se cair no brilho que cada lâmina tem no meio.
 const marca = (mundo, luz, base, { x, y, largura, arquivo = 'completa-branca', prop = 762 / 3000 }) => `<div class="marca" data-topo="${base - PORTA.soleira}" style="left:${x}px;top:${y}px;width:${largura}px;height:${Math.round(largura * prop)}px;background-image:var(--porta-${pinturaDe(mundo, luz)}-${luz});-webkit-mask-image:var(--${arquivo})"></div>`;
 /** Título em cima de parede ou placa: um corpo só, o maior que cabe na caixa. */
 const titulo = (texto, { x = M, y0, y1, largura = 936, max = 130, cor, ancora = 'alto', por = 15, linhas = 4, modo = 'igual', quebra = emLinhas(texto, { max: por, linhas }) }) => `<div class="titulo" data-cabe data-modo="${modo}" data-max="${max}" data-ancora="${ancora}" style="left:${x}px;top:${y0}px;width:${largura}px;height:${y1 - y0}px;color:${cor}">${quebra.map((l) => `<b>${esc(l)}</b>`).join('')}</div>`;
@@ -121,7 +122,7 @@ main>*,.porta>*,.cena3d>*,.tela>*{position:absolute}
 .marca{background-size:1080px ${PORTA.altura}px;-webkit-mask-size:100% 100%}
 .texto{line-height:1.34;letter-spacing:-.008em;text-wrap:balance}
 .placa{display:flex}
-.placa span{color:${COR.tinta};font-weight:700;letter-spacing:-.012em;line-height:1.2;padding:18px 32px 22px;border-radius:14px;box-shadow:0 5px 0 rgba(8,14,30,.28),0 26px 50px rgba(3,7,18,.4)}
+.placa span{white-space:nowrap;color:${COR.tinta};font-weight:700;letter-spacing:-.012em;line-height:1.2;padding:18px 32px 22px;border-radius:14px;box-shadow:0 5px 0 rgba(8,14,30,.28),0 26px 50px rgba(3,7,18,.4)}
 .balcao{left:0;width:1080px;bottom:0}
 .balcao::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,14,30,.2),transparent 34px)}
 .balcao::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${FRENTE}px;background:rgba(8,14,30,.13)}
@@ -168,6 +169,9 @@ for(const el of document.querySelectorAll('[data-cabe]')){
 }
 for(const el of document.querySelectorAll('.pintado')){const topo=+el.dataset.topo;for(const l of el.children){const r=l.getBoundingClientRect();l.style.backgroundPosition=(-r.left)+'px '+(topo-r.top)+'px'}}
 for(const el of document.querySelectorAll('.marca,.seta')){const r=el.getBoundingClientRect();el.style.backgroundPosition=(-r.left)+'px '+(+el.dataset.topo-r.top)+'px'}
+// a plaquinha tem as linhas que o código escolheu: a que não cabe diminui a letra, nunca quebra de novo (a linha a mais descia em cima da marca)
+for(const el of document.querySelectorAll('.placa')){const s=el.firstElementChild,c=getComputedStyle(s),f=2*parseFloat(c.paddingLeft),k=(el.clientWidth-f)/(s.offsetWidth-f);if(k<1)s.style.fontSize=Math.floor(parseFloat(c.fontSize)*k)+'px';
+ const p=s.getBoundingClientRect();for(const m of document.querySelectorAll('.marca,.logo')){const r=m.getBoundingClientRect();if(r.left<p.right&&r.right>p.left&&r.top<p.bottom&&r.bottom>p.top)erros.push('a plaquinha cobre a marca: encurte "'+s.textContent.slice(0,40)+'"')}}
 for(const el of document.querySelectorAll('.texto,[data-ate]')){const r=el.getBoundingClientRect();if(r.bottom>+el.dataset.ate+1)erros.push('texto passou do espaço: "'+el.textContent.slice(0,40)+'"')}
 document.body.dataset.problema=[...new Set(erros)].join('; ');document.body.dataset.pronto='1';
 });</script>`;
@@ -223,7 +227,7 @@ export function editorial(c, { ramo, semente }) {
 function fechoFeed({ titulo: t, pede }, { mundo, fica }) {
   const base = BALCAO;
   const letreiro = pintado({ linhas: emCartaz(t, { alto: 590, max: 250 }), mundo, base, y0: 56, y1: 646, max: 250 });
-  return pagina(`${balcao(mundo)}${porta({ mundo, base, conteudo: `${letreiro}${marca(mundo, 'dia', base, { x: M, y: 880, largura: 430 })}` })}${placa(emLinhas(pede, { max: 30, linhas: 2 }), { y: 684, mundo, tam: 54 })}${objeto(fica, { x: 836, alto: 320, largo: 430 })}`, { formato: 'feed' });
+  return pagina(`${balcao(mundo)}${porta({ mundo, base, conteudo: `${letreiro}${marca(mundo, 'dia', base, { x: M, y: 906, largura: 430 })}` })}${placa(emLinhas(pede, { max: 30, linhas: 2 }), { y: 684, mundo, tam: 54 })}${objeto(fica, { x: 836, alto: 320, largo: 430 })}`, { formato: 'feed' });
 }
 
 // ------------------------------------------------------------------------------------------------ passo a passo na tela
@@ -276,7 +280,8 @@ export function bancada(c, { ramo, semente }) {
   const base = 1040;
   const letreiro = pintado({ linhas: emCartaz(c.titulo, { alto: 540, max: 260 }), mundo, base, y0: 60, y1: 620, max: 260, ancora: 'alto' });
   const bancadaToda = `${objeto(c.objeto, { x: 540, alto: 430, largo: 960, quina: base })}${placa(emLinhas(c.pede, { max: 30, linhas: 2 }), { x: 66, y: 700, largura: 948, tam: 46, mundo })}`;
-  const meioAMeio = `${objeto(c.objeto, { x: 540 + lado * 220, alto: 560, largo: 600, quina: base })}${placa(emLinhas(c.pede, { max: 17, linhas: 4 }), { x: lado > 0 ? 66 : 1080 - 66 - 420, y: 980, largura: 420, tam: 42, mundo })}`;
+  const pede = emLinhas(c.pede, { max: 17, linhas: 5 });
+  const meioAMeio = `${objeto(c.objeto, { x: 540 + lado * 220, alto: 560, largo: 600, quina: base })}${placa(pede, { x: lado > 0 ? 66 : 1080 - 66 - 420, y: pede.length > 4 ? 930 : 980, largura: 420, tam: 42, mundo })}`;
   return [pagina(`<div class="balcao" style="top:${base}px;background:${MUNDOS[mundo].placa}"></div>${porta({ mundo, base, conteudo: letreiro })}${deitado ? bancadaToda : meioAMeio}${assina}`, { formato: 'feed', fundo: MUNDOS[mundo].placa })];
 }
 
@@ -289,7 +294,7 @@ function quadroDeTela(q, { grande, mundo, pe, alto, lado }) {
 }
 const creditoStory = (t, cor = creme) => (t ? `<div class="credito" style="color:${cor}">${esc(t)}</div>` : '');
 /** O último quadro: a porta da Mazzi fechada, com a frase, a plaquinha e a marca. */
-const fechoStory = ({ titulo: t, pede }, credito) => pagina(`${porta({ mundo: 'comum', base: 1900, sombra: false, conteudo: `${pintado({ linhas: emCartaz(t, { alto: 640, max: 250 }), mundo: 'comum', base: 1900, y0: 262, y1: 920, max: 250 })}${marca('comum', 'dia', 1900, { x: 66, y: 1420, largura: 540 })}` })}${placa(emLinhas(pede, { max: 24, linhas: 3 }), { x: 66, largura: 948, y: 1010, mundo: 'comum', tam: 62 })}${creditoStory(credito)}`, { formato: 'story' });
+const fechoStory = ({ titulo: t, pede }, credito) => pagina(`${porta({ mundo: 'comum', base: 1900, sombra: false, conteudo: `${pintado({ linhas: emCartaz(t, { alto: 640, max: 250 }), mundo: 'comum', base: 1900, y0: 262, y1: 920, max: 250 })}${marca('comum', 'dia', 1900, { x: 66, y: 1374, largura: 540 })}` })}${placa(emLinhas(pede, { max: 24, linhas: 3 }), { x: 66, largura: 948, y: 1010, mundo: 'comum', tam: 62 })}${creditoStory(credito)}`, { formato: 'story' });
 
 /**
  * c: { capa: { hora, titulo }, quadros: [{ hora, titulo, tela, passo?, foco? }], fecho: { hora, titulo, pede } }: a loja do abrir ao
@@ -322,7 +327,7 @@ export function umMinuto(c, { ramo, semente, credito }) {
 }
 
 // ------------------------------------------------------------------------------------------------ Stories: a pergunta na porta
-/** c: { gancho, lados: [{ titulo, texto, objeto? } × 2], posicao: { titulo, texto }, pede }: a pergunta, os dois lados, de que lado a Mazzi está e o convite. */
+/** c: { gancho, lados: [{ titulo, texto, objeto } × 2], posicao: { titulo, texto }, pede }: a pergunta, os dois lados, de que lado a Mazzi está e o convite. */
 export function perguntaNaPorta(c, { ramo, credito }) {
   const mundo = mundoDe(ramo);
   const P = 1500;
@@ -330,9 +335,9 @@ export function perguntaNaPorta(c, { ramo, credito }) {
   const lados = c.lados.map((l, i) => {
     const [fundo, cor] = i ? [MUNDOS[mundo].porta, TINTAS[pinturaDe(mundo)]] : [MUNDOS[mundo].parede, creme];
     const base = 210;
-    return pagina(`${titulo(l.titulo, { y0: 270, y1: 640, max: 236, cor, ancora: 'base', quebra: emCartaz(l.titulo, { largura: 936, alto: 370, max: 236, altura: 0.96 }) })}${texto(l.texto, { y: 688, largura: 900, tam: 60, cor, peso: 600, ate: P - 40 })}<div class="balcao" style="top:${P}px;background:${MUNDOS[mundo].placa}"></div>${l.objeto ? objeto(l.objeto, { x: i ? 330 : 750, alto: 430, largo: 720, pisa: P + 130, quina: P }) : ''}${porta({ mundo, base })}`, { formato: 'story', fundo });
+    return pagina(`${titulo(l.titulo, { y0: 270, y1: 640, max: 236, cor, ancora: 'base', quebra: emCartaz(l.titulo, { largura: 936, alto: 370, max: 236, altura: 0.96 }) })}${texto(l.texto, { y: 688, largura: 900, tam: 60, cor, peso: 600, ate: P - 40 })}<div class="balcao" style="top:${P}px;background:${MUNDOS[mundo].placa}"></div>${objeto(l.objeto, { x: i ? 330 : 750, alto: 430, largo: 720, pisa: P + 130, quina: P })}${porta({ mundo, base })}`, { formato: 'story', fundo });
   });
-  const posicao = pagina(`${porta({ mundo: 'comum', base: 1900, sombra: false, conteudo: `${pintado({ linhas: emCartaz(c.posicao.titulo, { alto: 640, max: 250 }), mundo: 'comum', base: 1900, y0: 262, y1: 920, max: 250 })}${marca('comum', 'dia', 1900, { x: 66, y: 1420, largura: 540 })}` })}${placa(emLinhas(c.posicao.texto, { max: 30, linhas: 5 }), { x: 66, largura: 948, y: 990, mundo: 'comum', tam: 50 })}`, { formato: 'story' });
+  const posicao = pagina(`${porta({ mundo: 'comum', base: 1900, sombra: false, conteudo: `${pintado({ linhas: emCartaz(c.posicao.titulo, { alto: 640, max: 250 }), mundo: 'comum', base: 1900, y0: 262, y1: 920, max: 250 })}${marca('comum', 'dia', 1900, { x: 66, y: 1374, largura: 540 })}` })}${placa(emLinhas(c.posicao.texto, { max: 30, linhas: 5 }), { x: 66, largura: 948, y: 990, mundo: 'comum', tam: 50 })}`, { formato: 'story' });
   const seta = `<div class="seta" data-topo="${1900 - PORTA.soleira}" style="left:430px;top:1262px;width:220px;height:286px;background-image:var(--porta-${pinturaDe(mundo)}-dia)"></div>`;
   return [
     fechada(`${pintado({ linhas: emCartaz(c.gancho, { alto: 1120, max: 300 }), mundo, base: 1900, y0: 262, y1: 1390, max: 300 })}${marca(mundo, 'dia', 1900, { x: 66, y: 1470, largura: 540 })}`),

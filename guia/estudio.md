@@ -49,7 +49,7 @@ Cada peça tem um motivo (pilar) e uma ideia por trás (argumento). Os dois desc
 | `cartaz` | imagem: a loja inteira e uma frase pintada na parede |
 | `bancada` | imagem: um objeto 3D e uma frase |
 | `dia-da-loja` | stories: os horários do dia, com a porta subindo |
-| `pergunta-na-porta` | stories: um dilema de balcão, com a opinião da Mazzi |
+| `pergunta-na-porta` | stories: um dilema de balcão, um objeto para cada lado e a opinião da Mazzi |
 | `um-minuto` | stories: uma função em cinco quadros |
 
 Há um piloto de cada em `agente/estudio/pilotos.mjs`: é o padrão do que se espera. Para ver: `node agente/ferramentas/pilotos.mjs <pasta> [id,id]`.
@@ -58,8 +58,8 @@ Há um piloto de cada em `agente/estudio/pilotos.mjs`: é o padrão do que se es
 
 1. **Plano:** pilar, ideia, formato e tipo de gancho descansados; nada parecido com as últimas 6 semanas (a "impressão digital" compara ideia, formato, funções, telas, abertura e ramo). Formato que só mostra o que está pronto (maquete, passo a passo) só aceita função que tem tela ou clipe. Nos stories, que só têm três formatos, a linguagem muda de um conjunto para o seguinte. A mesma regra do ofício não vira duas aulas em 6 semanas, nem no feed nem nos stories, e o que já está pronto na reserva não é planejado de novo.
 2. **Texto, pelo código:** regras do formato, contas refeitas, gancho, legenda, voz, palavras proibidas. **Número gigante só entra com a conta escrita na página:** estatística solta é reprovada. **Texto repetido também:** legenda quase igual à de qualquer peça antiga, ou gancho parecido com o das últimas 6 semanas.
-3. **Texto, por dois juízes:** cada afirmação ligada a uma função da base, a um fato com fonte ou ao que a tela da peça mostra; lista NUNCA. A data que aparece na foto da tela é fixa, e o texto não pode dizer outra.
-4. **Peça pronta, medida:** arquivo, tamanho, texto cortado, tela preta, imagem parada, silêncio, volume.
+3. **Texto, por dois juízes:** cada afirmação ligada a uma função da base, a um fato com fonte ou ao que a tela da peça mostra; lista NUNCA. A data e os itens que aparecem na foto da tela são fixos, e o texto não pode dizer outros.
+4. **Peça pronta, medida:** arquivo, tamanho, texto cortado, plaquinha em cima da marca, tela preta, imagem parada, silêncio, volume.
 5. **Diretor de arte:** olha as imagens ou os quadros do vídeo e dá nota em oito critérios. Os mínimos ficam em `config.json` › `checagens.estudio`.
 
 Reprovou três vezes, entra uma peça **inédita** da reserva, que também não pode lembrar o que a semana ainda vai produzir. Não tem? O agente avisa e tenta de novo todo dia, até a data da peça, enquanto menos da metade do uso da semana foi gasta (a outra metade é da semana seguinte). Se nada passar, ninguém posta. Peça que já saiu não volta.

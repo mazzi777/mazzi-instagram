@@ -105,6 +105,17 @@ test('cartaz pede uma cena que existe, e o passo a passo pede o objeto que fecha
   assert.ok(!passa('passo-na-tela', { objeto: undefined }));
 });
 
+test('stories de pergunta: cada lado tem o seu objeto no balcão, e o redator vê quais existem', () => {
+  const { item, conteudo } = PILOTOS.find((p) => p.item.formato === 'pergunta-na-porta');
+  const com = (...objetos) => ({ ...conteudo, lados: conteudo.lados.map((l, i) => ({ ...l, objeto: objetos[i] })) });
+  const passa = (c) => materialDaPeca(item, produto).schema.safeParse(c).success;
+  assert.ok(passa(com('campainha', 'relogio')));
+  assert.ok(!passa(com('campainha', undefined)));
+  assert.match(FORMATOS[item.formato].regras(com('relogio', 'relogio')).join(), /mesmo objeto/);
+  assert.deepEqual(FORMATOS[item.formato].regras(com('campainha', 'relogio')), []);
+  assert.match(promptEstudio(item, { produto }), /OBJETOS 3D .*cadeado \(cadeado fechado/);
+});
+
 test('créditos: modelo CC BY leva o nome do autor; o que é da casa não leva nada', () => {
   assert.equal(creditos({ objetos: ['chave'] }), '');
   assert.match(creditos({ objetos: ['prato'], clipes: ['abertura-clinica'] }), /^Modelos 3D: .+ e .+ \(Sketchfab, CC BY 4\.0\)$/);
@@ -409,12 +420,13 @@ test('plano: a ideia que já está pronta na reserva não é feita de novo, e qu
   assert.doesNotMatch(promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], formatos: formatosProntos(produto.ramos), telas }), /JÁ PRONTAS/);
 });
 
-test('telas: a data que aparece na foto é fixa, e quem planeja e quem escreve ficam sabendo', () => {
+test('telas: a data e os itens que aparecem na foto são fixos, e quem planeja e quem escreve ficam sabendo', () => {
   const pedido = promptPlanoEstudio({ semana: SEMANA, config: doEstudio(config), produto, pecas: [], formatos: formatosProntos(produto.ramos), telas });
-  assert.match(pedido, /A data e a hora que aparecem na tela são fixas/);
+  assert.match(pedido, /A data, a hora e os itens que aparecem na tela são fixos/);
   for (const id of ['clinica-hoje', 'clinica-agenda', 'clinica-agenda-pc']) assert.match(TELAS[id].mostra, /segunda, 11 de janeiro/, id);
+  assert.match(TELAS['restaurante-estoque'].mostra, /só o feijão está acabando/);
   const { item } = piloto('DIA');
-  assert.match(promptEstudio(item, { produto }), /A data e a hora que aparecem na tela são fixas/);
+  assert.match(promptEstudio(item, { produto }), /A data, a hora e os itens que aparecem na tela são fixos/);
 });
 
 test('datas: Páscoa, Dia das Mães e a virada de mês', () => {

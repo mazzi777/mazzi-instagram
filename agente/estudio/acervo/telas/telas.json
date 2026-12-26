@@ -443,7 +443,7 @@
   "funcoes": [
    "clin.estoque-lote"
   ],
-  "mostra": "estoque da clínica com o aviso do lote que vence em até 30 dias (14/01/2027) e o item acabando",
+  "mostra": "estoque da clínica com o aviso do lote que vence em até 30 dias (sérum de vitamina C, 14/01/2027) e o item acabando (máscara calmante)",
   "areas": {
    "alerta": [
     3,
@@ -522,7 +522,7 @@
    "rest.caixa",
    "rest.balanca"
   ],
-  "mostra": "o mesmo caixa no celular",
+  "mostra": "o caixa no celular, já com 65 vendas no dia: a nota 2 da balança com o peso e o valor, mais um refrigerante, e o total",
   "areas": {
    "nota": [
     3,
@@ -545,7 +545,7 @@
    "rest.caixa",
    "rest.balanca"
   ],
-  "mostra": "caixa aberto: a nota da balança entrou com o peso e o valor, mais um refrigerante, e o total",
+  "mostra": "caixa aberto no almoço, já com 65 vendas no dia: a nota 2 da balança entrou com o peso e o valor, mais um refrigerante, e o total",
   "areas": {
    "venda": [
     23.5,
@@ -580,7 +580,7 @@
    "rest.caixa",
    "rest.balanca"
   ],
-  "mostra": "o caixa recebe: digita o código da nota, o prato entra com o peso e o valor, soma a bebida e recebe no Pix",
+  "mostra": "o caixa recebe às 12:39, já com 68 vendas no dia: digita o código da nota 13, o prato entra com o peso e o valor, soma um refrigerante e recebe no Pix",
   "areas": {
    "venda": [
     23.5,
@@ -650,7 +650,7 @@
   "funcoes": [
    "rest.delivery.teclado"
   ],
-  "mostra": "os pedidos do dia no celular: quantos saíram, o total e quem falta pagar",
+  "mostra": "os 3 pedidos do dia no celular (o primeiro é das 12:12), o total e quem falta pagar",
   "areas": {
    "resumo": [
     3,
@@ -678,7 +678,7 @@
   "funcoes": [
    "rest.delivery.teclado"
   ],
-  "mostra": "pedido de delivery anotado pelo teclado, com o número do pedido, os itens e o total",
+  "mostra": "pedido de delivery anotado pelo teclado, com o número do pedido, os itens (2 marmitex e 1 refrigerante) e o total",
   "areas": {
    "itens": [
     23.5,
@@ -712,7 +712,7 @@
   "funcoes": [
    "rest.estoque"
   ],
-  "mostra": "estoque das bebidas com a quantidade e o alerta de mínimo",
+  "mostra": "estoque com a quantidade e o mínimo de 5 itens (arroz, contrafilé, feijão, frango e refrigerante em lata): só o feijão está acabando, e refrigerante tem de sobra",
   "areas": {
    "lista": [
     3,
@@ -734,7 +734,7 @@
   "funcoes": [
    "rest.caixa"
   ],
-  "mostra": "o fechamento do caixa por forma de pagamento e quanto dinheiro deveria estar na gaveta",
+  "mostra": "o fechamento do caixa à noite, com as 65 vendas do dia por forma de pagamento e quanto dinheiro deveria estar na gaveta",
   "areas": {
    "tudo": [
     25.8,
@@ -762,7 +762,7 @@
   "funcoes": [
    "rest.caixa"
   ],
-  "mostra": "o fechamento do caixa: vendas por forma de pagamento, o que deveria ter na gaveta e a diferença na hora",
+  "mostra": "o fechamento do caixa à noite: as 66 vendas do dia por forma de pagamento, o que deveria ter na gaveta e a diferença na hora",
   "areas": {
    "tudo": [
     25.8,
@@ -805,7 +805,7 @@
   "funcoes": [
    "rest.delivery.teclado"
   ],
-  "mostra": "o pedido por telefone anotado só no teclado: telefone, endereço, códigos dos itens e o total com a taxa",
+  "mostra": "o pedido por telefone anotado só no teclado: telefone, endereço, códigos dos itens (2 marmitex e 1 refrigerante) e o total com a taxa",
   "areas": {
    "cliente": [
     23.5,
@@ -870,7 +870,7 @@
   "funcoes": [
    "rest.balanca"
   ],
-  "mostra": "a balança do self-service: o prato sobe, o sistema desconta os 420 g do prato, calcula pelo quilo e imprime a nota",
+  "mostra": "a balança do self-service às 12:39, com o almoço já no meio (outras 6 notas no dia): o prato sobe, o sistema desconta os 420 g do prato, calcula pelo quilo e imprime a nota 13",
   "areas": {
    "visor": [
     24.8,
