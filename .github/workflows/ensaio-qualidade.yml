@@ -1,9 +1,10 @@
 name: Ensaio de qualidade das peças
 
-# Roda o laço de qualidade (direção de arte + revisão final) com o Claude de verdade numa branch de trabalho, para ver as
-# peças antes de juntar no main. NÃO publica, NÃO grava no repositório (sem commit, sem push): a saída vai só para um
-# artifact da rodada (imagens, registro das tentativas e o resumo). Gasta o plano Pro (~US$ 1 a 2 equivalentes por rodada),
-# por isso só roda quando pedido: push numa branch feat/qualidade-* com "[ensaio]" na mensagem do commit, ou na mão.
+# Produz uma semana inteira numa branch de trabalho, com o Claude de verdade e as mesmas etapas do agente.yml (plano, texto,
+# imagens, vídeos, revisão e banco reserva), para ver as peças antes de juntar no main. NÃO publica (não recebe a chave da Meta)
+# e NÃO grava no repositório (permissão só de leitura): a saída vai para um artifact da rodada, que é tudo o que o agente teria
+# guardado. O agente do main segue trabalhando normalmente. Gasta o plano até o teto semanal de agente/config.json, por isso só
+# roda quando pedido: na mão, escolhendo a branch, ou push numa branch feat/qualidade-* com "[ensaio]" na mensagem do commit.
 
 on:
   push:
@@ -12,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       semana:
-        description: "Semana já publicada cuja pauta será refeita (AAAA-MM-DD)"
+        description: "Segunda-feira da semana a ensaiar (AAAA-MM-DD). Vazio = a próxima"
         required: false
-        default: "2026-11-09"
+        default: ""
 
 permissions:
   contents: read
@@ -30,10 +31,11 @@ jobs:
       vars.AGENTE_PAUSADO != 'true' && vars.AGENTE_MODO != 'so_reserva' &&
       (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensaio]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
+      # Daqui até "Rodar o agente": as mesmas etapas do agente.yml, na mesma ordem.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -45,15 +47,64 @@ jobs:
       - name: Chromium (captura das imagens)
         run: npx playwright install --with-deps chromium
 
-      - name: Ensaio (sem publicar)
+      - name: ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: agente/ferramentas/requisitos.txt
+
+      - name: Whisper (faster-whisper)
+        run: pip install -q -r agente/ferramentas/requisitos.txt
+
+      - name: Cache do modelo do Whisper e do navegador do Remotion
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            node_modules/.remotion
+          key: video-${{ runner.os }}-whisper-small-remotion-4.0.539
+
+      - name: Clonar o aj-clinic (só leitura, para as novidades do produto)
+        env:
+          CHAVE: ${{ secrets.AJ_CLINIC_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CHAVE" ]; then echo "Sem AJ_CLINIC_DEPLOY_KEY: a base não será atualizada."; exit 0; fi
+          mkdir -p ~/.ssh && printf '%s\n' "$CHAVE" > ~/.ssh/aj_clinic && chmod 600 ~/.ssh/aj_clinic
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/aj_clinic -o StrictHostKeyChecking=accept-new" \
+            git clone -q --depth 1 git@github.com:mazzi777/aj-clinic.git "$RUNNER_TEMP/aj-clinic"
+          rm -f ~/.ssh/aj_clinic
+          echo "AJ_CLINIC_DIR=$RUNNER_TEMP/aj-clinic" >> "$GITHUB_ENV"
+
+      - name: Clonar as trilhas (repositório privado, só leitura)
+        env:
+          CHAVE: ${{ secrets.TRILHAS_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CHAVE" ]; then echo "Sem TRILHAS_DEPLOY_KEY: reels saem só com voz e efeitos."; exit 0; fi
+          mkdir -p ~/.ssh && printf '%s\n' "$CHAVE" > ~/.ssh/trilhas && chmod 600 ~/.ssh/trilhas
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/trilhas -o StrictHostKeyChecking=accept-new" \
+            git clone -q --depth 1 git@github.com:mazzi777/mazzi-trilhas.git "$RUNNER_TEMP/trilhas"
+          rm -f ~/.ssh/trilhas
+          echo "TRILHAS_DIR=$RUNNER_TEMP/trilhas" >> "$GITHUB_ENV"
+
+      - name: Rodar o agente (sem publicar)
+        timeout-minutes: 100
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           AGENTE_MODO: ensaio
-          SEMANA: ${{ inputs.semana || '2026-11-09' }}
+          AGENTE_SEMANA: ${{ inputs.semana }}
         run: |
           set -o pipefail
-          [[ "$SEMANA" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "semana inválida: $SEMANA"; exit 1; }
-          node agente/ferramentas/ensaio-qualidade.mjs "$RUNNER_TEMP/ensaio-qualidade" "$SEMANA" | tee -a "$GITHUB_STEP_SUMMARY"
+          node agente/agente.mjs semanal | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Tudo o que mudou na cópia, e só isso: é o que o agente.yml teria guardado no repositório.
+      - name: Separar o que foi produzido
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/ensaio-qualidade"
+          git ls-files -z --others --modified --exclude-standard | xargs -0 -r cp --parents -t "$RUNNER_TEMP/ensaio-qualidade"
 
       - uses: actions/upload-artifact@v4
         if: always()
