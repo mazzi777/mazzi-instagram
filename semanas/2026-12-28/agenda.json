@@ -27,6 +27,94 @@
       "dia": "2026-12-28",
       "horario": "18:40",
       "origem": "reserva"
+    },
+    {
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-28-S1-01.jpg",
+        "2026-12-28-S1-02.jpg",
+        "2026-12-28-S1-03.jpg",
+        "2026-12-28-S1-04.jpg"
+      ],
+      "tema": "clinica · o alerta de alergia na ficha",
+      "gancho": "Paciente avisou da alergia. Cadê o alerta na ficha?",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": false,
+      "fatos": [
+        "clin.anamnese-termo"
+      ],
+      "visual": {
+        "layout": "pergunta",
+        "fundo": "papel",
+        "layouts": [
+          "pergunta",
+          "conversa",
+          "cartao",
+          "manchete"
+        ]
+      },
+      "id": "S1",
+      "dia": "2026-12-29",
+      "horario": "07:40",
+      "origem": "reserva"
+    },
+    {
+      "id": "B",
+      "dia": "2026-12-30",
+      "horario": "20:40",
+      "tipo": "reel",
+      "arquivos": [
+        "2026-12-28-B.mp4"
+      ],
+      "tema": "restaurante · Sangria e diferença no fechamento do caixa",
+      "gancho": "Sexta à noite, o troco do caixa não bate?",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "ia": true,
+      "origem": "agente",
+      "fatos": [
+        "rest.caixa"
+      ],
+      "tentativas": 1,
+      "visual": {
+        "layout": "reel",
+        "fundo": "video"
+      },
+      "legenda": "Sexta à noite, o troco do caixa não bate?\n\nO motoboy chegou, você tirou o dinheiro da gaveta e anotou num papel. O papel some.\n\nNo caixa da Mazzi, isso é sangria: fica lançada. Na hora de fechar, o fechamento mostra a diferença.\n\nQuer ver o seu caixa assim? Chama no WhatsApp (link na bio).\n\n#restaurante #caixa #delivery",
+      "capa_ms": 1000
+    },
+    {
+      "id": "S2",
+      "dia": "2026-12-31",
+      "horario": "20:40",
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-28-S2-01.jpg",
+        "2026-12-28-S2-02.jpg",
+        "2026-12-28-S2-03.jpg",
+        "2026-12-28-S2-04.jpg"
+      ],
+      "tema": "restaurante · Ticket da balança já cobrado é recusado",
+      "gancho": "Cliente voltou com o ticket já pago?",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "rest.balanca"
+      ],
+      "tentativas": 3,
+      "visual": {
+        "layout": "pergunta",
+        "fundo": "papel",
+        "layouts": [
+          "pergunta",
+          "conversa",
+          "cartao",
+          "chamada"
+        ]
+      }
     }
   ]
 }
