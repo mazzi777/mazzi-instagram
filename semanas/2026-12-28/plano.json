@@ -5,116 +5,160 @@
   "pecas": [
     {
       "dia": "2026-12-28",
-      "horario": "18:40",
-      "tipo": "carrossel",
+      "horario": "07:40",
+      "formato": "pergunta-na-porta",
+      "pilar": "posicao",
+      "argumento": "quem-faz-o-que",
       "ramo": "clinica",
-      "objetivo": "conversa",
-      "conteudo": "dor",
-      "tema": "Lista de retornos na primeira semana do ano",
-      "angulo": "Primeira segunda depois do feriado: a dona da clínica tenta lembrar de cabeça quem deveria voltar. A lista de retornos mostra quem devia voltar e quando. Gancho: \"Primeira segunda do ano: quem era pra voltar?\". Cartão EXEMPLO com 3 linhas, sem dado real.",
+      "objetivo": "alcance",
+      "tema": "Quem pode ver a comissão de cada profissional",
+      "gancho": "A recepção deve ver a comissão de todo mundo?",
+      "angulo": "Pergunta de dona para dona, na semana de fechar o mês. Um lado: a recepção responde dúvida das profissionais e ver ajuda. Outro lado: quanto cada uma recebe é assunto dela com a dona. O que a Mazzi pensa: cada pessoa vê o que o cargo dela pede, e quem decide o cargo é a dona. No sistema, a equipe tem cargos e permissões. Termina com: e na sua clínica, quem vê? Me responde aqui nesse story.",
       "fatos": [
-        "clin.retornos"
+        "comum.equipe-cargos"
       ],
       "exploracao": false,
+      "tipo": "stories",
+      "id": "S1",
+      "situacao": "aprovada"
+    },
+    {
+      "dia": "2026-12-28",
+      "horario": "18:40",
+      "formato": "editorial",
+      "pilar": "oficio",
+      "argumento": "regra-do-jogo",
+      "ramo": "clinica",
+      "objetivo": "alcance",
+      "tema": "Faxina de fim de ano: o que não pode ir para o lixo",
+      "gancho": "Guarde esta ficha até 2046.",
+      "angulo": "Última semana do ano, dia de esvaziar o armário da clínica. Antes do saco de lixo, a conta na notinha: último registro em dezembro de 2026 + 20 anos = dezembro de 2046, no mínimo. Vale para papel e digital, e conta do último registro, não do primeiro. Página para salvar: olhar a data do último registro, separar o que ainda está no prazo, guardar com acesso restrito porque saúde é dado sensível. Fecha pedindo para mandar a quem vai arrumar o armário.",
+      "fatos": [
+        "of.prontuario-vinte-anos",
+        "of.dado-de-saude"
+      ],
+      "exploracao": false,
+      "tipo": "carrossel",
       "id": "A",
-      "situacao": "reserva"
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-29",
-      "horario": "07:40",
-      "tipo": "stories",
-      "ramo": "clinica",
-      "objetivo": "conversa",
-      "conteudo": "ensina",
-      "tema": "Primeiros passos até o primeiro agendamento",
-      "angulo": "Clínica nova entra no sistema numa terça de manhã e vê a lista curta até o primeiro agendamento. Cada passo abre a tela e fica pronto sozinho quando o dado existe. Gancho: \"Ficha nova, paciente nova: por onde começa?\". Fecha com 'me responde aqui nesse story' e chama no WhatsApp, link na bio.",
-      "fatos": [
-        "clin.primeiros-passos"
-      ],
-      "exploracao": false,
-      "id": "S1",
-      "situacao": "reserva"
-    },
-    {
-      "dia": "2026-12-30",
-      "horario": "20:40",
-      "tipo": "reel",
+      "horario": "11:40",
+      "formato": "maquete",
+      "pilar": "demonstracao",
+      "argumento": "como-funciona",
       "ramo": "restaurante",
       "objetivo": "conversa",
-      "conteudo": "dor",
-      "tema": "Sangria e diferença no fechamento do caixa",
-      "angulo": "Sexta à noite, o dono tira dinheiro do caixa pra pagar o motoboy e anota num papel que some. No caixa da Mazzi a sangria fica lançada e o fechamento mostra a diferença. Uma cena só, cartão EXEMPLO. Gancho: \"Sexta à noite, o troco do caixa não bate?\". Reel em horário pouco testado.",
+      "tema": "O caminho de um prato, da balança ao relatório",
+      "gancho": "586 gramas. Siga este prato.",
+      "angulo": "Plano-sequência na maquete, sem voz, seguindo um único prato de exemplo. Ele sobe na balança, o sistema desconta o peso do prato e a nota da balança sai com código de barras. No caixa, o código é lido e o valor entra sozinho. A venda segue até o relatório, onde aparecem vendas, compras e a diferença entre as duas. A graça é ver o caminho inteiro sem corte. Fecha: quer ver esse caminho no seu balcão? Chama no WhatsApp, link na bio.",
       "fatos": [
-        "rest.caixa"
+        "rest.balanca",
+        "rest.caixa",
+        "rest.relatorios"
       ],
       "exploracao": true,
+      "tipo": "reel",
       "id": "B",
       "situacao": "aprovada"
     },
     {
-      "dia": "2026-12-31",
+      "dia": "2026-12-30",
       "horario": "20:40",
-      "tipo": "stories",
+      "formato": "um-minuto",
+      "pilar": "demonstracao",
+      "argumento": "conta-exata",
       "ramo": "restaurante",
       "objetivo": "conversa",
-      "conteudo": "opiniao",
-      "tema": "Ticket da balança já cobrado é recusado",
-      "angulo": "Último dia do ano, almoço cheio e fila na balança: o cliente tenta passar de novo o ticket que já pagou. O caixa lê o código e a nota já cobrada é recusada. Fecha com 'me responde aqui nesse story' e chama no WhatsApp, link na bio.",
+      "tema": "Conferir a gaveta no fechamento do caixa",
+      "gancho": "Conte a gaveta antes de olhar a tela.",
+      "angulo": "Hora de fechar o caixa. Primeiro quadro: conte o dinheiro sem saber o valor esperado, para a contagem não ser empurrada para o número certo. Depois a tela real do fechamento: as vendas somadas por forma de pagamento, quanto dinheiro deveria estar na gaveta, o valor contado digitado e a diferença na hora. No exemplo, bateu. Quando não bate, a diferença aparece do mesmo jeito. Chama no WhatsApp, link na bio.",
       "fatos": [
-        "rest.balanca"
+        "rest.caixa"
       ],
-      "exploracao": true,
+      "exploracao": false,
+      "tipo": "stories",
       "id": "S2",
       "situacao": "aprovada"
     },
     {
-      "dia": "2027-01-01",
-      "horario": "18:40",
-      "tipo": "imagem",
-      "ramo": "clinica",
+      "dia": "2026-12-31",
+      "horario": "07:40",
+      "formato": "filme",
+      "pilar": "marca",
+      "argumento": "abrir-e-fechar",
+      "ramo": "comum",
       "objetivo": "alcance",
-      "conteudo": "ensina",
-      "tema": "Semana em lista no celular, dia livre",
-      "angulo": "Primeiro dia útil de janeiro: abrir a Semana no celular e ver por dia, com 'Dia livre · toque para agendar' nos dias vazios. Cartão EXEMPLO. Gancho: \"Janeiro: a terça tá vazia na sua agenda?\". Fecha pedindo para salvar pra olhar a agenda de segunda.",
+      "tema": "O último dia do ano numa rua de lojas",
+      "gancho": "31/12, 7h40. A rua levanta as portas.",
+      "angulo": "31 de dezembro, cedo. As portas de aço da rua sobem uma a uma: o restaurante, a clínica. Em cada balcão, uma tela acesa e o trabalho de sempre. A tarde passa, a noite cai e as portas descem, até a da Mazzi. Homenagem a quem abriu a loja todos os dias que deu, sem lista de recursos e sem promessa para o ano novo. A legenda pede para mandar a alguém que também abre a porta hoje.",
+      "fatos": [],
+      "exploracao": false,
+      "tipo": "reel",
+      "id": "C",
+      "situacao": "aprovada"
+    },
+    {
+      "dia": "2027-01-01",
+      "horario": "11:40",
+      "formato": "bancada",
+      "pilar": "posicao",
+      "argumento": "decisao-do-dono",
+      "ramo": "restaurante",
+      "objetivo": "alcance",
+      "tema": "Dezembro vendeu bem, mas o que entrou não é lucro",
+      "gancho": "Entrou no caixa. Ainda não é lucro.",
+      "angulo": "Virou o mês e a tentação é olhar só o total vendido em dezembro. A frase na porta e a registradora antiga no balcão defendem uma posição: mês bom se julga depois de tirar as compras. A legenda ensina a fazer hoje: some as vendas do mês, some as compras, subtraia. Esse é o lucro bruto aproximado; aluguel, salários e outras contas ainda saem dele. O relatório da Mazzi mostra vendas menos compras. Salve para refazer a conta no fim de janeiro.",
       "fatos": [
-        "clin.agenda-semana-lista-celular"
+        "rest.relatorios"
       ],
       "exploracao": false,
-      "id": "C",
-      "situacao": "pulada"
+      "tipo": "imagem",
+      "id": "D",
+      "situacao": "aprovada"
     },
     {
       "dia": "2027-01-02",
-      "horario": "07:40",
-      "tipo": "stories",
+      "horario": "18:40",
+      "formato": "tela-viva",
+      "pilar": "demonstracao",
+      "argumento": "quem-volta",
       "ramo": "clinica",
       "objetivo": "conversa",
-      "conteudo": "ensina",
-      "tema": "Agenda do dia no celular com chips de profissional",
-      "angulo": "Sábado de manhã, a recepção abre a agenda do dia no celular e filtra pelos chips de profissional, com o botão Agendar em linha. Sem botão flutuante sobre a grade. Fecha com 'me responde aqui nesse story' e chama no WhatsApp.",
+      "tema": "A lista de retornos atrasados de dezembro",
+      "gancho": "Qual paciente de dezembro falta na agenda?",
+      "angulo": "A dona abre a lista de retornos no celular. A câmera chega na primeira paciente: a data em que deveria voltar e os dias que já passaram, calculados pela ficha e pelo intervalo do procedimento. Desce até a que traz o aviso de que já tem horário: essa não precisa de mensagem. Volta ao botão do WhatsApp: um toque abre a mensagem escrita, a recepção confere e envia. Fecha: quer ver a sua lista de retornos assim? Chama no WhatsApp, link na bio.",
       "fatos": [
-        "clin.agenda-dia-celular"
+        "clin.retornos"
       ],
       "exploracao": false,
-      "id": "S3",
-      "situacao": "pulada"
+      "tipo": "reel",
+      "id": "E",
+      "situacao": "aprovada"
     },
     {
       "dia": "2027-01-03",
-      "horario": "18:40",
-      "tipo": "imagem",
-      "ramo": "comum",
+      "horario": "07:40",
+      "formato": "dia-da-loja",
+      "pilar": "situacao",
+      "argumento": "ritmo-do-atendimento",
+      "ramo": "restaurante",
       "objetivo": "conversa",
-      "conteudo": "dor",
-      "tema": "Senha esquecida no domingo",
-      "angulo": "Domingo à noite o dono esquece a senha e não entra. O suporte da Mazzi gera um link de nova senha, válido por 24 h e de uso único, e envia pelo WhatsApp do contato. A clínica vê o registro na Auditoria. Gancho: \"Esqueceu a senha no domingo? Ninguém te atende?\". Não prometer horário de atendimento.",
+      "tema": "Um almoço de self-service, da geladeira ao último pedido",
+      "gancho": "11h. A geladeira cheia e a fila por vir.",
+      "angulo": "Um almoço visto por quem está no balcão; a porta sobe a cada quadro. Antes de abrir: o estoque de bebidas mostra o que está acabando. Primeiro prato na balança: o peso do prato é descontado e a nota sai. Fila no caixa: o código traz o valor do prato, entra o refrigerante. Depois do pico: os pedidos de delivery do dia e quem falta pagar. Cada quadro é uma hora com sua tela real. Fecha: chama no WhatsApp, link na bio.",
       "fatos": [
-        "comum.recuperar-senha-suporte"
+        "rest.estoque",
+        "rest.balanca",
+        "rest.caixa",
+        "rest.delivery.teclado"
       ],
       "exploracao": false,
-      "id": "D",
-      "situacao": "pulada"
+      "tipo": "stories",
+      "id": "S3",
+      "situacao": "reserva"
     }
   ],
-  "porque": "Semana de virada de ano, com 4 posts de feed e 3 dias de stories. Carrossel de clínica abre a semana: clínica e carrossel são o que mais funciona, e o horário das 18:40 tem o melhor peso (1,6). Quatro dos 7 itens usam funções com 0 ou 1 uso: clin.retornos, clin.primeiros-passos, clin.agenda-dia-celular e comum.recuperar-senha-suporte. Os temas são decisão do dia, rotina de abrir e a conta de cabeça, não o papel que se perde. Feed: 3 de 4 posts são conversa e 1 é alcance (a imagem de 01/01, que pede para salvar). O restaurante aparece no reel de quarta e nos stories de 31/12. Dois itens são exploração: o reel às 20:40 e os stories às 20:40. Evitei bebida e estoque mínimo, que flopou. Evitei também o horário das 11:40, que tem peso 0,51. Os ganchos citados foram medidos e passaram."
+  "porque": "Feed: a segunda ensina uma regra com fonte na semana de limpar o armário (até quando guardar a ficha) e busca o primeiro salvamento, no carrossel às 18:40, os tipos que mais rendem. A terça mostra o caminho inteiro de um prato numa maquete 3D, linguagem que o perfil nunca usou: é a exploração. O dia 31 quase não fala de produto: é a rua abrindo no último dia do ano, para mandar a outro dono. O dia 1º defende uma opinião em uma frase, lucro é depois das compras, com a conta para fazer na virada do mês. O dia 2 mostra a lista de retornos na tela, função pouco usada e tela inédita, e leva à conversa. Stories: uma discussão sobre quem vê a comissão, a conferência da gaveta em um minuto e um almoço de self-service do começo ao fim. Nenhuma ideia se repete entre feed e stories, o tipo de gancho muda a cada peça do feed e nada volta ao papel que falha. No feed, clínica e restaurante têm duas peças cada e uma é dos dois; são 2 de conversa e 3 de alcance, porque faltam salvamentos e envios."
 }

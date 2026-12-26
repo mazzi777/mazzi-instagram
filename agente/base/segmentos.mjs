@@ -22,6 +22,14 @@ export const SEGMENTOS = Object.freeze({
   clinic: congelar({ ramo: 'clinica', divulgar: true, termos: ['clinica', 'clinicas'] }),
   restaurant: congelar({ ramo: 'restaurante', divulgar: true, termos: ['restaurante', 'restaurantes'] }),
   spa: congelar({ ramo: null, divulgar: false, termos: ['spa', 'spas', 'day spa', 'dayspa'], sinais: ['cabine', 'cabines', 'massagem', 'massagens', 'massoterapia', 'massoterapeuta'] }),
+  // Barbearia e salão: no ar no sistema desde 22/12/2026, ainda sem liberação para o Instagram.
+  // "salão" sozinho fica de fora: também é o salão do restaurante.
+  salon: congelar({
+    ramo: null,
+    divulgar: false,
+    termos: ['barbearia', 'barbearias', 'barbeiro', 'barbeiros', 'cabeleireiro', 'cabeleireira', 'cabeleireiros', 'cabeleireiras', 'salao de beleza', 'saloes de beleza', 'salaodebeleza'],
+    sinais: ['corte de cabelo', 'barba', 'manicure'],
+  }),
   // Consultório (psicologia, nutrição, fisioterapia, fonoaudiologia) e pet: em desenvolvimento no aj-clinic, sem cliente.
   // "consultório" é só sinal: clínica de estética também tem consultório.
   consultorio: congelar({

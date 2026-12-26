@@ -5,13 +5,17 @@
 // - Pesos por dimensão (formato, ramo, objetivo, horário, tipo de conteúdo): andam na direção de
 //   (nota média do grupo ÷ nota média geral) dos posts das últimas 8 semanas, no máximo ±20% por semana,
 //   só com 4+ amostras, e nunca abaixo de 0,1 (o que flopou perde espaço, mas não some).
+// - Peça do estúdio (agente/estudio) também conta por pilar, formato, ideia e tipo de gancho, e o tempo assistido do reel é
+//   corrigido pela duração: 6 s de um vídeo de 12 s é metade; 6 s de um de 45 s é quase nada.
 // Com perfil pequeno o sinal é fraco: o resumo diz isso em vez de inventar tendência.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { publicados, lerColetas } from './metricas.mjs';
 import { dataMais } from '../publicar/validar.mjs';
 
-export const DIMENSOES = ['tipo', 'ramo', 'objetivo', 'horario', 'conteudo'];
+const DO_ESTUDIO = ['pilar', 'formato', 'argumento', 'tipoGancho'];
+export const DIMENSOES = ['tipo', 'ramo', 'objetivo', 'horario', 'conteudo', ...DO_ESTUDIO];
+const DURACAO_COMUM = 24; // mediana, em segundos, dos 15 reels de antes do estúdio
 const MIN_AMOSTRAS = 4;
 const PISO = 0.1;
 const VARIACAO = 0.2;
@@ -43,12 +47,15 @@ export function postsComMetricas(raiz) {
     const idade = Math.max(...minhas.map((c) => c.idade_d ?? 0));
     const soma = {};
     for (const c of minhas.filter((x) => (x.idade_d ?? 0) === idade)) for (const [k, v] of Object.entries(c.metricas)) soma[k] = n(soma[k]) + n(v);
+    const e = p.info.estudio;
+    const segundos = n(soma.ig_reels_avg_watch_time) / 1000;
     const taps = p.tipo === 'stories' ? 0 : n(conta.get(p.dia)?.profile_links_taps) / Math.max(1, porDia.get(p.dia) ?? 1);
     return {
       chave: `${p.semana}/${p.peca}`, dia: p.dia, idade, tipo: p.tipo ?? 'desconhecido', ramo: ramoDe(p), objetivo: p.info.objetivo ?? 'conversa',
       horario: p.info.horario ?? '07:40', conteudo: p.info.conteudo ?? 'desconhecido', gancho: p.info.gancho || p.info.tema || p.peca, m: soma,
+      ...(e ? Object.fromEntries(DO_ESTUDIO.map((d) => [d, e[d]])) : {}), ...(e?.duracao_s && segundos ? { retencao: +(segundos / e.duracao_s).toFixed(3) } : {}),
       conversa: n(soma.profile_visits) + 2 * n(soma.follows) + 1.5 * n(soma.shares) + 3 * taps + n(soma.replies),
-      alcance: n(soma.reach) + 3 * n(soma.saved) + (p.tipo === 'reel' ? n(soma.ig_reels_avg_watch_time) / 1000 * 10 : 0),
+      alcance: n(soma.reach) + 3 * n(soma.saved) + (p.tipo === 'reel' ? segundos * 10 * (e?.duracao_s ? DURACAO_COMUM / e.duracao_s : 1) : 0),
     };
   }).filter(Boolean);
 }
@@ -83,7 +90,7 @@ export function ajustar(estado, comNota, hoje) {
   for (const d of DIMENSOES) {
     novo.pesos[d] ??= {};
     novo.amostras[d] ??= {};
-    const grupos = Object.groupBy(recentes, (p) => p[d]);
+    const grupos = Object.groupBy(recentes.filter((p) => p[d] !== undefined), (p) => p[d]);
     for (const [valor, ps] of Object.entries(grupos)) {
       novo.amostras[d][valor] = ps.length;
       const antes = novo.pesos[d][valor] ?? 1;
@@ -109,9 +116,24 @@ export function resumoParaPlano(estado, comNota) {
   return [
     `Melhores (nota; 1,0 = normal do perfil): ${top.map((p) => `${p.tipo} "${p.gancho}" ${p.nota}`).join(' | ')}`,
     `Piores: ${pior.map((p) => `${p.tipo} "${p.gancho}" ${p.nota}`).join(' | ')}`,
-    ...DIMENSOES.map((d) => `Peso por ${d} (amostras): ${linhaPeso(d) || 'sem dado'}`),
+    ...DIMENSOES.filter((d) => !DO_ESTUDIO.includes(d) || linhaPeso(d)).map((d) => `Peso por ${d} (amostras): ${linhaPeso(d) || 'sem dado'}`),
+    ...oQueFicou(comNota),
     'Use os pesos para dar mais espaço ao que funcionou, sem zerar o resto (20% continua exploração).',
   ].join('\n');
+}
+
+/** Retenção dos reels, salvamentos e envios das últimas 8 semanas: o que os pesos por grupo não mostram. */
+export function oQueFicou(comNota) {
+  const ultimo = comNota.reduce((d, p) => (p.dia > d ? p.dia : d), '');
+  const ps = ultimo ? comNota.filter((p) => p.dia >= dataMais(ultimo, -JANELA_DIAS)) : [];
+  const reels = ps.filter((p) => p.tipo === 'reel' && n(p.m.ig_reels_avg_watch_time)).sort((a, b) => (b.retencao ?? 0) - (a.retencao ?? 0) || n(b.m.ig_reels_avg_watch_time) - n(a.m.ig_reels_avg_watch_time));
+  const reel = (p) => `"${p.gancho}" ${(n(p.m.ig_reels_avg_watch_time) / 1000).toFixed(1)} s${p.retencao ? ` (${Math.round(p.retencao * 100)}% do vídeo)` : ''}${typeof p.m.reels_skip_rate === 'number' ? `, ${Math.round(p.m.reels_skip_rate)}% pularam no começo` : ''}`;
+  const soma = (k) => ps.reduce((s, p) => s + n(p.m[k]), 0);
+  const quem = (k) => ps.filter((p) => n(p.m[k])).sort((a, b) => n(b.m[k]) - n(a.m[k])).slice(0, 3).map((p) => `"${p.gancho}" ${p.m[k]}`).join(', ');
+  return [
+    ...(reels.length > 1 ? [`Tempo assistido dos reels: do que mais segurou, ${reel(reels[0])}, ao que menos segurou, ${reel(reels.at(-1))}`] : []),
+    ...(ps.length ? [`Salvamentos: ${soma('saved')}${quem('saved') ? ` (${quem('saved')})` : `, em ${ps.length} posts: nada foi útil o bastante para guardar`}`, `Envios para outra pessoa: ${soma('shares')}${quem('shares') ? ` (${quem('shares')})` : ''}`] : []),
+  ];
 }
 
 /** Rodada completa: notas (das publicações reais em `raiz`), ajuste, grava <saida>/estrategia/estado.json. */

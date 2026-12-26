@@ -1,7 +1,7 @@
 # Instagram da Mazzi Systems (@mazzisystems) — guia da marca
 
 Fonte da verdade da marca. Vale mais que qualquer resumo em prompt, skill ou memória.
-Atualizado em 01/11/2026 (corte para o agente autônomo: reel narrado, etiqueta de IA, frequência em faixa).
+Atualizado em 24/12/2026 (estúdio novo: a porta de aço, o sistema de verdade na tela e os pilares. Detalhes em `guia/estudio.md`).
 
 ## Regra principal
 
@@ -17,7 +17,7 @@ Sistema de gestão online para **clínicas de estética/harmonização** e **res
 
 ## Clínicas
 
-Estética, harmonização (HOF) e também **odontologia** (decisão de 01/11/2026: o site já atende dentistas). O foco continua em estética/HOF; odonto aparece de vez em quando.
+Estética, harmonização (HOF) e **odontologia estética** (lentes, facetas). O foco continua em estética/HOF; odonto aparece de vez em quando. A clínica odontológica geral ainda não é atendida, como diz o site: não há odontograma completo nem plano de tratamento.
 
 ## O que está no ar (pode divulgar)
 
@@ -46,32 +46,33 @@ Resumo. A fonte da verdade das funções é a base do produto (`agente/base/prod
 - Anunciar **NFC-e / nota fiscal** (em homologação).
 - Falar de **lembrete automático pela Meta** (não está ligado; só o de 1 clique).
 - Citar **AJ Clinic, João XXIII Grill** ou qualquer cliente, nem mostrar a marca deles.
-- Inventar **número, resultado, depoimento ou cliente**. Valores só dentro de cartões de interface marcados **"EXEMPLO"**.
-- Usar **print do sistema** ou qualquer dado que pareça real (LGPD). Interface só em cartões feitos em HTML, marcados "EXEMPLO".
+- Inventar **número, resultado, depoimento ou cliente**. Valores só na tela de exemplo ou em conta de exemplo que o código refaz e confere. Regra de órgão público só com a fonte.
+- Usar **dado de cliente ou que pareça real** (LGPD). Tela do sistema, só as do acervo (`agente/estudio/acervo/telas`), feitas com negócio e pessoas inventados e sempre com a etiqueta "Tela real, dados de exemplo".
 - Prometer **resultado de procedimento estético**. O foco é a gestão da clínica.
 - Deixar `{{...}}` de modelo em qualquer peça.
 
 ## Público
 
-- Donas e donos de clínicas de estética/harmonização pequenas (agenda de papel, planilha, WhatsApp solto).
-- Donos de restaurantes pequenos (pedido no papel, caixa no caderno).
+- Donas e donos de clínicas de estética/harmonização pequenas. Atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia.
+- Donos de restaurantes pequenos: self-service por quilo, marmitex, delivery. Estão no balcão na hora do almoço e no caixa à noite.
+- Muitos já usam algum sistema ou uma planilha que funciona. Não escreva como se todo mundo vivesse de caderno: foi a ideia de quase todo post de novembro e dezembro de 2026.
 
 ## Tom
 
-Português do Brasil, informal e direto, frases curtas. Dor concreta + a função que resolve. Nada de "revolucione", "solução completa", "alavanque". **Uma chamada por post:** "chama no WhatsApp (link na bio)". Detalhes de voz em `guia/voz.md`.
+Português do Brasil, informal e direto, frases curtas. Cada peça tem uma ideia própria: uma conta, uma regra, uma cena, uma função mostrada por inteiro, uma opinião. "Dor + função que resolve" é só um dos jeitos, não o molde. Nada de "revolucione", "solução completa", "alavanque". **Uma chamada por post:** "chama no WhatsApp (link na bio)". Detalhes de voz em `guia/voz.md`.
 
 ## Visual
 
-- Cores: grafite `#111316`, papel `#F3F1EC` e coral `#FF7A50`, usados também como **fundo** (desde 12/11/2026: o grid não é mais todo escuro). Fonte Inter; Caveat só no que é "escrito à mão".
-- 10 layouts (pergunta, manchete, conversa, comparativo, cartão, bilhete, frase, passo, lista, chamada) e regras de variedade: **`guia/direcao-de-arte.md`**. A capa nunca repete o layout das 2 últimas capas do feed.
-- `@mazzisystems` em toda peça.
-- Montar em HTML e capturar com Playwright.
+- A mesma identidade do site e do sistema: a **porta de aço** da loja, letra pintada, cor própria de cada ramo, azul e marinho da Mazzi. Bricolage nos títulos, Public Sans no texto.
+- O logotipo da Mazzi aparece em toda peça, pintado na porta.
+- Formatos, pilares, regras de variedade e o caminho de uma peça até sair: **`guia/estudio.md`**.
+- O molde anterior (grafite, papel, coral, Inter, Caveat) está em `guia/direcao-de-arte.md` e só vale com `"estudio": false`.
 
 | Formato | Medida | Regras |
 |---|---|---|
-| Carrossel | JPEG 1080×1350, qualidade 92, 5–8 slides | capa, problema, passos, resumo, chamada |
-| Imagem única | JPEG 1080×1350 | um recado só, com cartão de exemplo |
-| Reel | MP4 1080×1920, 20–45 s, H.264 yuv420p, +faststart, AAC 48 kHz, −14 LUFS | **narrado** (voz sintética pt-BR "Antonio"; "Mazzi" se fala "Mázi"), legenda palavra a palavra, motion graphics (cenas, atos de cor, transições, efeitos) e trilha de fundo baixinha sem Content ID; gancho na 1ª cena, chamada na última. Por ter voz sintética realista, sai com a etiqueta de IA da Meta (`is_ai_generated`) |
+| Carrossel | JPEG 1080×1350, qualidade 92, 5–8 slides | capa que faz parar, uma ideia por página, uma página que vale salvar, a porta da marca |
+| Imagem única | JPEG 1080×1350 | um recado só |
+| Reel | MP4 1080×1920, 20–45 s (12 s ou mais sem voz), H.264 yuv420p, +faststart, AAC 48 kHz, −14 LUFS | com narração (voz sintética pt-BR "Antonio"; "Mazzi" se fala "Mázi") ou só com letra, 3D e som. Legenda da voz na placa, trilha baixa sem Content ID, gancho no 1º segundo, a porta da marca no fim. Quando tem voz sintética, sai com a etiqueta de IA da Meta (`is_ai_generated`) |
 | Stories | JPEG 1080×1920, 1 conjunto por dia | texto entre y=250 e y=1600; a API não aceita figurinhas: no lugar de enquete/pergunta, "Me responde aqui nesse story"; no lugar do link, "chama no WhatsApp, link na bio" |
 
 Legenda: primeira linha forte, corpo curto, chamada única, até 3 hashtags.
@@ -80,18 +81,12 @@ Legenda: primeira linha forte, corpo curto, chamada única, até 3 hashtags.
 
 - 3 a 5 posts de feed por semana (no máximo 1 por dia), com pelo menos 1 reel e 1 carrossel, e os dois ramos aparecendo.
 - Stories em 3 a 5 dias da semana.
-- Cerca de 70% dos posts com objetivo "conversa" (levar ao WhatsApp) e 30% "alcance". Cerca de 20% é exploração (formato, tema ou horário pouco testado).
+- Metade dos posts com objetivo "conversa" (levar ao WhatsApp) e metade "alcance" (salvar, mandar para alguém), enquanto o alcance for pequeno. A meta original era 70/30 (`SPEC.md`); o número fica em `config.json` › `frequencia.estudio`. Cerca de 20% é exploração (formato, tema ou horário pouco testado).
 - Horários: 07:40, 11:40, 18:40 ou 20:40 (Brasília).
 
-## Temas que funcionam (lista de partida, não rodízio fixo)
+## De onde vem a pauta
 
-Clínica: paciente que falta · anamnese e termo no tablet · orçamento pelo WhatsApp que vira agendamento e sinal · antes e depois · produto vencendo (lote e validade) · pacotes de sessões e comissão · lista de retornos.
-
-Cada peça é uma cena (dia, hora, pessoa, objeto) + o que a tela mostra nela. O agente vê quantas vezes cada função apareceu nas últimas 6 semanas e puxa as esquecidas.
-
-Restaurante: diferença que aparece no fechamento do caixa · número do pedido do delivery que faltou · delivery pelo teclado · ticket da balança e preço do quilo por dia · estoque mínimo da bebida · relatório de vendas menos compras (mostrar a tela, sem prometer lucro).
-
-O agente não repete gancho nem ângulo das últimas 6 semanas e puxa as funções novas da base do produto.
+Dos nove pilares e das ideias de `agente/estudio/pilares.mjs`, cruzados com o calendário do dono de loja, as funções que acabaram de entrar, as telas que o perfil nunca mostrou, os fatos do ofício com fonte (`agente/estudio/oficio.json`) e o que os números da semana dizem. Pilar, ideia, formato e tipo de gancho descansam antes de voltar.
 
 ## Nomes dos arquivos
 

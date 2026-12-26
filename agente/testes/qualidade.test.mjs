@@ -18,7 +18,8 @@ import { lerProduto } from '../checagens/fatos.mjs';
 import { dataMais } from '../../publicar/validar.mjs';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..', '..');
-const config = JSON.parse(readFileSync(path.join(RAIZ, 'agente', 'config.json'), 'utf8'));
+// Molde anterior ao estúdio (config.estudio = false): a volta de um clique tem que continuar funcionando.
+const config = { ...JSON.parse(readFileSync(path.join(RAIZ, 'agente', 'config.json'), 'utf8')), estudio: false };
 const produto = lerProduto();
 const SEMANA = '2026-11-23';
 const HOJE = '2026-11-21';
@@ -62,6 +63,7 @@ function cerebroFalso({ conteudos, fatos = fatosDe([]), editor = EDITOR_OK }) {
   return {
     pedidos,
     economico: () => false,
+    gastoSemana: () => 0,
     pedir: async (q) => { pedidos.push(q); return conteudos[Math.min(n++, conteudos.length - 1)]; },
     juiz: (_s, etapa) => async () => (etapa === 'juiz:visual' ? editor() : etapa === 'juiz:fatos' ? fatos() : { problemas: [] }),
   };
@@ -124,7 +126,7 @@ test('qualidade 4: peça específica e fiel à base é aprovada pelo orquestrado
   assert.equal(r.status, 'aprovada', JSON.stringify(r.motivos));
   // O redator recebeu o texto exato da função, a régua com a lista de palavras concretas e a ferramenta.
   const [pedido] = cerebro.pedidos;
-  assert.match(pedido.prompt, /clin\.retornos: Lista de retornos: quem deveria voltar e quando\./);
+  assert.ok(pedido.prompt.includes(`clin.retornos: ${produto.funcoes.find((f) => f.id === 'clin.retornos').fato}`));
   assert.match(pedido.prompt, /RÉGUA DO GANCHO/);
   assert.deepEqual(pedido.ferramentas.map((f) => f.name), ['medir_gancho', 'medir_texto']);
   assert.match(pedido.prompt, /RÉGUA DE VOZ/);
@@ -165,17 +167,20 @@ test('qualidade: gancho fraco sugerido no ângulo é avisado; a régua lista as 
   for (const p of CONCRETOS) assert.ok(REGUA_GANCHO.includes(p), p);
 });
 
-// 6. Peça pulada é definitiva.
-test('qualidade 6: peça pulada nunca volta para a produção', async () => {
+// 6. Peça pulada espera o dia seguinte (24/12/2026: antes era definitiva, e o horário ficava vazio sem ninguém saber).
+test('qualidade 6: peça pulada não volta no mesmo dia; no dia seguinte tenta de novo', async () => {
   const saida = tmp();
   const dir = path.join(saida, 'semanas', SEMANA);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(path.join(dir, 'plano.json'), JSON.stringify({ semana: SEMANA, pecas: [{ ...itemRetornos, situacao: 'pulada' }] }));
-  const cerebro = cerebroFalso({ conteudos: [retornosBom] });
-  const r = await produzirPendentes({ raiz: RAIZ, saida, semana: SEMANA, produto, config, cerebro, usados: [], hoje: HOJE, registrar: criarRegistro(saida), capturar: capturaFalsa, desde: SEMANA, ate: dataMais(SEMANA, 6) });
-  assert.deepEqual(r.feitas, []);
-  assert.equal(cerebro.pedidos.length, 0);
-  assert.equal(JSON.parse(readFileSync(path.join(dir, 'plano.json'), 'utf8')).pecas[0].situacao, 'pulada');
+  writeFileSync(path.join(dir, 'plano.json'), JSON.stringify({ semana: SEMANA, pecas: [itemRetornos] }));
+  const ruim = { ...retornosBom, gancho: 'Abriu o sistema e não sabe por onde começar?', slides: [{ ...retornosBom.slides[0], titulo: 'Abriu o sistema e não sabe por onde começar?' }, ...retornosBom.slides.slice(1)] };
+  const produzir = (hoje, conteudo) => { const cerebro = cerebroFalso({ conteudos: [conteudo] }); return produzirPendentes({ raiz: RAIZ, saida, semana: SEMANA, produto, config, cerebro, usados: [], hoje, registrar: criarRegistro(saida), capturar: capturaFalsa, desde: SEMANA, ate: dataMais(SEMANA, 6) }).then((r) => [r.feitas.map((f) => f.status), cerebro.pedidos.length > 0]); };
+  const noPlano = () => JSON.parse(readFileSync(path.join(dir, 'plano.json'), 'utf8')).pecas[0];
+  assert.deepEqual(await produzir(HOJE, ruim), [['pulada'], true]);
+  assert.equal(noPlano().tentada_em, HOJE);
+  assert.deepEqual(await produzir(HOJE, retornosBom), [[], false], 'a rodada das 11h não gasta de novo');
+  assert.deepEqual(await produzir(dataMais(HOJE, 1), retornosBom), [['aprovada'], true]);
+  assert.deepEqual([noPlano().situacao, noPlano().tentada_em], ['aprovada', undefined]);
 });
 
 function bancoCom(pecas) {

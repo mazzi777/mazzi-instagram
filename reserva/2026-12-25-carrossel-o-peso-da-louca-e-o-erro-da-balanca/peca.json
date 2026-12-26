@@ -1,0 +1,47 @@
+{
+  "rid": "2026-12-25-carrossel-o-peso-da-louca-e-o-erro-da-balanca",
+  "criado_em": "2026-12-25",
+  "usada_em": [],
+  "tipo": "carrossel",
+  "arquivos": [
+    "2027-01-04-GRAMA-01.jpg",
+    "2027-01-04-GRAMA-02.jpg",
+    "2027-01-04-GRAMA-03.jpg",
+    "2027-01-04-GRAMA-04.jpg",
+    "2027-01-04-GRAMA-05.jpg",
+    "2027-01-04-GRAMA-06.jpg",
+    "2027-01-04-GRAMA-07.jpg",
+    "2027-01-04-GRAMA-08.jpg"
+  ],
+  "legenda": "Pega a balança e um prato vazio: é a conta mais rápida que você vai fazer hoje.\n\nCada modelo de louça tem um peso. Se a balança não tirar esse peso, o cliente paga pela porcelana. Se tirar demais, quem paga é você.\nSepara um prato de cada tipo, pesa e compara com o número que está na balança.\n\nSalva esse post para conferir antes do próximo almoço.\n\nModelos 3D: Fridqeir (Sketchfab, CC BY 4.0)\n\n#restauranteporquilo #selfservice",
+  "tema": "restaurante · o peso da louça e o erro da balança",
+  "gancho": "Quanto vale um grama?",
+  "ramo": "restaurante",
+  "objetivo": "alcance",
+  "ia": false,
+  "fatos": [
+    "rest.balanca"
+  ],
+  "alt_text": "Porta de aço laranja com a pergunta \"Quanto vale um grama?\" pintada. No balcão, uma balança com um prato feito marca 0,586 kg.",
+  "estudio": {
+    "formato": "editorial",
+    "pilar": "oficio",
+    "argumento": "conta-exata",
+    "tipoGancho": "pergunta",
+    "telas": [
+      "restaurante-pesar"
+    ],
+    "clipes": [],
+    "objetos": [
+      "balanca",
+      "prato",
+      "lousa",
+      "nota",
+      "prancheta"
+    ],
+    "oficio": [
+      "of.tara-informada",
+      "of.balanca-verificada"
+    ]
+  }
+}

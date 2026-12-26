@@ -1,0 +1,37 @@
+{
+  "rid": "2026-12-25-carrossel-um-pedido-de-delivery-anotado-pelo-tecla",
+  "criado_em": "2026-12-25",
+  "usada_em": [],
+  "tipo": "carrossel",
+  "arquivos": [
+    "2027-01-04-TECLAD-01.jpg",
+    "2027-01-04-TECLAD-02.jpg",
+    "2027-01-04-TECLAD-03.jpg",
+    "2027-01-04-TECLAD-04.jpg",
+    "2027-01-04-TECLAD-05.jpg",
+    "2027-01-04-TECLAD-06.jpg"
+  ],
+  "legenda": "O telefone toca e a sua mão não sai do teclado.\n\nVocê digita o número e o cliente aparece com o endereço. Cada produto tem um código curto. O sistema calcula o troco, marca se vai talher e imprime as vias, com a da cozinha separada.\nOs pedidos do dia saem numerados. Se faltar um número, a tela te mostra qual.\n\nQuer isso no seu delivery? Chama no WhatsApp, link na bio.\n\n#delivery #restaurante",
+  "tema": "restaurante · um pedido de delivery anotado pelo teclado",
+  "gancho": "Um pedido inteiro sem tocar no mouse.",
+  "ramo": "restaurante",
+  "objetivo": "conversa",
+  "ia": false,
+  "fatos": [
+    "rest.delivery.teclado"
+  ],
+  "alt_text": "Porta de aço laranja com a frase \"Um pedido inteiro sem tocar no mouse.\" pintada e, embaixo dela, a comanda de um pedido na tela do sistema.",
+  "estudio": {
+    "formato": "passo-na-tela",
+    "pilar": "demonstracao",
+    "argumento": "como-funciona",
+    "tipoGancho": "cena",
+    "telas": [
+      "restaurante-pedido"
+    ],
+    "clipes": [],
+    "objetos": [
+      "sacola"
+    ]
+  }
+}

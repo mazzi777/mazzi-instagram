@@ -1,0 +1,1245 @@
+{
+ "barbearia-agenda": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.agenda",
+   "barb.agendamento-online"
+  ],
+  "mostra": "a agenda do barbeiro com o horário das 10h que entrou pelo site",
+  "areas": {
+   "site": [
+    18.9,
+    58,
+    65.6,
+    7.2
+   ],
+   "manha": [
+    3,
+    46,
+    97,
+    28
+   ]
+  }
+ },
+ "barbearia-comissoes": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.comissoes"
+  ],
+  "mostra": "comissão de cada barbeiro no mês",
+  "areas": {
+   "numeros": [
+    3,
+    34,
+    94,
+    9
+   ],
+   "pessoas": [
+    3,
+    46.5,
+    94,
+    28.2
+   ]
+  }
+ },
+ "barbearia-lembrar": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.lembrete-1-clique"
+  ],
+  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu",
+  "areas": {
+   "lista": [
+    3,
+    40.3,
+    94,
+    45
+   ],
+   "mensagem": [
+    3,
+    68.7,
+    94,
+    22
+   ]
+  },
+  "so": {
+   "lista": [
+    1,
+    3
+   ],
+   "mensagem": [
+    2
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "a lista de amanhã, ninguém avisado",
+    "olha": "lista",
+    "toque": [
+     85.6,
+     46.9
+    ]
+   },
+   {
+    "mostra": "a mensagem pronta, com o link de confirmar",
+    "olha": "mensagem",
+    "toque": [
+     50,
+     95.5
+    ]
+   },
+   {
+    "mostra": "a primeira já marcada como enviada",
+    "olha": "lista"
+   }
+  ]
+ },
+ "barbearia-marcar": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.agendamento-online"
+  ],
+  "mostra": "o cliente marcando sozinho pelo link: serviço, barbeiro, horário livre, nome e pronto",
+  "areas": {},
+  "passos": [
+   {
+    "mostra": "o cliente escolhe o serviço",
+    "toque": [
+     50,
+     72.8
+    ]
+   },
+   {
+    "mostra": "escolhe o barbeiro",
+    "toque": [
+     73.7,
+     46
+    ]
+   },
+   {
+    "mostra": "vê só os horários livres",
+    "toque": [
+     61.7,
+     48.2
+    ]
+   },
+   {
+    "mostra": "põe nome e WhatsApp",
+    "toque": [
+     50,
+     92.2
+    ]
+   },
+   {
+    "mostra": "horário confirmado"
+   }
+  ]
+ },
+ "barbearia-pacote": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.pacotes"
+  ],
+  "mostra": "o horário concluído desconta a sessão do pacote, e a ficha do cliente mostra quantas faltam",
+  "areas": {
+   "botao": [
+    3,
+    61,
+    94,
+    26
+   ],
+   "pacote": [
+    3,
+    8,
+    94,
+    17
+   ]
+  },
+  "so": {
+   "botao": [
+    1
+   ],
+   "pacote": [
+    2
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "o horário do cliente, com o botão que conclui e desconta",
+    "olha": "botao",
+    "toque": [
+     50,
+     70.9
+    ]
+   },
+   {
+    "mostra": "a ficha do cliente, com quantas sessões faltam",
+    "olha": "pacote"
+   }
+  ]
+ },
+ "clinica-agenda": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.agenda",
+   "clin.agenda-dia-celular"
+  ],
+  "mostra": "agenda de segunda, 28 de dezembro, no celular, com o horário de cada paciente e a linha da hora de agora parada em 11:12",
+  "areas": {
+   "topo": [
+    3,
+    8,
+    97,
+    22
+   ],
+   "grade": [
+    3,
+    35,
+    97,
+    55
+   ]
+  }
+ },
+ "clinica-agenda-pc": {
+  "ramo": "clinica",
+  "tipo": "pc",
+  "funcoes": [
+   "clin.agenda"
+  ],
+  "mostra": "agenda de segunda, 28 de dezembro, no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12",
+  "areas": {
+   "colunas": [
+    23.5,
+    26,
+    50,
+    60
+   ],
+   "manha": [
+    23.5,
+    26,
+    50,
+    51
+   ]
+  }
+ },
+ "clinica-assinar": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.anamnese-termo"
+  ],
+  "mostra": "a paciente assina o termo de 24 de dezembro de 2026 com o dedo, no celular dela, marca o aceite e envia",
+  "areas": {
+   "assinatura": [
+    4,
+    41.5,
+    92,
+    29
+   ],
+   "aceite": [
+    4,
+    72,
+    92,
+    17
+   ],
+   "enviado": [
+    8,
+    15,
+    84,
+    24
+   ]
+  },
+  "so": {
+   "assinatura": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "aceite": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "enviado": [
+    7
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "o termo aberto no celular da paciente",
+    "olha": "assinatura"
+   },
+   {
+    "mostra": "assinando",
+    "olha": "assinatura"
+   },
+   {
+    "mostra": "assinando",
+    "olha": "assinatura"
+   },
+   {
+    "mostra": "assinando",
+    "olha": "assinatura"
+   },
+   {
+    "mostra": "assinado",
+    "olha": "assinatura",
+    "toque": [
+     12.1,
+     75.5
+    ]
+   },
+   {
+    "mostra": "aceite marcado",
+    "olha": "aceite",
+    "toque": [
+     50,
+     85.5
+    ]
+   },
+   {
+    "mostra": "enviado",
+    "olha": "enviado"
+   }
+  ]
+ },
+ "clinica-comissoes": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.comissoes"
+  ],
+  "mostra": "comissão de cada profissional calculada no mês (dezembro de 2026)",
+  "areas": {
+   "numeros": [
+    3,
+    34,
+    94,
+    9
+   ],
+   "pessoas": [
+    3,
+    46,
+    94,
+    30
+   ]
+  }
+ },
+ "clinica-ficha-pc": {
+  "ramo": "clinica",
+  "tipo": "pc",
+  "funcoes": [
+   "clin.fichas",
+   "clin.anamnese-termo",
+   "clin.orcamento",
+   "clin.pacotes"
+  ],
+  "mostra": "a ficha da paciente com anamnese assinada, orçamento aprovado, pacote de sessões e a linha do tempo de dezembro de 2026 e janeiro de 2027",
+  "areas": {
+   "anamnese": [
+    23.5,
+    2,
+    40,
+    22
+   ],
+   "orcamento": [
+    58,
+    29.5,
+    39,
+    16
+   ],
+   "pacote": [
+    23.5,
+    47,
+    40,
+    19
+   ],
+   "historico": [
+    23.5,
+    71,
+    44,
+    23.4
+   ]
+  }
+ },
+ "clinica-hoje": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.agenda",
+   "clin.agenda-dia-celular"
+  ],
+  "mostra": "tela Hoje no celular às 08:12 de segunda, 28 de dezembro: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não",
+  "areas": {
+   "dia": [
+    3,
+    20,
+    94,
+    17
+   ],
+   "vagas": [
+    3,
+    36.5,
+    97,
+    13
+   ],
+   "lista": [
+    3,
+    57,
+    94,
+    28.2
+   ]
+  }
+ },
+ "clinica-lembrar": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.lembrete-1-clique"
+  ],
+  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta (horário de terça, 12/01) e a lista marca quem já recebeu",
+  "areas": {
+   "titulo": [
+    3,
+    33,
+    94,
+    8
+   ],
+   "lista": [
+    3,
+    39.8,
+    94,
+    47
+   ],
+   "mensagem": [
+    3,
+    71.2,
+    94,
+    18.8
+   ]
+  },
+  "so": {
+   "titulo": [
+    1,
+    3
+   ],
+   "lista": [
+    1,
+    3
+   ],
+   "mensagem": [
+    2
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "a lista de amanhã, ninguém avisado",
+    "olha": "lista",
+    "toque": [
+     85.6,
+     46.9
+    ]
+   },
+   {
+    "mostra": "a mensagem pronta, com o link de confirmar",
+    "olha": "mensagem",
+    "toque": [
+     50,
+     95.5
+    ]
+   },
+   {
+    "mostra": "a primeira já marcada como enviada",
+    "olha": "lista"
+   }
+  ]
+ },
+ "clinica-lembretes": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.lembrete-1-clique"
+  ],
+  "mostra": "a lista de amanhã com o lembrete de WhatsApp pronto para mandar com um toque",
+  "areas": {
+   "titulo": [
+    3,
+    33,
+    94,
+    7
+   ],
+   "lista": [
+    3,
+    39.8,
+    94,
+    47
+   ]
+  }
+ },
+ "clinica-lotes": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.estoque-lote"
+  ],
+  "mostra": "estoque da clínica com o aviso do lote que vence em até 30 dias (sérum de vitamina C, 14/01/2027) e o item acabando (máscara calmante)",
+  "areas": {
+   "alerta": [
+    3,
+    31.5,
+    94,
+    12
+   ],
+   "lista": [
+    3,
+    44,
+    94,
+    48
+   ]
+  }
+ },
+ "clinica-retornos": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.retornos"
+  ],
+  "mostra": "lista de retornos atrasados, com datas de dezembro de 2026: os dias de atraso, o botão do WhatsApp e a marca \"Já tem horário\" só em quem já marcou",
+  "areas": {
+   "titulo": [
+    3,
+    8,
+    94,
+    18
+   ],
+   "primeira": [
+    3,
+    34.5,
+    94,
+    10.4
+   ],
+   "marcada": [
+    3,
+    68.4,
+    94,
+    14.1
+   ],
+   "lista": [
+    3,
+    34.5,
+    94,
+    48
+   ]
+  }
+ },
+ "clinica-termo": {
+  "ramo": "clinica",
+  "tipo": "cel",
+  "funcoes": [
+   "clin.anamnese-termo"
+  ],
+  "mostra": "o termo de 24 de dezembro de 2026 aberto no celular da paciente, com a assinatura feita com o dedo e o aceite",
+  "areas": {
+   "assinatura": [
+    4,
+    41.5,
+    92,
+    29
+   ],
+   "aceite": [
+    4,
+    72,
+    92,
+    17
+   ]
+  }
+ },
+ "restaurante-caixa": {
+  "ramo": "restaurante",
+  "tipo": "cel",
+  "funcoes": [
+   "rest.caixa",
+   "rest.balanca"
+  ],
+  "mostra": "o caixa no celular, já com 65 vendas no dia: a nota 2 da balança com o peso e o valor, mais um refrigerante, e o total",
+  "areas": {
+   "nota": [
+    3,
+    28,
+    94,
+    17
+   ],
+   "total": [
+    3,
+    70,
+    94,
+    17
+   ]
+  }
+ },
+ "restaurante-caixa-pc": {
+  "ramo": "restaurante",
+  "tipo": "pc",
+  "funcoes": [
+   "rest.caixa",
+   "rest.balanca"
+  ],
+  "mostra": "caixa aberto no almoço, já com 65 vendas no dia: a nota 2 da balança entrou com o peso e o valor, mais um refrigerante, e o total",
+  "areas": {
+   "venda": [
+    23.5,
+    21.5,
+    35,
+    61
+   ],
+   "nota": [
+    23.8,
+    28,
+    34.6,
+    9.5
+   ],
+   "total": [
+    23.8,
+    63,
+    34.6,
+    19.5
+   ],
+   "produtos": [
+    59,
+    26.7,
+    38,
+    56.1
+   ]
+  }
+ },
+ "restaurante-cobrar": {
+  "ramo": "restaurante",
+  "tipo": "pc",
+  "funcoes": [
+   "rest.caixa",
+   "rest.balanca"
+  ],
+  "mostra": "o caixa recebe às 12:39, já com 68 vendas no dia: digita o código da nota 13, o prato entra com o peso e o valor, soma um refrigerante e recebe no Pix",
+  "areas": {
+   "venda": [
+    23.5,
+    21.5,
+    35,
+    61
+   ],
+   "total": [
+    23.8,
+    63,
+    34.6,
+    19.5
+   ],
+   "produtos": [
+    59,
+    26.7,
+    38,
+    56.1
+   ],
+   "janela": [
+    26.3,
+    22.4,
+    47.4,
+    55.3
+   ]
+  },
+  "so": {
+   "venda": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "total": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "produtos": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "janela": [
+    4
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "caixa esperando o código da nota",
+    "olha": "venda"
+   },
+   {
+    "mostra": "o prato entrou com peso e valor",
+    "som": "digitando",
+    "olha": "venda",
+    "toque": [
+     86.9,
+     63.5
+    ]
+   },
+   {
+    "mostra": "mais um refrigerante: o total",
+    "olha": "venda",
+    "toque": [
+     41,
+     78.5
+    ]
+   },
+   {
+    "mostra": "forma de pagamento: Pix",
+    "olha": "janela",
+    "toque": [
+     65.3,
+     73.5
+    ]
+   },
+   {
+    "mostra": "venda registrada, caixa pronto para o próximo",
+    "som": "bip",
+    "olha": "venda"
+   }
+  ]
+ },
+ "restaurante-delivery": {
+  "ramo": "restaurante",
+  "tipo": "cel",
+  "funcoes": [
+   "rest.delivery.teclado"
+  ],
+  "mostra": "os 3 pedidos do dia no celular (o primeiro é das 12:12), o total e quem falta pagar",
+  "areas": {
+   "resumo": [
+    3,
+    33.3,
+    94,
+    10.5
+   ],
+   "receber": [
+    3,
+    44.6,
+    94,
+    11
+   ],
+   "pedido": [
+    3,
+    60.5,
+    94,
+    20.5
+   ]
+  }
+ },
+ "restaurante-delivery-pc": {
+  "ramo": "restaurante",
+  "tipo": "pc",
+  "funcoes": [
+   "rest.delivery.teclado"
+  ],
+  "mostra": "pedido de delivery anotado pelo teclado, com o número do pedido, os itens (2 marmitex e 1 refrigerante) e o total",
+  "areas": {
+   "itens": [
+    23.5,
+    68,
+    41,
+    21
+   ],
+   "comanda": [
+    65,
+    26,
+    31.5,
+    65
+   ],
+   "numero": [
+    66,
+    26.5,
+    29.8,
+    7
+   ],
+   "imprimir": [
+    65,
+    91.8,
+    31.5,
+    8.2
+   ]
+  }
+ },
+ "restaurante-estoque": {
+  "ramo": "restaurante",
+  "tipo": "cel",
+  "funcoes": [
+   "rest.estoque"
+  ],
+  "mostra": "estoque com a quantidade e o mínimo de 5 itens (arroz, contrafilé, feijão, frango e refrigerante em lata): só o feijão está acabando, e refrigerante tem de sobra",
+  "areas": {
+   "lista": [
+    3,
+    40.6,
+    94,
+    47.4
+   ],
+   "acabando": [
+    3,
+    63,
+    94,
+    8.5
+   ]
+  }
+ },
+ "restaurante-fechamento-pc": {
+  "ramo": "restaurante",
+  "tipo": "pc",
+  "funcoes": [
+   "rest.caixa"
+  ],
+  "mostra": "o fechamento do caixa à noite, com as 65 vendas do dia por forma de pagamento e quanto dinheiro deveria estar na gaveta",
+  "areas": {
+   "tudo": [
+    26.3,
+    13.2,
+    47.4,
+    52
+   ],
+   "formas": [
+    26.3,
+    13.7,
+    47.4,
+    24.1
+   ],
+   "gaveta": [
+    26.3,
+    47.6,
+    47.4,
+    17
+   ]
+  }
+ },
+ "restaurante-fechar": {
+  "ramo": "restaurante",
+  "tipo": "pc",
+  "funcoes": [
+   "rest.caixa"
+  ],
+  "mostra": "o fechamento do caixa à noite: as 66 vendas do dia por forma de pagamento, o que deveria ter na gaveta e a diferença na hora",
+  "areas": {
+   "tudo": [
+    26.3,
+    13.2,
+    47.4,
+    52
+   ],
+   "formas": [
+    26.3,
+    13.7,
+    47.4,
+    24.1
+   ],
+   "gaveta": [
+    26.3,
+    45.2,
+    47.4,
+    26
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "vendas por forma de pagamento e o dinheiro esperado na gaveta",
+    "olha": "tudo"
+   },
+   {
+    "mostra": "dinheiro contado: bateu",
+    "toque": [
+     65.9,
+     91.8
+    ],
+    "som": "digitando",
+    "olha": "gaveta"
+   }
+  ]
+ },
+ "restaurante-pedido": {
+  "ramo": "restaurante",
+  "tipo": "pc",
+  "funcoes": [
+   "rest.delivery.teclado"
+  ],
+  "mostra": "o pedido por telefone anotado só no teclado: telefone, endereço, códigos dos itens (2 marmitex e 1 refrigerante) e o total com a taxa",
+  "areas": {
+   "cliente": [
+    23.5,
+    24,
+    41,
+    26
+   ],
+   "itens": [
+    23.5,
+    50.2,
+    41,
+    39.8
+   ],
+   "comanda": [
+    65,
+    26,
+    31.5,
+    65
+   ],
+   "numero": [
+    66,
+    26.5,
+    29.8,
+    7
+   ],
+   "imprimir": [
+    65,
+    91.8,
+    31.5,
+    8.2
+   ]
+  },
+  "so": {
+   "itens": [
+    1,
+    2,
+    3
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "comanda vazia, com o próximo número",
+    "olha": "numero"
+   },
+   {
+    "mostra": "cliente e endereço",
+    "som": "digitando",
+    "olha": "cliente"
+   },
+   {
+    "mostra": "dois marmitex pelo código",
+    "som": "digitando",
+    "olha": "itens"
+   },
+   {
+    "mostra": "pedido completo com taxa e total",
+    "som": "digitando",
+    "olha": "comanda",
+    "toque": [
+     80.7,
+     96.2
+    ]
+   }
+  ]
+ },
+ "restaurante-pesar": {
+  "ramo": "restaurante",
+  "tipo": "pc",
+  "funcoes": [
+   "rest.balanca"
+  ],
+  "mostra": "a balança do self-service às 12:39, com o almoço já no meio (outras 6 notas no dia): o prato sobe, o sistema desconta os 420 g do prato, calcula pelo quilo e imprime a nota 13",
+  "areas": {
+   "visor": [
+    24.8,
+    21,
+    40.2,
+    31
+   ],
+   "imprimir": [
+    24.8,
+    57,
+    40.2,
+    9.6
+   ],
+   "notas": [
+    66,
+    14,
+    31,
+    66.5
+   ]
+  },
+  "so": {
+   "notas": [
+    4
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "balança vazia",
+    "olha": "visor"
+   },
+   {
+    "mostra": "prato subindo",
+    "som": "prato",
+    "olha": "visor"
+   },
+   {
+    "mostra": "prato pesado: 0,586 kg, R$ 40,96",
+    "som": "bip",
+    "olha": "visor",
+    "toque": [
+     44.9,
+     61.9
+    ]
+   },
+   {
+    "mostra": "nota impressa, já na lista do dia",
+    "som": "impressora",
+    "olha": "notas"
+   }
+  ]
+ },
+ "restaurante-relatorios": {
+  "ramo": "restaurante",
+  "tipo": "cel",
+  "funcoes": [
+   "rest.relatorios",
+   "rest.estoque"
+  ],
+  "mostra": "vendas do mês (dezembro de 2026), compras, lucro bruto e o aviso de item acabando no estoque",
+  "areas": {
+   "numeros": [
+    3,
+    31.5,
+    94,
+    18.5
+   ],
+   "estoque": [
+    3,
+    51,
+    94,
+    10
+   ],
+   "dias": [
+    2,
+    65.5,
+    95.5,
+    26.3
+   ]
+  }
+ },
+ "spa-fila": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.oficinas"
+  ],
+  "mostra": "a lista de espera da oficina: abriram vagas e o sistema mostra de quem é a vez",
+  "areas": {
+   "aviso": [
+    3,
+    46.6,
+    94,
+    11.2
+   ],
+   "fila": [
+    3,
+    41.5,
+    96,
+    43
+   ]
+  }
+ },
+ "spa-hoje": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.agenda"
+  ],
+  "mostra": "o dia do spa por terapeuta e as próximas vagas",
+  "areas": {
+   "dia": [
+    3,
+    20,
+    94,
+    17
+   ],
+   "vagas": [
+    3,
+    36.5,
+    97,
+    13
+   ]
+  }
+ },
+ "spa-lembrar": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.lembrete-1-clique"
+  ],
+  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu",
+  "areas": {
+   "lista": [
+    3,
+    40.3,
+    94,
+    45
+   ],
+   "mensagem": [
+    3,
+    68.7,
+    94,
+    22
+   ]
+  },
+  "so": {
+   "lista": [
+    1,
+    3
+   ],
+   "mensagem": [
+    2
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "a lista de amanhã, ninguém avisado",
+    "olha": "lista",
+    "toque": [
+     85.6,
+     46.9
+    ]
+   },
+   {
+    "mostra": "a mensagem pronta, com o link de confirmar",
+    "olha": "mensagem",
+    "toque": [
+     50,
+     95.5
+    ]
+   },
+   {
+    "mostra": "a primeira já marcada como enviada",
+    "olha": "lista"
+   }
+  ]
+ },
+ "spa-oficina": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.oficinas"
+  ],
+  "mostra": "uma oficina do spa com as vagas, quem pagou e a lista de espera",
+  "areas": {
+   "vagas": [
+    3,
+    33,
+    94,
+    6
+   ],
+   "pagos": [
+    3,
+    48.5,
+    94,
+    36.9
+   ]
+  }
+ },
+ "spa-pacote": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.pacotes"
+  ],
+  "mostra": "o horário concluído desconta a sessão do pacote, e a ficha do cliente mostra quantas faltam",
+  "areas": {
+   "botao": [
+    3,
+    61,
+    94,
+    26
+   ],
+   "pacote": [
+    3,
+    8,
+    94,
+    17
+   ]
+  },
+  "so": {
+   "botao": [
+    1
+   ],
+   "pacote": [
+    2
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "o horário do cliente, com o botão que conclui e desconta",
+    "olha": "botao",
+    "toque": [
+     50,
+     70.9
+    ]
+   },
+   {
+    "mostra": "a ficha do cliente, com quantas sessões faltam",
+    "olha": "pacote"
+   }
+  ]
+ },
+ "spa-sala": {
+  "ramo": "spa",
+  "tipo": "cel",
+  "funcoes": [
+   "spa.agenda"
+  ],
+  "mostra": "a recepção tenta marcar numa sala que já está ocupada, e o sistema avisa e não deixa",
+  "areas": {
+   "sala": [
+    2,
+    62,
+    96,
+    37
+   ],
+   "aviso": [
+    3,
+    27.4,
+    94,
+    6.6
+   ],
+   "campo": [
+    3,
+    69.6,
+    94,
+    11.6
+   ]
+  },
+  "so": {
+   "aviso": [
+    2
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "horário novo na Sala Jasmim, às dez",
+    "olha": "sala",
+    "toque": [
+     73.5,
+     96
+    ]
+   },
+   {
+    "mostra": "sala ocupada: o sistema avisa e não marca",
+    "olha": "aviso"
+   }
+  ]
+ }
+}

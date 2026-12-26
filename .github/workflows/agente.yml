@@ -6,7 +6,7 @@ name: Agente do Instagram
 #   todo dia 20:10           stories: só as métricas dos stories do dia (a Meta apaga em 24 h); não usa o Claude
 #
 # O diário roda 3 vezes porque o GitHub atrasa (até 8 h) e às vezes descarta rodadas agendadas. Repetir é seguro:
-# ele só produz peça que ainda não está na agenda nem foi pulada, as métricas não são coletadas duas vezes
+# ele só produz peça que ainda não está na agenda (a que reprovou espera o dia seguinte), as métricas não são coletadas duas vezes
 # (chave media_id|idade|dia) e o planejamento só acontece se o plano.json da semana não existe. Sem nada a
 # fazer, a rodada não chama o Claude. A concorrência "agente" impede duas rodadas ao mesmo tempo.
 # Horário: o cron do GitHub é em UTC; Brasília é UTC−3 fixo (sem horário de verão desde 2019). O minuto não é
@@ -147,8 +147,10 @@ jobs:
           rm -f ~/.ssh/trilhas
           echo "TRILHAS_DIR=$RUNNER_TEMP/trilhas" >> "$GITHUB_ENV"
 
+      # Menos que o tempo do job: se a rodada travar, sobra tempo para guardar o que já ficou pronto.
       - name: Rodar o agente
         id: agente
+        timeout-minutes: 100
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           META_TOKEN: ${{ secrets.META_TOKEN }}
@@ -210,6 +212,7 @@ jobs:
           titulo="Agente do Instagram: problema"
           if [ -f agente/erros.md ]; then detalhe="$(cat agente/erros.md)"
           elif [ "$AGENTE" = "success" ]; then detalhe="O agente rodou, mas não consegui guardar o que ele produziu no repositório (commit/push). A produção desta rodada pode ter se perdido. Veja a rodada."
+          elif [ "$AGENTE" = "failure" ]; then detalhe="O agente parou no meio, sem escrever o motivo (passou dos 100 minutos ou caiu). O que já estava pronto foi guardado, e a próxima rodada continua dali. Veja a rodada."
           else detalhe="Um passo falhou antes do agente rodar (instalação ou checkout). Veja a rodada."; fi
           corpo="$detalhe
 

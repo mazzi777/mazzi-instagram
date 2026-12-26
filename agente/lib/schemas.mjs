@@ -65,6 +65,13 @@ export const Peca = z.object({
   tentativas: z.number().int().min(1).max(3).optional(),
   // Direção de arte da peça (layout e fundo da capa), para a próxima capa não repetir (checagens/direcao.mjs).
   visual: z.object({ layout: z.string(), fundo: z.string(), layouts: z.array(z.string()).optional() }).optional(),
+  // Peça do estúdio (agente/estudio): a impressão digital dela, para a próxima não repetir a ideia, a forma nem o material.
+  estudio: z.object({
+    formato: z.string(), pilar: z.string(), argumento: z.string(), tipoGancho: z.string(), abertura: z.string().optional(),
+    telas: z.array(z.string()), clipes: z.array(z.string()), objetos: z.array(z.string()), oficio: z.array(z.string()).optional(),
+    duracao_s: z.number().positive().optional(), trilha: z.string().optional(),
+  }).optional(),
+  duracao_min: z.number().int().min(12).max(20).optional(),
 });
 
 export const Agenda = z.object({ semana: dataIso, pecas: z.array(Peca) });

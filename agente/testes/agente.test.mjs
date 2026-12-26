@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { criarCerebro, semanaIso, schemaParaClaude, ErroTeto, ErroToken, ErroLimite } from '../cerebro.mjs';
 import { regrasDoPlano, idsDoPlano, planejarSemana } from '../etapas/planejar.mjs';
 import { textoDaPeca, checarTexto } from '../etapas/escrever.mjs';
-import { produzirPeca, produzirPendentes, criarRegistro, gravarNaAgenda } from '../orquestrador.mjs';
+import { produzirPeca, produzirPendentes, planoUmaVezPorDia, criarRegistro, gravarNaAgenda } from '../orquestrador.mjs';
 import { segundaSeguinte, segundaDa, avisosDeToken } from '../agente.mjs';
 import { lerProduto } from '../checagens/fatos.mjs';
 import { htmlSlide, htmlStory } from '../imagens/modelos.mjs';
@@ -230,6 +230,39 @@ test('orquestrador: limite do plano no meio de uma checagem para a rodada e deix
   assert.deepEqual(r.feitas, []);
   const plano = JSON.parse(readFileSync(path.join(dir, 'plano.json'), 'utf8'));
   assert.equal(plano.pecas[0].situacao, undefined, 'fica pendente para a próxima rodada');
+});
+
+test('orquestrador: peça que já reprovou só volta ao Claude com metade do uso da semana livre; sem folga, só a reserva', async () => {
+  const rodada = async (gasto, reserva) => {
+    const saida = tmp();
+    const dir = path.join(saida, 'semanas', SEMANA);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, 'plano.json'), JSON.stringify({ semana: SEMANA, pecas: [{ ...item, situacao: 'pulada', tentada_em: '2026-11-13' }] }));
+    const cerebro = { ...cerebroFalso({ conteudos: [carrosselBom] }), gastoSemana: () => gasto };
+    const r = await produzirPendentes({ raiz: RAIZ, saida, semana: SEMANA, produto, config, cerebro, usados: [], hoje: '2026-11-14', registrar: criarRegistro(saida), capturar: capturaFalsa, desde: SEMANA, ate: '2026-11-22', reserva });
+    return { status: r.feitas.map((f) => f.status), pedidos: cerebro.pedidos.length, tentada: JSON.parse(readFileSync(path.join(dir, 'plano.json'), 'utf8')).pecas[0].tentada_em };
+  };
+  const teto = config.uso.tetoSemanalUsd;
+  assert.deepEqual(await rodada(teto / 2 - 0.1), { status: ['aprovada'], pedidos: 1, tentada: undefined });
+  assert.deepEqual(await rodada(teto / 2), { status: ['pulada'], pedidos: 0, tentada: '2026-11-14' });
+  const guardada = { pegar: async () => ({ origemId: 'R1', entrada: { ...item, gancho: 'x', arquivos: [], origem: 'reserva' } }) };
+  assert.deepEqual(await rodada(teto / 2, guardada), { status: ['reserva'], pedidos: 0, tentada: undefined });
+});
+
+test('plano que gastou e não saiu: uma tentativa por dia, com o mesmo aviso nas outras rodadas; amanhã tenta de novo', async () => {
+  const saida = tmp();
+  let gasto = 0;
+  let chamadas = 0;
+  const tenta = (hoje, custo, fim) => planoUmaVezPorDia({ saida, semana: SEMANA, hoje, cerebro: { gastoSemana: () => gasto } }, async () => { chamadas++; gasto += custo; return fim(); });
+  const recusa = () => { throw new Error('plano recusado 3 vezes: falta reel'); };
+  for (let i = 0; i < 2; i++) await assert.rejects(tenta('2026-11-13', 2.19, recusa), /recusado 3 vezes: falta reel/);
+  assert.equal(chamadas, 1);
+  assert.equal(await tenta('2026-11-14', 0.73, () => 'plano'), 'plano');
+  assert.deepEqual(readdirSync(path.join(saida, 'semanas', SEMANA)), []);
+  // Limite do Claude ou queda da internet: a próxima rodada do mesmo dia tenta.
+  for (let i = 0; i < 2; i++) await assert.rejects(tenta('2026-11-15', 0.1, () => { throw new ErroLimite("You've hit your 5-hour limit"); }), ErroLimite);
+  for (let i = 0; i < 2; i++) await assert.rejects(tenta('2026-11-15', 0, () => { throw new Error('fetch failed'); }), /fetch failed/);
+  assert.equal(chamadas, 6);
 });
 
 test('cérebro: erro lançado pelo SDK também é classificado (limite de 5 horas)', async () => {

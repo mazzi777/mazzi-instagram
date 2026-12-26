@@ -15,7 +15,7 @@ O "funcionário" que cuida do @mazzisystems sozinho: decide o que postar e quand
 5. Reels narrados: roteiro (Claude) → voz **Edge TTS "Antonio"** (reserva: **Kokoro** voz masculina) → tempos por palavra com **Whisper** → montagem 9:16 no **Remotion** com legenda palavra a palavra → ffmpeg → validação técnica.
 6. Carrossel, imagem e stories: HTML com a marca → Playwright → JPEG, como hoje.
 7. As 8 checagens automáticas substituem a sua aprovação: fatos contra a base do produto, lista NUNCA, nota do gancho, legenda antes do "...mais", texto sem cara de IA, técnica, visual e repetição. Reprovou: regera até 2 vezes. Reprovou de novo: entra um post do **banco reserva**. Na dúvida, não posta.
-8. Métricas de cada post entram no planejamento da semana seguinte. O objetivo é 70% conversa no WhatsApp e 30% alcance e autoridade.
+8. Métricas de cada post entram no planejamento da semana seguinte. O objetivo é 70% conversa no WhatsApp e 30% alcance e autoridade (50/50 no estúdio desde 24/12/2026, enquanto o alcance é pequeno: `config.json` › `frequencia.estudio`).
 9. Alertas só por **e-mail do GitHub** (issue), e só quando algo quebra.
 10. Kill switch: `gh variable set AGENTE_PAUSADO -b true -R mazzi777/mazzi-instagram`.
 11. Público: só clínica de estética/HOF e restaurante, porque é o que o sistema tem. A lista de ramos vem do código do aj-clinic, então ramo novo entra sozinho quando existir no sistema.
@@ -126,7 +126,7 @@ O "funcionário" que cuida do @mazzisystems sozinho: decide o que postar e quand
 
 | Pasta / arquivo | Faz uma coisa |
 |---|---|
-| `agente/orquestrador.mjs` | Máquina de estado de cada peça: `planejada → roteiro → produzida → checada → aprovada → agendada → publicada`, ou então `reprovada → regerar \| reserva \| pulada`. Retoma de onde parou. |
+| `agente/orquestrador.mjs` | Máquina de estado de cada peça: `planejada → roteiro → produzida → checada → aprovada → agendada → publicada`, ou então `reprovada → regerar \| reserva \| pulada`. A pulada tenta de novo uma vez por dia, até a data dela. Retoma de onde parou. |
 | `agente/cerebro.mjs` | Única porta para o Claude. Chama o Agent SDK, valida a saída com zod, mede tokens e `total_cost_usd`, aplica o teto semanal e trata 401/limite. |
 | `agente/etapas/planejar.mjs` | Calendário da semana: temas, formatos, dias e horários. |
 | `agente/etapas/escrever.mjs` | Gancho, roteiro do reel, textos dos slides e stories, legenda. |
@@ -181,7 +181,7 @@ escrever (Sonnet) ──▶ G1..G5 em texto ──falhou──▶ regerar com os
 montar mídia ──▶ G6 técnica + G7 visual ──falhou──▶ remontar (máx. 2x) ──▶ reserva
         │ok                                                                  │ sem reserva válida
         ▼                                                                    ▼
-aprovada → agenda.json                                        pulada (não posta) + registro
+aprovada → agenda.json                                        pulada + aviso; tenta de novo amanhã, até a data dela
 ```
 
 Os motivos de reprovação voltam como instrução para a próxima tentativa. Toda tentativa fica no registro: texto, notas e motivos.
@@ -300,8 +300,8 @@ Mais limites da API que o agente respeita: a API não aceita figurinha nem filtr
 
 - Peças **já renderizadas e aprovadas** em `reserva/<id>/`, de temas que não envelhecem (dores do dia a dia, "como funciona", passo a passo).
 - Mínimo de 6 (2 de cada formato de feed + 2 conjuntos de stories). O agente repõe no semanal.
-- Antes de usar, a peça passa de novo por G1, G2 e G6 contra a base **atual**. A mesma peça não volta ao ar em menos de 21 dias (era 90 até 03/12/2026; o banco de 12 peças esgotava em um mês).
-- Usar a reserva **não é alerta**: entra no relatório. Vira issue se o banco ficar com menos de 3 peças válidas ou se 2 horários seguidos ficarem sem post.
+- Antes de usar, a peça passa de novo por G1, G2 e G6 contra a base **atual**. A mesma peça não volta ao ar em menos de 21 dias (era 90 até 03/12/2026; o banco de 12 peças esgotava em um mês). Com o estúdio ligado, peça que já saiu não volta nunca.
+- Usar a reserva **não é alerta**: entra no relatório. Vira issue se o banco ficar com menos de 3 peças válidas ou se uma peça dos próximos 3 dias reprovou e não há reserva que sirva.
 
 ---
 

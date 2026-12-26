@@ -350,7 +350,7 @@ export function promptPeca(item, motivosAnteriores = [], anterior = null, { capa
   return `Escreva a peça abaixo para o Instagram @mazzisystems.
 
 Formato: ${item.tipo}: ${formato}
-Ramo: ${item.ramo} · Objetivo: ${item.objetivo} · Tipo de conteúdo: ${item.conteudo}
+Ramo: ${item.ramo} · Objetivo: ${item.objetivo}${item.conteudo ? ` · Tipo de conteúdo: ${item.conteudo}` : ''}
 Tema: ${item.tema}
 Ângulo: ${item.angulo}
 Fatos da base que pode usar (e só estes, com estas palavras; não amplie, não some funções, não prometa resultado):

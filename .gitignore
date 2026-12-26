@@ -1,3 +1,6 @@
 publicar/erros.md
 node_modules/
 agente/erros.md
+__pycache__/
+# clipes em qualidade de arquivo, feitos no PC; o que o agente usa está em agente/estudio/acervo/clipes
+estudio/tomadas/

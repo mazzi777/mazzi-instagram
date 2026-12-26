@@ -1,0 +1,37 @@
+{
+  "rid": "2026-12-25-reel-o-termo-assinado-antes-de-a-paciente-che",
+  "criado_em": "2026-12-25",
+  "usada_em": [],
+  "tipo": "reel",
+  "arquivos": [
+    "2027-01-04-TERMO.mp4"
+  ],
+  "legenda": "O link vai pelo WhatsApp e a assinatura volta com data, hora e um código que mostra se o documento foi alterado.\n\nCom a sua anamnese é igual, e o alerta de alergia já aparece pra quem vai atender.\nTem paciente que não gosta de link? Aí você passa o tablet da recepção e ela assina ali mesmo, com o dedo.\n\nQuer ver na sua clínica? Chama no WhatsApp, link na bio.\n\nModelos 3D: Ideekay_012 e mbautistaa860 (Sketchfab, CC BY 4.0)\n\n#clinicadeestetica #gestaodeclinica",
+  "tema": "clinica · o termo assinado antes de a paciente chegar",
+  "gancho": "O termo assinado antes de ela sentar.",
+  "ramo": "clinica",
+  "objetivo": "conversa",
+  "ia": true,
+  "fatos": [
+    "clin.anamnese-termo",
+    "clin.fichas",
+    "clin.orcamento",
+    "clin.pacotes"
+  ],
+  "capa_ms": 1267,
+  "estudio": {
+    "formato": "tela-viva",
+    "pilar": "demonstracao",
+    "argumento": "ritmo-do-atendimento",
+    "tipoGancho": "contraste",
+    "abertura": "fachada",
+    "telas": [
+      "clinica-assinar",
+      "clinica-ficha-pc"
+    ],
+    "clipes": [],
+    "objetos": [],
+    "duracao_s": 20.23,
+    "trilha": "deep-house"
+  }
+}

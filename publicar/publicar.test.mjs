@@ -138,6 +138,14 @@ test('reel de 42 s só passa com duracao_max; duracao_max fora de 30–180 é er
   assert.match(validarSemana(reel((p) => { p.duracao_max = 200; }), { sondar: longo }).join('\n'), /duracao_max só vale para reel/);
 });
 
+test('reel de 14 s só passa com duracao_min; duracao_min fora de 12–20 é erro', () => {
+  const curto = () => ({ ...VIDEO_OK(), duracao: 14 });
+  const reel = (mudarReel) => montar({ mudar: (agenda) => mudarReel(agenda.pecas.find((p) => p.id === 'REEL')) }).dir;
+  assert.match(validarSemana(reel(() => {}), { sondar: curto }).join('\n'), /14s \(20 a 30\)/);
+  assert.deepEqual(validarSemana(reel((p) => { p.duracao_min = 12; }), { sondar: curto }), []);
+  assert.match(validarSemana(reel((p) => { p.duracao_min = 5; }), { sondar: curto }).join('\n'), /duracao_min só vale para reel/);
+});
+
 // Reel avulso (AV1, AV2...): os vídeos fixados do perfil, fora do rodízio da semana.
 const comAvulso = (mudarAv = () => {}) => montar({
   mudar: (agenda, d) => {

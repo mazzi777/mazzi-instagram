@@ -16,11 +16,13 @@ import { lerProduto } from './checagens/fatos.mjs';
 import { lerGanchosUsados } from './checagens/repeticao.mjs';
 import { atualizarBase, FONTES_VERTICALS } from './base/atualizar.mjs';
 import { planejarSemana, usoDasFuncoes } from './etapas/planejar.mjs';
+import { planejarEstudio } from './estudio/plano.mjs';
+import { historico } from './estudio/assinatura.mjs';
 import { capasRecentes } from './checagens/direcao.mjs';
-import { criarRegistro, produzirPendentes, cobrirComReserva, encherReserva, agendaAlheia, assumirSemana, revalidarAgenda, FORMATOS_PRODUZIDOS } from './orquestrador.mjs';
+import { criarRegistro, planoUmaVezPorDia, produzirPendentes, cobrirComReserva, encherReserva, agendaAlheia, assumirSemana, revalidarAgenda, FORMATOS_PRODUZIDOS } from './orquestrador.mjs';
 import { criarMeta, coletar } from './metricas.mjs';
 import { atualizarEstrategia } from './estrategia.mjs';
-import { criarReserva, situacao, lerReserva, ALERTA } from './reserva.mjs';
+import { criarReserva, guardadas, situacao, lerReserva, ALERTA } from './reserva.mjs';
 import { gravarRelatorio } from './relatorio.mjs';
 import { Produto, validar } from './lib/schemas.mjs';
 import { z } from 'zod';
@@ -44,6 +46,12 @@ export function semanaAlvo(hoje, pedida) {
   const desde = dataMais(hoje, 1);
   if (pedida && semana === segundaDa(hoje) && desde <= dataMais(semana, 6)) return { semana, desde };
   throw new Error(`a semana ${semana} já começou: só dá para assumir a semana em curso pedindo na mão, até sábado`);
+}
+
+/** Que semana o diário planeja se ninguém planejou: de sexta a domingo, a seguinte; de segunda a quinta, o que resta da que está correndo. */
+export function semanaQueFalta(hoje) {
+  const proxima = segundaSeguinte(hoje);
+  return [5, 6, 0].includes(new Date(`${hoje}T12:00:00Z`).getUTCDay()) ? { semana: proxima, desde: proxima } : { semana: segundaDa(hoje), desde: dataMais(hoje, 1) };
 }
 
 /** Ganchos das agendas do agente (além do guia/log.md), para a checagem de repetição. */
@@ -135,19 +143,17 @@ async function conferirChaveMeta({ env, erros, log, fetch }) {
   }
 }
 
-/** Avisos do banco reserva: poucas peças válidas (depois que ele já encheu uma vez) ou 2 horários seguidos sem post. */
-export function avisosDaReserva({ saida, hoje, produto, banco = RAIZ }) {
+/** Avisos do banco reserva: poucas peças válidas (depois que ele já encheu uma vez), e cada peça dos próximos 3 dias que reprovou sem ter reserva. */
+export function avisosDaReserva({ saida, hoje, produto, banco = RAIZ, inedita = false }) {
   const avisos = [];
-  const st = situacao(banco, { produto, hoje });
-  if (st.total < ALERTA && lerReserva(banco).length >= 6) avisos.push({ peca: 'banco reserva', mensagem: `só ${st.total} peça(s) válida(s) no banco reserva (mínimo ${ALERTA}). Se o Claude parar, horários vão ficar sem post.` });
-  const itens = [segundaDa(hoje), dataMais(segundaDa(hoje), 7)].flatMap((s) => {
-    const f = path.join(saida, 'semanas', s, 'plano.json');
-    return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).pecas.map((p) => ({ ...p, semana: s })) : [];
-  }).filter((p) => p.dia >= hoje).sort((a, b) => a.dia.localeCompare(b.dia) || a.horario.localeCompare(b.horario));
-  for (let i = 1; i < itens.length; i++) {
-    if (itens[i - 1].situacao === 'pulada' && itens[i].situacao === 'pulada') {
-      avisos.push({ peca: 'horários sem post', mensagem: `${itens[i - 1].semana}/${itens[i - 1].id} e ${itens[i].id} reprovaram e não havia reserva: 2 horários seguidos vão ficar sem post.` });
-      break;
+  const st = situacao(banco, { produto, hoje, inedita, pecas: historico([...new Set([banco, saida])]) });
+  if (st.total < ALERTA && lerReserva(banco).filter((r) => !inedita || r.estudio).length >= 6) avisos.push({ peca: 'banco reserva', mensagem: `só ${st.total} peça(s) válida(s) no banco reserva (mínimo ${ALERTA}). Se o Claude parar, horários vão ficar sem post.` });
+  const ate = dataMais(hoje, 3);
+  for (const semana of new Set([segundaDa(hoje), segundaDa(ate)])) {
+    const f = path.join(saida, 'semanas', semana, 'plano.json');
+    if (!existsSync(f)) continue;
+    for (const p of JSON.parse(readFileSync(f, 'utf8')).pecas) {
+      if (p.situacao === 'pulada' && p.dia >= hoje && p.dia <= ate) avisos.push({ peca: 'horário sem post', mensagem: `${semana}/${p.id} (${p.tipo} de ${p.dia}, ${p.horario}) reprovou e não há reserva que sirva. O agente tenta de novo todo dia até a data dela, enquanto houver folga no uso da semana; se continuar assim, esse horário fica sem post.` });
     }
   }
   return avisos;
@@ -184,7 +190,8 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
 
   let produto = lerProduto();
   // O banco reserva é um só (o real). No ensaio ele é lido e reposto, mas usar uma peça não gasta a vez dela.
-  const reserva = criarReserva({ raiz: RAIZ, saida, produto, marcar: !ensaio });
+  const inedita = Boolean(config.estudio);
+  const reserva = criarReserva({ raiz: RAIZ, saida, produto, marcar: !ensaio, inedita });
   const formatos = config.formatosAtivos ?? FORMATOS_PRODUZIDOS;
   const usados = [...lerGanchosUsados(RAIZ), ...ganchosDasAgendas(saida)];
   const ctxBase = { raiz: RAIZ, saida, config, cerebro, usados, hoje, registrar, reserva };
@@ -195,8 +202,10 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
       for (const semana of [...new Set([segundaDa(hoje), segundaDa(dataMais(hoje, 3))])]) {
         const r = await cobrirComReserva({ ...ctxBase, produto, semana, desde: hoje, ate: dataMais(hoje, 3) });
         if (r.cobertas.length || r.descobertas.length) log.push(`${semana}: da reserva ${r.cobertas.join(', ') || 'nenhuma'}; sem post ${r.descobertas.join(', ') || 'nenhuma'}`);
+        for (const id of r.descobertas) erros.push({ peca: 'horário sem post', mensagem: `${semana}/${id}: o agente está em modo só reserva e o banco não tem peça que sirva. Esse horário fica sem post.` });
       }
-      erros.push(...avisosDaReserva({ saida, hoje, produto }));
+      // Os horários sem post já estão na lista acima: daqui vem só o estoque do banco.
+      erros.push(...avisosDaReserva({ saida, hoje, produto, inedita }).filter((a) => a.peca === 'banco reserva'));
     }
     return { erros, log };
   }
@@ -210,10 +219,10 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
     log.push(`Estratégia: ${estrategia.comNota.length} post(s) medidos, ${estrategia.mudancas.length} peso(s) mudaram.`);
     const fAgenda = path.join(saida, 'semanas', semana, 'agenda.json');
     const ocupados = new Set(existsSync(fAgenda) ? JSON.parse(readFileSync(fAgenda, 'utf8')).pecas.map((p) => p.id) : []);
-    const { plano, tentativas } = await planejarSemana({ raiz: RAIZ, semana, config, produto, cerebro, formatos, estadoResumo: estrategia.resumo, ganchosRecentes: usados.filter((u) => u.data >= dataMais(hoje, -42)), novidades, desde, ocupados,
+    const { plano, tentativas } = await planoUmaVezPorDia({ saida, semana, hoje, cerebro }, () => config.estudio ? planejarEstudio({ raiz: RAIZ, semana, desde, config, produto, cerebro, pecas: historico([...new Set([RAIZ, saida])]), guardadas: guardadas(RAIZ, dataMais(semana, -21)), estadoResumo: estrategia.resumo, novidades, ocupados }) : planejarSemana({ raiz: RAIZ, semana, config, produto, cerebro, formatos, estadoResumo: estrategia.resumo, ganchosRecentes: usados.filter((u) => u.data >= dataMais(hoje, -42)), novidades, desde, ocupados,
       // O ensaio de 12/11 mostrou o plano repetindo o tema da semana anterior com outro gancho: o planejador vê os temas.
       temasRecentes: capasRecentes([...new Set([RAIZ, saida])], { limite: 30, comStories: true }).filter((t) => t.dia >= dataMais(hoje, -14) && t.tema),
-      usoFuncoes: usoDasFuncoes(produto, capasRecentes([...new Set([RAIZ, saida])], { limite: 200, comStories: true }).filter((t) => t.dia >= dataMais(hoje, -42))), hoje });
+      usoFuncoes: usoDasFuncoes(produto, capasRecentes([...new Set([RAIZ, saida])], { limite: 200, comStories: true }).filter((t) => t.dia >= dataMais(hoje, -42))), hoje }));
     mkdirSync(path.dirname(fPlano), { recursive: true });
     writeFileSync(fPlano, `${JSON.stringify({ semana, criado_em: hoje, tentativas, ...plano }, null, 2)}\n`);
     registrar({ tipo: 'plano', peca: semana, detalhe: plano.porque });
@@ -246,15 +255,18 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
       }
       // O semanal também confere o banco: se ele passasse "limpo" com a reserva abaixo do mínimo, o workflow fecharia
       // o aviso aberto como resolvido (o mesmo erro da #17, agora pelo semanal em vez dos stories).
-      erros.push(...avisosDaReserva({ saida, hoje, produto }));
+      erros.push(...avisosDaReserva({ saida, hoje, produto, inedita }));
       const estrategia = atualizarEstrategia(RAIZ, hoje, saida);
-      const f = gravarRelatorio({ saida, hoje, semanaIso: semanaIso(new Date(`${hoje}T12:00:00Z`)), raiz: RAIZ, estrategia, reserva: situacao(RAIZ, { produto, hoje }), gasto: cerebro.gastoSemana() });
+      const f = gravarRelatorio({ saida, hoje, semanaIso: semanaIso(new Date(`${hoje}T12:00:00Z`)), raiz: RAIZ, estrategia, reserva: situacao(RAIZ, { produto, hoje, inedita, pecas: historico([...new Set([RAIZ, saida])]) }), gasto: cerebro.gastoSemana() });
       log.push(`Relatório: ${path.relative(RAIZ, f)}`);
     } else if (comando === 'diario') {
-      // Sexta a domingo: se o semanal de sábado não conseguiu planejar (limite, erro), o diário tenta de novo.
-      const proxima = segundaSeguinte(hoje);
-      if ([5, 6, 0].includes(new Date(`${hoje}T12:00:00Z`).getUTCDay()) && !agendaAlheia(saida, proxima) && await planejarSeFaltar(proxima)) {
-        log.push(`O plano de ${proxima} faltava: planejado no diário.`);
+      // Se o semanal de sábado não conseguiu planejar (limite, erro), o diário tenta de novo.
+      // Se não der de novo, o resto da rodada segue: produzir e cobrir com a reserva os próximos dias não dependem desse plano.
+      const falta = semanaQueFalta(hoje);
+      try {
+        if (!agendaAlheia(saida, falta.semana) && await planejarSeFaltar(falta.semana, [], falta.desde)) log.push(`O plano de ${falta.semana} faltava: planejado no diário.`);
+      } catch (e) {
+        erros.push(erroComoAviso(e));
       }
       const ate = dataMais(hoje, 3);
       for (const semana of [...new Set([segundaDa(hoje), segundaDa(ate)])]) {
@@ -270,7 +282,7 @@ export async function rodar(comando, { env = process.env, agora = () => new Date
           break;
         }
       }
-      erros.push(...avisosDaReserva({ saida, hoje, produto }));
+      erros.push(...avisosDaReserva({ saida, hoje, produto, inedita }));
       const puladasHoje = [];
       for (const semana of [segundaDa(hoje)]) {
         const f = path.join(saida, 'semanas', semana, 'plano.json');
@@ -292,7 +304,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (r.gasto !== undefined) console.log(`Uso da semana: US$ ${r.gasto.toFixed(2)} equivalente.`);
   const arquivo = path.join(RAIZ, 'agente', 'erros.md');
   if (r.erros.length) {
-    const texto = r.erros.map((e) => `### ${e.peca}\n\n${e.mensagem}`).join('\n\n');
+    const texto = [...new Set(r.erros.map((e) => `### ${e.peca}\n\n${e.mensagem}`))].join('\n\n');
     writeFileSync(arquivo, `${texto}\n`);
     console.error(texto);
     process.exit(1);

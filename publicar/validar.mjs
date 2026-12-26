@@ -127,8 +127,10 @@ export function validarPeca(dir, semana, peca, { sondar = sondarVideo, agente = 
       if (v.codec !== 'h264') erros.push(`${onde}: ${nome} em ${v.codec}, esperado h264`);
       if (!v.audio) erros.push(`${onde}: ${nome} sem faixa de áudio`);
       // Padrão da semana: 20 a 30 s. Peça especial (ex.: lançamento) pode declarar "duracao_max" (até 180 s).
+      // Peça sem narração (letreiro, maquete) pode declarar "duracao_min" (de 12 a 20 s).
       const maximo = peca.duracao_max ?? (agente ? 45 : 30);
-      if (!(v.duracao >= 20 && v.duracao <= maximo + 0.5)) erros.push(`${onde}: ${nome} com ${v.duracao}s (20 a ${maximo})`);
+      const minimo = peca.duracao_min ?? 20;
+      if (!(v.duracao >= minimo && v.duracao <= maximo + 0.5)) erros.push(`${onde}: ${nome} com ${v.duracao}s (${minimo} a ${maximo})`);
     } else {
       if (!/\.jpe?g$/i.test(nome)) { erros.push(`${onde}: ${nome} precisa ser JPEG`); continue; }
       const t = tamanhoJpeg(readFileSync(caminho));
@@ -148,6 +150,9 @@ export function validarPeca(dir, semana, peca, { sondar = sondarVideo, agente = 
   }
   if (peca.duracao_max !== undefined && !(peca.tipo === 'reel' && Number.isInteger(peca.duracao_max) && peca.duracao_max >= 30 && peca.duracao_max <= DURACAO_MAX_LIMITE)) {
     erros.push(`${onde}: duracao_max só vale para reel e precisa ser inteiro de 30 a ${DURACAO_MAX_LIMITE}`);
+  }
+  if (peca.duracao_min !== undefined && !(peca.tipo === 'reel' && Number.isInteger(peca.duracao_min) && peca.duracao_min >= 12 && peca.duracao_min <= 20)) {
+    erros.push(`${onde}: duracao_min só vale para reel e precisa ser inteiro de 12 a 20`);
   }
   return erros;
 }

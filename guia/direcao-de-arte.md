@@ -1,4 +1,6 @@
-# Direção de arte do @mazzisystems
+# Direção de arte do @mazzisystems (molde de 12/11 a 24/12/2026)
+
+> **Aposentado em 24/12/2026.** A direção de arte atual está em `guia/estudio.md`. Este molde só volta a valer com `"estudio": false` em `agente/config.json`.
 
 Criado em 12/11/2026. Vale junto com `guia/marca.md` (que vale mais em caso de conflito). O código cobra o que está marcado com **(código)**; o editor automático (G9b) cobra o resto.
 

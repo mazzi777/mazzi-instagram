@@ -43,7 +43,7 @@ function promptComImagens(texto, imagens) {
   return (async function* () { yield { type: 'user', message: { role: 'user', content }, parent_tool_use_id: null }; }());
 }
 
-export async function consultarSdk({ modelo, sistema, prompt, imagens = [], schemaJson, ferramentas = [], maxTurns, tetoUsd, effort }) {
+export async function consultarSdk({ modelo, reserva, sistema, prompt, imagens = [], schemaJson, ferramentas = [], maxTurns, tetoUsd, effort }) {
   const { query, createSdkMcpServer, tool } = await import('@anthropic-ai/claude-agent-sdk');
   // Ferramentas chegam como { name, description, shape, handler } (as etapas não importam o SDK): aqui viram ferramentas do SDK.
   const prontas = ferramentas.map((t) => (t.shape ? tool(t.name, t.description, t.shape, t.handler) : t));
@@ -53,6 +53,8 @@ export async function consultarSdk({ modelo, sistema, prompt, imagens = [], sche
     prompt: imagens.length ? promptComImagens(prompt, imagens) : prompt,
     options: {
       model: modelo,
+      // modelo fora do ar ou aposentado: o SDK tenta o reserva em vez de derrubar a semana
+      ...(reserva && reserva !== modelo ? { fallbackModel: reserva } : {}),
       systemPrompt: sistema,
       tools: [],
       mcpServers,
@@ -70,7 +72,7 @@ export async function consultarSdk({ modelo, sistema, prompt, imagens = [], sche
   let fim = null;
   for await (const msg of conversa) if (msg.type === 'result') fim = msg;
   if (!fim) return { ok: false, erro: 'o SDK terminou sem resultado', custo: 0, entrada: 0, saidaTokens: 0 };
-  const uso = { custo: fim.total_cost_usd ?? 0, entrada: (fim.usage?.input_tokens ?? 0) + (fim.usage?.cache_read_input_tokens ?? 0) + (fim.usage?.cache_creation_input_tokens ?? 0), saidaTokens: fim.usage?.output_tokens ?? 0 };
+  const uso = { modelo: Object.keys(fim.modelUsage ?? {}).join('+'), custo: fim.total_cost_usd ?? 0, entrada: (fim.usage?.input_tokens ?? 0) + (fim.usage?.cache_read_input_tokens ?? 0) + (fim.usage?.cache_creation_input_tokens ?? 0), saidaTokens: fim.usage?.output_tokens ?? 0 };
   if (fim.subtype === 'success' && !fim.is_error) {
     return { ok: true, saida: fim.structured_output ?? JSON.parse(fim.result), ...uso };
   }
@@ -90,7 +92,7 @@ export function criarCerebro({ raiz, config, agora = () => new Date(), consultar
 
   function anotar(etapa, modelo, r) {
     const uso = lerUso();
-    uso.chamadas.push({ em: agora().toISOString(), etapa, modelo, custo_usd: +(r.custo ?? 0).toFixed(5), entrada: r.entrada ?? 0, saida: r.saidaTokens ?? 0 });
+    uso.chamadas.push({ em: agora().toISOString(), etapa, modelo: r.modelo || modelo, custo_usd: +(r.custo ?? 0).toFixed(5), entrada: r.entrada ?? 0, saida: r.saidaTokens ?? 0 });
     mkdirSync(pasta, { recursive: true });
     writeFileSync(arquivoSemana(), `${JSON.stringify(uso, null, 1)}\n`);
   }
@@ -101,7 +103,7 @@ export function criarCerebro({ raiz, config, agora = () => new Date(), consultar
     if (gasto >= teto) throw new ErroTeto(`teto semanal de uso atingido (US$ ${gasto.toFixed(2)} de ${teto} equivalente)`);
     // O SDK às vezes lança em vez de devolver um resultado de erro: os dois caminhos são tratados igual.
     const r = await consultar({
-      modelo, sistema, prompt, imagens, schemaJson: schemaParaClaude(schema), ferramentas, maxTurns, effort,
+      modelo, reserva: config.modelos.reserva, sistema, prompt, imagens, schemaJson: schemaParaClaude(schema), ferramentas, maxTurns, effort,
       tetoUsd: Math.max(0.05, Math.min(1.5, teto - gasto)),
     }).catch((e) => ({ ok: false, erro: e.message, custo: 0 }));
     anotar(etapa, modelo, r);
@@ -115,8 +117,8 @@ export function criarCerebro({ raiz, config, agora = () => new Date(), consultar
   }
 
   /** Juiz no formato que as checagens esperam: (tarefa, texto, imagens?) => objeto do schema. */
-  const juiz = (schema, etapa = 'juiz', modelo = config.modelos.juiz) => (tarefa, texto, imagens = []) => pedir({
-    etapa, modelo, sistema: tarefa, prompt: `PEÇA A CONFERIR:\n\n${texto}`, imagens, schema, maxTurns: 2, effort: 'low',
+  const juiz = (schema, etapa = 'juiz', modelo = config.modelos.juiz, effort = 'low') => (tarefa, texto, imagens = []) => pedir({
+    etapa, modelo, sistema: tarefa, prompt: `PEÇA A CONFERIR:\n\n${texto}`, imagens, schema, maxTurns: 2, effort,
   });
 
   const economico = () => gastoSemana() >= teto * config.uso.economicoEm;

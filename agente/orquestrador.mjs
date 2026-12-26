@@ -2,7 +2,8 @@
 // escrever → G1–G5/G8 → G9a direção de arte (código) → imagens ou reel (voz, legenda, vídeo) → G6 técnica + G7 visual
 // + G9b editor (na mesma chamada do G7: notas de qualidade com as últimas peças do perfil e ética médica) → aprovada.
 // A direção de arte (G9a) roda antes dos juízes pagos: reprovar ali não gasta Claude além do redator.
-// Reprovou: regera com os motivos (até config.checagens.regeracoes vezes). Esgotou: reserva. Sem reserva: pulada.
+// Reprovou: regera com os motivos (até config.checagens.regeracoes vezes). Esgotou: reserva. Sem reserva: pulada, e tenta de novo no
+// dia seguinte (uma rodada por dia) até a data dela passar.
 // Tudo vai para registro/AAAA-MM-DD.jsonl. Retomável: o plano fica em semanas/SEMANA/plano.json e
 // a rodada diária produz o que ainda falta.
 // `raiz` é o repositório (guias, base); `saida` é onde vão semanas/, registro/ e uso/ (no ensaio: ensaio/).
@@ -18,7 +19,10 @@ import { capturar, paginasDaPeca } from './imagens/capturar.mjs';
 import { montarReel } from './ferramentas/montar_video.mjs';
 import { ffprobe } from './ferramentas/binarios.mjs';
 import { Registro, validar } from './lib/schemas.mjs';
-import { situacao, guardar, pautasEvergreen, escolherPautas, lerReserva } from './reserva.mjs';
+import { situacao, guardadas, guardar, pautasEvergreen, escolherPautas, lerReserva } from './reserva.mjs';
+import { produzirPecaEstudio } from './estudio/producao.mjs';
+import { planejarReserva } from './estudio/plano.mjs';
+import { assinaturaDe, historico } from './estudio/assinatura.mjs';
 
 export const FORMATOS_COM_IMAGEM = ['carrossel', 'imagem', 'stories'];
 export const FORMATOS_PRODUZIDOS = [...FORMATOS_COM_IMAGEM, 'reel'];
@@ -81,6 +85,7 @@ export async function produzirPeca(item, ctx) {
   const pasta = path.join(saida, 'semanas', semana);
   const onde = `${semana}/${item.id}`;
   if (ctx.soReserva) return usarReserva(item, ctx, ['modo só reserva (sem Claude)']);
+  if (item.formato && config.estudio) return produzirPecaEstudio(item, ctx, usarReserva); // desligado no meio da semana, a peça sai pelo molde anterior
   const juizes = juizesDeTexto(cerebro);
   const juizFinal = cerebro.juiz(RevisaoFinal, 'juiz:visual', config.modelos.juizVisual);
   // As últimas capas do feed (antes do dia desta peça): a capa nova não repete, e o editor julga a novidade com elas.
@@ -162,7 +167,9 @@ async function usarReserva(item, ctx, motivos) {
   const capas = ctx.capas ?? capasRecentes([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])], { antesDe: item.dia, limite: 6 }).filter((c) => c.layout !== 'reel').slice(0, 2);
   // Tema e funções das últimas 3 semanas e da própria semana (o ig-revisor pegou a reserva repetindo os dois).
   const recentes = capasRecentes([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])], { limite: 40, comStories: true }).filter((x) => x.dia >= dataMais(item.dia, -21));
-  const r = ctx.reserva ? await ctx.reserva.pegar({ tipo: item.tipo, item, semana: ctx.semana, hoje: ctx.hoje, capas, usados: ctx.usados ?? [], recentes }) : null;
+  // As que a semana ainda vai produzir também contam: a reserva de hoje não pode ser a ideia de amanhã.
+  const pecas = [...(ctx.porVir ?? []), ...(ctx.pecas ?? historico([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])]))];
+  const r = ctx.reserva ? await ctx.reserva.pegar({ tipo: item.tipo, item, semana: ctx.semana, hoje: ctx.hoje, capas, usados: ctx.usados ?? [], recentes, pecas }) : null;
   if (r) {
     ctx.registrar({ tipo: 'reserva', peca: onde, motivos, detalhe: `usou a reserva ${r.origemId}` });
     return { status: 'reserva', entrada: r.entrada };
@@ -170,6 +177,10 @@ async function usarReserva(item, ctx, motivos) {
   ctx.registrar({ tipo: 'pulada', peca: onde, motivos, detalhe: 'sem reserva válida: na dúvida, não posta' });
   return { status: 'pulada' };
 }
+
+/** A impressão digital das peças do plano que ainda não ficaram prontas, menos a da vez. Só o estúdio diz a ideia e o formato antes. */
+const porVir = (plano, prontas, item, desde) => plano.pecas.filter((p) => p.formato && p.id !== item.id && !prontas.has(p.id) && p.dia >= desde)
+  .map((p) => assinaturaDe({ ...p, estudio: { formato: p.formato, pilar: p.pilar, argumento: p.argumento } }));
 
 /** Grava a peça na agenda da semana (cria a agenda do agente se precisar). */
 export function gravarNaAgenda(saida, semana, entrada) {
@@ -180,10 +191,6 @@ export function gravarNaAgenda(saida, semana, entrada) {
   gravarJson(f, agenda);
 }
 
-/**
- * Produz as peças do plano que ainda não estão na agenda nem foram puladas, com dia entre `desde` e `ate`.
- * Para ao bater no teto ou no limite do plano (a próxima rodada continua).
- */
 /**
  * SPEC 6.2.3: confere de novo as peças prontas de `desde` a `ate` que ainda não começaram a sair. Mídia sumida ou
  * quebrada, ou função que saiu do ar na base: a peça sai da agenda e volta para o plano, e o diário refaz
@@ -210,7 +217,7 @@ export function revalidarAgenda({ raiz, saida = raiz, semana, desde, ate, regist
     refeitas.push({ id: p.id, motivos });
     limparPeca(dir, semana, p.id);
     const item = plano.pecas.find((x) => x.id === p.id);
-    if (item) delete item.situacao;
+    if (item) { delete item.situacao; delete item.tentada_em; }
     registrar({ tipo: 'reprovada', peca: `${semana}/${p.id}`, motivos, detalhe: 'ficou inválida depois de aprovada: volta para ser refeita' });
   }
   if (refeitas.length) {
@@ -243,8 +250,31 @@ export function agendaAlheia(saida, semana) {
   return existsSync(f) && lerJson(f, {}).produtor !== 'agente';
 }
 
+/**
+ * Plano que gastou e não saiu (as regras recusaram, resposta fora do formato) usa o modelo mais caro: uma tentativa por dia. Nas
+ * outras rodadas do dia o aviso é o mesmo, para o workflow não fechar a issue como resolvida nem comentar de novo.
+ */
+export async function planoUmaVezPorDia({ saida, semana, hoje, cerebro }, planejar) {
+  const f = path.join(saida, 'semanas', semana, 'plano-falhou.json');
+  const falhou = lerJson(f, null);
+  if (falhou?.dia === hoje) throw new Error(falhou.mensagem);
+  const antes = cerebro.gastoSemana();
+  try {
+    const r = await planejar();
+    rmSync(f, { force: true });
+    return r;
+  } catch (e) {
+    if (!e.parar && cerebro.gastoSemana() > antes) gravarJson(f, { dia: hoje, mensagem: e.message });
+    throw e;
+  }
+}
+
+/**
+ * Produz as peças do plano que ainda não estão na agenda, com dia entre `desde` e `ate`. A que já foi pulada hoje espera amanhã.
+ * Para ao bater no teto ou no limite do plano (a próxima rodada continua).
+ */
 export async function produzirPendentes({ desde, ate, ...ctx }) {
-  const { raiz, saida = raiz, semana, registrar } = ctx;
+  const { raiz, saida = raiz, semana, registrar, hoje } = ctx;
   // Semana da rotina antiga ou do Windsor: não é erro (o diário passa por elas até a 1ª semana do agente), só não mexe.
   if (agendaAlheia(saida, semana)) return { feitas: [], parou: null, alheia: true };
   const fPlano = path.join(saida, 'semanas', semana, 'plano.json');
@@ -254,13 +284,18 @@ export async function produzirPendentes({ desde, ate, ...ctx }) {
   const prontas = new Set(agenda.pecas.map((p) => p.id));
   const feitas = [];
   for (const item of plano.pecas) {
-    if (prontas.has(item.id) || item.situacao === 'pulada' || item.dia < desde || item.dia > ate) continue;
+    if (prontas.has(item.id) || (item.tentada_em && item.tentada_em === hoje) || item.dia < desde || item.dia > ate) continue;
     try {
-      const r = await produzirPeca(item, ctx);
-      if (r.entrada) gravarNaAgenda(saida, semana, r.entrada);
+      // A que já reprovou em outro dia só volta ao Claude com metade do uso da semana livre: a outra metade é do plano e da
+      // produção da semana seguinte. Sem essa folga, só a reserva.
+      const semFolga = item.tentada_em && ctx.cerebro.gastoSemana() >= ctx.config.uso.tetoSemanalUsd / 2;
+      const daVez = { ...ctx, porVir: porVir(plano, prontas, item, desde) };
+      const r = semFolga ? await usarReserva(item, daVez, ['já reprovou em outro dia e o uso da semana passou da metade']) : await produzirPeca(item, daVez);
+      if (r.entrada) { gravarNaAgenda(saida, semana, r.entrada); prontas.add(item.id); }
       // G8 também dentro da rodada: o próximo gancho da semana não pode repetir este.
       if (r.entrada?.gancho) ctx.usados?.push({ data: item.dia, gancho: r.entrada.gancho });
       item.situacao = r.status;
+      if (r.status === 'pulada') item.tentada_em = hoje; else delete item.tentada_em;
       gravarJson(fPlano, plano);
       feitas.push({ id: item.id, status: r.status, ...(r.motivos ? { motivos: r.motivos } : {}) });
     } catch (e) {
@@ -273,7 +308,7 @@ export async function produzirPendentes({ desde, ate, ...ctx }) {
 
 /**
  * Sem Claude (limite do plano ou modo só reserva): as peças de `desde` a `ate` que ainda não estão prontas
- * entram do banco reserva. Devolve { cobertas[], descobertas[] } (descoberta = vai ficar sem post).
+ * entram do banco reserva. Devolve { cobertas[], descobertas[] }. A descoberta continua pendente: quando o Claude voltar, é produzida.
  */
 export async function cobrirComReserva({ desde, ate, ...ctx }) {
   const { saida = ctx.raiz, semana } = ctx;
@@ -284,10 +319,9 @@ export async function cobrirComReserva({ desde, ate, ...ctx }) {
   const cobertas = [];
   const descobertas = [];
   for (const item of plano.pecas) {
-    if (prontas.has(item.id) || item.situacao === 'pulada' || item.dia < desde || item.dia > ate) continue;
-    const r = await usarReserva(item, ctx, ['sem Claude nesta rodada']);
-    if (r.entrada) { gravarNaAgenda(saida, semana, r.entrada); cobertas.push(item.id); } else descobertas.push(item.id);
-    item.situacao = r.status;
+    if (prontas.has(item.id) || item.dia < desde || item.dia > ate) continue;
+    const r = await usarReserva(item, { ...ctx, porVir: porVir(plano, prontas, item, desde) }, ['sem Claude nesta rodada']);
+    if (r.entrada) { gravarNaAgenda(saida, semana, r.entrada); prontas.add(item.id); item.situacao = r.status; cobertas.push(item.id); } else descobertas.push(item.id);
   }
   gravarJson(fPlano, plano);
   return { cobertas, descobertas };
@@ -299,30 +333,39 @@ export async function cobrirComReserva({ desde, ate, ...ctx }) {
  * ctx igual ao de produzirPeca + { banco (pasta do banco), semana (só para nomes e dia) }.
  */
 export async function encherReserva({ banco, maximo = 1, ...ctx }) {
-  const { produto, hoje, semana, cerebro } = ctx;
+  const { produto, hoje, semana, cerebro, config } = ctx;
+  const jaSairam = config.estudio ? historico([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])]) : [];
   // Renova o banco até ter o mínimo de peças no visual novo (as do molde antigo seguem como última opção).
-  const falta = situacao(banco, { produto, hoje }).faltamNovas;
+  const falta = situacao(banco, { produto, hoje, inedita: Boolean(config.estudio), pecas: jaSairam }).faltamNovas;
   if (!falta.length || cerebro.economico()) return [];
   const tipos = falta.slice(0, maximo);
-  // Semente = número da semana: pauta que reprovou não volta na semana seguinte só porque o banco não cresceu.
-  const semente = Math.floor(Date.parse(`${semana}T12:00:00Z`) / (7 * 86400000));
   // Pauta que reprovou nas últimas 4 semanas fica no fim da fila (revisão da PR #20: sem isso, com o banco cheio de
   // agenda/caixa, as poucas pautas de função ausente voltariam toda semana mesmo reprovando).
   const recusadas = pautasRecusadas(ctx.saida ?? ctx.raiz, { desde: dataMais(hoje, -28) });
-  const pautas = escolherPautas(pautasEvergreen(produto), { banco: lerReserva(banco), quantas: tipos.length, semente, recusadas });
+  let pautas;
+  let pecas;
+  if (config.estudio) {
+    // O que está guardado e ainda não saiu conta como peça desta semana: a reserva também não se repete.
+    pecas = [...guardadas(banco, semana), ...jaSairam];
+    pautas = await planejarReserva({ raiz: ctx.raiz, semana, tipos, config, produto, cerebro, pecas, recusadas });
+  } else {
+    // Semente = número da semana: pauta que reprovou não volta na semana seguinte só porque o banco não cresceu.
+    const semente = Math.floor(Date.parse(`${semana}T12:00:00Z`) / (7 * 86400000));
+    pautas = escolherPautas(pautasEvergreen(produto), { banco: lerReserva(banco), quantas: tipos.length, semente, recusadas });
+  }
   const feitas = [];
   for (const [k, tipo] of tipos.entries()) {
     const pauta = pautas[k];
     if (!pauta) break;
     const { chave, ...dados } = pauta;
     const item = {
-      id: `R${k + 1}`, dia: semana, horario: '07:40', tipo, objetivo: 'conversa', exploracao: false, ...dados,
+      id: `R${k + 1}`, dia: semana, horario: '07:40', tipo, objetivo: 'conversa', exploracao: false, reserva: true, ...dados,
       angulo: `${pauta.angulo} (Peça de reserva: precisa valer daqui a meses. Nada de data, "essa semana", novidade ou lançamento.)`,
     };
     const tmp = mkdtempSync(path.join(tmpdir(), 'mazzi-reserva-'));
     try {
       // Peça de reserva vai ao ar daqui a semanas: não é comparada com as capas e peças de hoje (capas: []).
-      const r = await produzirPeca(item, { ...ctx, saida: tmp, reserva: null, soReserva: false, capas: [], recentes: [] });
+      const r = await produzirPeca(item, { ...ctx, saida: tmp, reserva: null, soReserva: false, capas: [], recentes: [], ...(pecas ? { pecas } : {}) });
       // O id leva a pauta: duas rodadas no mesmo dia nunca gravam por cima uma da outra.
       const rid = `${hoje}-${tipo}-${chave}`;
       if (r.status === 'aprovada') {
