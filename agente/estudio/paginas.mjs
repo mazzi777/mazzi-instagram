@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { sorteio } from '../video/motion/roteiro.mjs';
-import { OBJETOS, PASTA, RESPIROS, TELAS, imagensDaTela } from './acervo.mjs';
+import { OBJETOS, PASTA, RESPIROS, TELAS, imagensDaTela, temArea } from './acervo.mjs';
 import { COR, FACHADA, FONTES, MUNDOS, PORTA, TINTAS, mundoDe, pinturaDe } from './identidade.mjs';
 import { emCartaz, emLinhas } from './linhas.mjs';
 
@@ -89,7 +89,7 @@ function acerto(nome, { corte, centro, a, fy, s, giro, livre }) {
 function tela(id, { passo = 1, foco, caixa: [cx, cy, cl, ca], giro, corte, aoAlto }) {
   const t = TELAS[id];
   const [l, a] = t.tipo === 'pc' ? [2832, 1824] : [1170, 2532];
-  foco ??= t.passos?.[passo - 1].olha;
+  if (!temArea(t, foco, passo)) foco = t.passos?.[passo - 1].olha;
   const area = t.areas[foco] ?? (t.tipo === 'pc' ? [22, 5, 52, 72] : [0, 0, 100, 44]);
   const [ax, ay, aw, ah] = area.map((v, i) => (v / 100) * (i % 2 ? a : l));
   const s = Math.min((cl * 0.94) / aw, (ca * 0.86) / ah, t.tipo === 'pc' ? 1.2 : 1.05);

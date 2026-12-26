@@ -13,7 +13,7 @@ import { criarReserva, guardadas, guardar, lerReserva, motivosParaNaoUsar, situa
 import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
 import { variedade } from '../relatorio.mjs';
 import { Peca, validar } from '../lib/schemas.mjs';
-import { CLIPES, creditos, imagensDaTela, OBJETOS, objetosPara, PASTA, RESPIROS, TELAS, telasPara, temClipe } from '../estudio/acervo.mjs';
+import { CLIPES, creditos, imagensDaTela, OBJETOS, objetosPara, PASTA, RESPIROS, TELAS, telasPara, temArea, temClipe } from '../estudio/acervo.mjs';
 import { assinaturaDe, desviouDaIdeia, historico, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
 import { calcular, conferirConta, conferirNumero } from '../estudio/conta.mjs';
 import { conferirTexto, materialDaPeca, promptEstudio } from '../estudio/escrita.mjs';
@@ -79,11 +79,19 @@ test('acervo: toda tela e todo objeto do catálogo tem arquivo, e as funções d
   for (const [id, t] of Object.entries(TELAS)) {
     for (const nome of imagensDaTela(id)) assert.ok(existsSync(path.join(PASTA, 'telas', `${nome}.webp`)), nome);
     if (produto.ramos.includes(t.ramo)) for (const f of t.funcoes) assert.ok(ids.has(f), `${id}: ${f} não está na base`);
-    for (const p of t.passos ?? []) if (p.olha) assert.ok(t.areas[p.olha], `${id}: área ${p.olha}`);
+    for (const [i, p] of (t.passos ?? []).entries()) if (p.olha) assert.ok(temArea(t, p.olha, i + 1), `${id}: área ${p.olha} no passo ${i + 1}`);
   }
   for (const id of Object.keys(OBJETOS)) assert.ok(existsSync(path.join(PASTA, 'objetos', `${id}.webp`)), id);
   assert.ok(telasPara('restaurante', produto).length >= 5 && telasPara('clinica', produto).length >= 5);
   assert.deepEqual(telasPara('barbearia', produto), [], 'ramo que a base não libera não mostra tela');
+});
+
+test('acervo: destaque numa área que não aparece naquele passo volta para a do passo', () => {
+  const t = TELAS['restaurante-cobrar'];
+  assert.ok(temArea(t, 'venda', 3) && !temArea(t, 'venda', 4) && temArea(t, 'janela', 4) && !temArea(t, 'nada', 1));
+  const quadro = (foco) => COMPOSICOES['um-minuto']({ gancho: 'Gancho', tela: 'restaurante-cobrar', passos: [{ titulo: 'Passo', passo: 4, foco }], fecho: 'Fecho', pede: 'Pede' }, { ramo: 'restaurante', semente: 'x' })[1];
+  assert.equal(quadro('venda'), quadro('janela'));
+  assert.match(quadro('venda'), new RegExp(`descola" style="left:${t.areas.janela[0]}%;top:${t.areas.janela[1]}%`));
 });
 
 test('acervo: áreas e respiros das telas ficam dentro da captura, e toda tela tem onde a porta pode cortar', () => {

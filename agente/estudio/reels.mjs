@@ -1,7 +1,7 @@
 // Do conteúdo escrito para a linha do tempo do filme (props de video/filme/Filme.jsx). Só decide: quadro, câmera, texto e som.
 // Tudo em quadros a 30 por segundo. A mesma semente dá sempre o mesmo filme; sementes diferentes mudam ângulo, porta e final.
 import { sorteio } from '../video/motion/roteiro.mjs';
-import { CLIPES, TELAS, imagensDaTela } from './acervo.mjs';
+import { CLIPES, TELAS, imagensDaTela, temArea } from './acervo.mjs';
 import { PORTA, mundoDe, pinturaDe } from './identidade.mjs';
 import { emLinhas, frasesDaVoz } from './linhas.mjs';
 
@@ -82,8 +82,8 @@ function planoDeTela({ id, falas, de, ate, mundo, r, entra, janela = JANELA }) {
   falas.forEach((b, i) => {
     const ini = b.de - de;
     const dur = b.ate - b.de;
-    const foco = t.areas[b.foco];
     const alvo = Math.min(b.passo ?? agora, imagens.length);
+    const foco = temArea(t, b.foco, alvo) ? t.areas[b.foco] : undefined;
     const n = Math.max(0, alvo - agora);
     const primeiroToque = n ? t.passos[agora - 1].toque : null;
     if (foco && (!primeiroToque || dentro(primeiroToque, foco))) olhar(ini + (i === 0 ? 20 : 12), foco);
