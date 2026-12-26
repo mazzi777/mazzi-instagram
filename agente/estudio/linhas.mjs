@@ -25,7 +25,8 @@ export function emLinhas(texto, { max = 13, linhas = 5 } = {}) {
 }
 
 /**
- * Quebra para letreiro: entre 1 e 5 linhas, a que deixa a menor letra maior quando cada linha enche a largura.
+ * Quebra para letreiro: entre 1 e 5 linhas, a que deixa a menor letra maior quando cada linha enche a largura. Mais uma linha
+ * só se a letra crescer de verdade (5%): no empate, ela só deixaria uma palavrinha sozinha no meio do título.
  * A letra da marca tem em média 0,53 do corpo de largura; a medida exata é feita na hora de desenhar.
  */
 export function emCartaz(texto, { largura = 948, alto = 860, max = 300, altura = 0.92, folga = 0.53 } = {}) {
@@ -37,7 +38,7 @@ export function emCartaz(texto, { largura = 948, alto = 860, max = 300, altura =
     const k = Math.min(1, alto / tams.reduce((s, t) => s + t * altura, 0));
     const pendura = linhas.slice(0, -1).reduce((s, l) => s + (FRACA.test(l) ? 0.3 : FRACA.test(l.split(' ').at(-1)) ? 0.06 : 0), 0); // palavrinha sozinha na linha é o pior caso
     const nota = Math.min(...tams) * k * (1 - pendura);
-    if (nota > melhor.nota) melhor = { nota, linhas };
+    if (nota > melhor.nota * 1.05) melhor = { nota, linhas };
   }
   return melhor.linhas;
 }

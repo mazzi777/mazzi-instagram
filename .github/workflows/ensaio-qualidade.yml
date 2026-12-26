@@ -89,6 +89,16 @@ jobs:
           rm -f ~/.ssh/trilhas
           echo "TRILHAS_DIR=$RUNNER_TEMP/trilhas" >> "$GITHUB_ENV"
 
+      # O que a rotina do main já planejou para a semana ensaiada sai desta cópia: senão os dias e as ideias dela contam como ocupados.
+      # Semana que já publicou alguma coisa fica como está (o que saiu no perfil é histórico).
+      - name: Começar a semana do zero (só nesta cópia)
+        env:
+          SEMANA: ${{ inputs.semana }}
+        run: |
+          if [[ "$SEMANA" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && ! -e "semanas/$SEMANA/publicado.json" ]]; then
+            git rm -r -q --ignore-unmatch "semanas/$SEMANA"
+          fi
+
       - name: Rodar o agente (sem publicar)
         timeout-minutes: 100
         env:

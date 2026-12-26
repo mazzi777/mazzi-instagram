@@ -126,7 +126,7 @@ test('qualidade 4: peça específica e fiel à base é aprovada pelo orquestrado
   assert.equal(r.status, 'aprovada', JSON.stringify(r.motivos));
   // O redator recebeu o texto exato da função, a régua com a lista de palavras concretas e a ferramenta.
   const [pedido] = cerebro.pedidos;
-  assert.match(pedido.prompt, /clin\.retornos: Lista de retornos: quem deveria voltar e quando\./);
+  assert.ok(pedido.prompt.includes(`clin.retornos: ${produto.funcoes.find((f) => f.id === 'clin.retornos').fato}`));
   assert.match(pedido.prompt, /RÉGUA DO GANCHO/);
   assert.deepEqual(pedido.ferramentas.map((f) => f.name), ['medir_gancho', 'medir_texto']);
   assert.match(pedido.prompt, /RÉGUA DE VOZ/);

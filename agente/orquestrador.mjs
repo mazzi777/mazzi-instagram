@@ -167,7 +167,8 @@ async function usarReserva(item, ctx, motivos) {
   const capas = ctx.capas ?? capasRecentes([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])], { antesDe: item.dia, limite: 6 }).filter((c) => c.layout !== 'reel').slice(0, 2);
   // Tema e funções das últimas 3 semanas e da própria semana (o ig-revisor pegou a reserva repetindo os dois).
   const recentes = capasRecentes([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])], { limite: 40, comStories: true }).filter((x) => x.dia >= dataMais(item.dia, -21));
-  const pecas = ctx.pecas ?? historico([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])]);
+  // As que a semana ainda vai produzir também contam: a reserva de hoje não pode ser a ideia de amanhã.
+  const pecas = [...(ctx.porVir ?? []), ...(ctx.pecas ?? historico([...new Set([ctx.raiz, ctx.saida ?? ctx.raiz])]))];
   const r = ctx.reserva ? await ctx.reserva.pegar({ tipo: item.tipo, item, semana: ctx.semana, hoje: ctx.hoje, capas, usados: ctx.usados ?? [], recentes, pecas }) : null;
   if (r) {
     ctx.registrar({ tipo: 'reserva', peca: onde, motivos, detalhe: `usou a reserva ${r.origemId}` });
@@ -176,6 +177,10 @@ async function usarReserva(item, ctx, motivos) {
   ctx.registrar({ tipo: 'pulada', peca: onde, motivos, detalhe: 'sem reserva válida: na dúvida, não posta' });
   return { status: 'pulada' };
 }
+
+/** A impressão digital das peças do plano que ainda não ficaram prontas, menos a da vez. Só o estúdio diz a ideia e o formato antes. */
+const porVir = (plano, prontas, item, desde) => plano.pecas.filter((p) => p.formato && p.id !== item.id && !prontas.has(p.id) && p.dia >= desde)
+  .map((p) => assinaturaDe({ ...p, estudio: { formato: p.formato, pilar: p.pilar, argumento: p.argumento } }));
 
 /** Grava a peça na agenda da semana (cria a agenda do agente se precisar). */
 export function gravarNaAgenda(saida, semana, entrada) {
@@ -284,8 +289,9 @@ export async function produzirPendentes({ desde, ate, ...ctx }) {
       // A que já reprovou em outro dia só volta ao Claude com metade do uso da semana livre: a outra metade é do plano e da
       // produção da semana seguinte. Sem essa folga, só a reserva.
       const semFolga = item.tentada_em && ctx.cerebro.gastoSemana() >= ctx.config.uso.tetoSemanalUsd / 2;
-      const r = semFolga ? await usarReserva(item, ctx, ['já reprovou em outro dia e o uso da semana passou da metade']) : await produzirPeca(item, ctx);
-      if (r.entrada) gravarNaAgenda(saida, semana, r.entrada);
+      const daVez = { ...ctx, porVir: porVir(plano, prontas, item, desde) };
+      const r = semFolga ? await usarReserva(item, daVez, ['já reprovou em outro dia e o uso da semana passou da metade']) : await produzirPeca(item, daVez);
+      if (r.entrada) { gravarNaAgenda(saida, semana, r.entrada); prontas.add(item.id); }
       // G8 também dentro da rodada: o próximo gancho da semana não pode repetir este.
       if (r.entrada?.gancho) ctx.usados?.push({ data: item.dia, gancho: r.entrada.gancho });
       item.situacao = r.status;
@@ -314,8 +320,8 @@ export async function cobrirComReserva({ desde, ate, ...ctx }) {
   const descobertas = [];
   for (const item of plano.pecas) {
     if (prontas.has(item.id) || item.dia < desde || item.dia > ate) continue;
-    const r = await usarReserva(item, ctx, ['sem Claude nesta rodada']);
-    if (r.entrada) { gravarNaAgenda(saida, semana, r.entrada); item.situacao = r.status; cobertas.push(item.id); } else descobertas.push(item.id);
+    const r = await usarReserva(item, { ...ctx, porVir: porVir(plano, prontas, item, desde) }, ['sem Claude nesta rodada']);
+    if (r.entrada) { gravarNaAgenda(saida, semana, r.entrada); prontas.add(item.id); item.situacao = r.status; cobertas.push(item.id); } else descobertas.push(item.id);
   }
   gravarJson(fPlano, plano);
   return { cobertas, descobertas };

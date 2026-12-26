@@ -173,7 +173,7 @@
    "clin.agenda",
    "clin.agenda-dia-celular"
   ],
-  "mostra": "agenda do dia no celular, com o horário de cada paciente e a linha da hora de agora",
+  "mostra": "agenda do dia no celular, com o horário de cada paciente e a linha da hora de agora parada em 11:12",
   "areas": {
    "topo": [
     3,
@@ -195,7 +195,7 @@
   "funcoes": [
    "clin.agenda"
   ],
-  "mostra": "agenda do dia no computador, uma coluna por profissional",
+  "mostra": "agenda do dia no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12",
   "areas": {
    "colunas": [
     23.5,
@@ -343,7 +343,7 @@
    "clin.agenda",
    "clin.agenda-dia-celular"
   ],
-  "mostra": "tela Hoje no celular: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não",
+  "mostra": "tela Hoje no celular às 08:12: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não",
   "areas": {
    "dia": [
     3,
@@ -465,7 +465,7 @@
   "funcoes": [
    "clin.retornos"
   ],
-  "mostra": "lista de retornos atrasados com os dias de atraso e o botão do WhatsApp",
+  "mostra": "lista de retornos atrasados: os dias de atraso, o botão do WhatsApp e a marca \"Já tem horário\" só em quem já marcou",
   "areas": {
    "titulo": [
     3,
@@ -477,7 +477,13 @@
     3,
     34.5,
     94,
-    11.5
+    10.4
+   ],
+   "marcada": [
+    3,
+    68.4,
+    94,
+    14.1
    ],
    "lista": [
     3,
@@ -882,7 +888,7 @@
     66,
     14,
     31,
-    70
+    66.5
    ]
   },
   "passos": [

@@ -8,13 +8,13 @@ import path from 'node:path';
 import { z } from 'zod';
 import { lerProduto } from '../checagens/fatos.mjs';
 import { temposDosPlanos } from '../ferramentas/montar_video.mjs';
-import { criarRegistro, encherReserva, produzirPeca } from '../orquestrador.mjs';
+import { cobrirComReserva, criarRegistro, encherReserva, produzirPeca } from '../orquestrador.mjs';
 import { criarReserva, guardar, lerReserva, motivosParaNaoUsar, situacao } from '../reserva.mjs';
 import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
 import { variedade } from '../relatorio.mjs';
 import { Peca, validar } from '../lib/schemas.mjs';
 import { CLIPES, creditos, imagensDaTela, OBJETOS, objetosPara, PASTA, RESPIROS, TELAS, telasPara, temClipe } from '../estudio/acervo.mjs';
-import { assinaturaDe, desviouDaIdeia, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
+import { assinaturaDe, desviouDaIdeia, historico, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
 import { calcular, conferirConta, conferirNumero } from '../estudio/conta.mjs';
 import { conferirTexto, materialDaPeca } from '../estudio/escrita.mjs';
 import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, formatosProntos, funcoesQueMostra } from '../estudio/formatos.mjs';
@@ -111,6 +111,7 @@ test('créditos: modelo CC BY leva o nome do autor; o que é da casa não leva n
 });
 
 test('letreiro: a frase quebra sem palavrinha de ligação sozinha na linha', () => {
+  assert.deepEqual(emCartaz('A ficha fica onde ela assinou.', { alto: 590, max: 250 }), ['A ficha fica', 'onde ela', 'assinou.'], 'no empate, menos linhas');
   for (const { conteudo } of PILOTOS) for (const l of emCartaz(conteudo.gancho, { alto: 800, max: 280 })) assert.doesNotMatch(l, /^(?:o|a|e|de|do|da|que|me|se|em|um|uma|não|já)$/i, conteudo.gancho);
 });
 
@@ -304,6 +305,24 @@ test('descanso: pilar, ideia e formato esperam a vez; quem planeja uma ideia nã
   assert.equal(menosUsada(['porta', 'fachada'], [{ formato: 'tela-viva', abertura: 'porta', dia: '2027-01-01' }], 'tela-viva'), 'fachada');
 });
 
+test('descanso: dois conjuntos de stories seguidos não saem na mesma linguagem, para trás nem para a frente', () => {
+  const story = (dia, formato) => ({ ...antiga(dia, `Quadro de ${dia}`), tipo: 'stories', id: `S${dia}`, formato });
+  const nova = story('2027-01-06', 'pergunta-na-porta');
+  assert.match(motivosDeDescanso(nova, [story('2027-01-04', 'pergunta-na-porta')]).join(), /stories de 2027-01-04 .*"pergunta-na-porta"/);
+  assert.match(motivosDeDescanso(nova, [story('2027-01-08', 'pergunta-na-porta')]).join(), /stories de 2027-01-08/, 'a que ainda vai sair também conta');
+  assert.deepEqual(motivosDeDescanso(nova, [story('2027-01-05', 'um-minuto'), story('2027-01-04', 'pergunta-na-porta')]), [], 'com outra no meio pode');
+  assert.deepEqual(motivosDeDescanso(nova, [story('2026-12-20', 'pergunta-na-porta')]), [], 'depois de uma semana sem stories, ninguém lembra');
+});
+
+test('histórico: a peça do ensaio não some atrás da "A" que já existe na semana de verdade, e a mesma peça conta uma vez', () => {
+  const [banco, ensaio] = [tmp(), tmp()];
+  const agenda = (raiz, pecas) => { mkdirSync(path.join(raiz, 'semanas', SEMANA), { recursive: true }); writeFileSync(path.join(raiz, 'semanas', SEMANA, 'agenda.json'), JSON.stringify({ semana: SEMANA, pecas })); };
+  const daRotina = { id: 'A', dia: SEMANA, tipo: 'carrossel', gancho: 'Seu caixa ainda fecha no caderno?' };
+  agenda(banco, [daRotina]);
+  agenda(ensaio, [daRotina, { id: 'A', dia: '2027-01-05', tipo: 'carrossel', gancho: 'Dois marmitex. E o mouse nem mexeu.' }]);
+  assert.deepEqual(historico([banco, ensaio]).map((p) => p.gancho), ['Dois marmitex. E o mouse nem mexeu.', 'Seu caixa ainda fecha no caderno?']);
+});
+
 // ---------- plano ----------
 
 const doPlano = (dia, horario, id, extra = {}) => { const { item } = piloto(id); const { id: _, ...resto } = item; return { ...resto, dia, horario, angulo: `${item.tema}: a cena inteira, do gancho até o fim da peça`, ...extra }; };
@@ -455,6 +474,18 @@ test('reserva: com o estúdio, peça usada não volta nunca e a do visual antigo
   assert.match(motivosParaNaoUsar({ ...usada, usada_em: [], estudio: undefined }, { produto, hoje: SEMANA, inedita: true }).join(), /visual antigo/);
   assert.deepEqual(motivosParaNaoUsar(usada, { produto, hoje: '2028-01-04' }), [], 'com o estúdio desligado, vale o descanso de antes');
   assert.equal(menosParecidas([usada], vaga, []).length, 1);
+});
+
+test('reserva: não entra a que lembra uma peça da semana que ainda vai ser produzida', async () => {
+  const banco = await bancoCom('GRAMA');
+  const cobrir = async (amanha) => {
+    const { saida, ...ctx } = contexto(cerebroFalso([{}]));
+    mkdirSync(path.join(saida, 'semanas', SEMANA), { recursive: true });
+    writeFileSync(path.join(saida, 'semanas', SEMANA, 'plano.json'), JSON.stringify({ semana: SEMANA, pecas: [vaga, { ...amanha, id: 'D', dia: '2027-01-09' }] }));
+    return cobrirComReserva({ ...ctx, saida, desde: vaga.dia, ate: vaga.dia, reserva: criarReserva({ raiz: banco, saida, produto, inedita: true, marcar: false }) });
+  };
+  assert.deepEqual(await cobrir({ ...itemDe('GRAMA'), gancho: 'Um grama a mais em cada prato.' }), { cobertas: [], descobertas: ['C'] }, 'a de amanhã é a mesma ideia: na dúvida, não posta');
+  assert.deepEqual(await cobrir(itemDe('TERMO')), { cobertas: ['C'], descobertas: [] });
 });
 
 test('reserva: o banco se enche com ideias do planejador, uma por tipo que falta', async () => {

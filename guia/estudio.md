@@ -56,13 +56,13 @@ Há um piloto de cada em `agente/estudio/pilotos.mjs`: é o padrão do que se es
 
 ## O que uma peça passa antes de sair
 
-1. **Plano:** pilar, ideia, formato e tipo de gancho descansados; nada parecido com as últimas 6 semanas (a "impressão digital" compara ideia, formato, funções, telas, abertura e ramo). Formato que só mostra o que está pronto (maquete, passo a passo) só aceita função que tem tela ou clipe.
+1. **Plano:** pilar, ideia, formato e tipo de gancho descansados; nada parecido com as últimas 6 semanas (a "impressão digital" compara ideia, formato, funções, telas, abertura e ramo). Formato que só mostra o que está pronto (maquete, passo a passo) só aceita função que tem tela ou clipe. Nos stories, que só têm três formatos, a linguagem muda de um conjunto para o seguinte.
 2. **Texto, pelo código:** regras do formato, contas refeitas, gancho, legenda, voz, palavras proibidas. **Número gigante só entra com a conta escrita na página:** estatística solta é reprovada. **Texto repetido também:** legenda quase igual à de qualquer peça antiga, ou gancho parecido com o das últimas 6 semanas.
 3. **Texto, por dois juízes:** cada afirmação ligada a uma função da base ou a um fato com fonte; lista NUNCA.
 4. **Peça pronta, medida:** arquivo, tamanho, texto cortado, tela preta, imagem parada, silêncio, volume.
 5. **Diretor de arte:** olha as imagens ou os quadros do vídeo e dá nota em oito critérios. Os mínimos ficam em `config.json` › `checagens.estudio`.
 
-Reprovou três vezes, entra uma peça **inédita** da reserva. Não tem? O agente avisa e tenta de novo todo dia, até a data da peça, enquanto menos da metade do uso da semana foi gasta (a outra metade é da semana seguinte). Se nada passar, ninguém posta. Peça que já saiu não volta.
+Reprovou três vezes, entra uma peça **inédita** da reserva, que também não pode lembrar o que a semana ainda vai produzir. Não tem? O agente avisa e tenta de novo todo dia, até a data da peça, enquanto menos da metade do uso da semana foi gasta (a outra metade é da semana seguinte). Se nada passar, ninguém posta. Peça que já saiu não volta.
 
 O banco começou com 8 pilotos aprovados (2 reels, 2 carrosséis, 1 imagem e 3 stories). Eles só saem se uma peça da semana falhar.
 

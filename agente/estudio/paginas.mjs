@@ -215,10 +215,11 @@ export function editorial(c, { ramo, semente }) {
   saida.push(fechoFeed(c.fecho, { mundo, fica: c.capa.objeto }));
   return saida;
 }
-/** A porta fechada: a frase pintada, a chamada na plaquinha, a marca e, na calçada, o objeto da história (`fica`). */
+/** A porta fechada: a frase pintada, a chamada na plaquinha, a marca e, no mesmo balcão das outras páginas, o objeto da história (`fica`). */
 function fechoFeed({ titulo: t, pede }, { mundo, fica }) {
-  const base = 1338;
-  return pagina(porta({ mundo, base, sombra: false, conteudo: `${pintado({ linhas: emCartaz(t, { alto: 740, max: 270 }), mundo, base, y0: 64, y1: 804, max: 270 })}${marca(mundo, 'dia', base, { x: M, y: 1098, largura: 470 })}` }) + placa(emLinhas(pede, { max: 30, linhas: 2 }), { y: 862, mundo, tam: 54 }) + objeto(fica, { x: 860, alto: 250, largo: 380, pisa: 1326, quina: base - BARRA }), { formato: 'feed' });
+  const base = BALCAO;
+  const letreiro = pintado({ linhas: emCartaz(t, { alto: 590, max: 250 }), mundo, base, y0: 56, y1: 646, max: 250 });
+  return pagina(`${balcao(mundo)}${porta({ mundo, base, conteudo: `${letreiro}${marca(mundo, 'dia', base, { x: M, y: 880, largura: 430 })}` })}${placa(emLinhas(pede, { max: 30, linhas: 2 }), { y: 684, mundo, tam: 54 })}${objeto(fica, { x: 836, alto: 320, largo: 430 })}`, { formato: 'feed' });
 }
 
 // ------------------------------------------------------------------------------------------------ passo a passo na tela

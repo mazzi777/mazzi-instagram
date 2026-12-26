@@ -5,6 +5,8 @@
 // `olha`: a área que cada passo mostra quando o conteúdo não pede outra. Fotografe com a base recém-povoada: um lembrete já
 // enviado numa rodada anterior faria o passo 1 nascer "Enviado".
 // Clínica: os serviços aparecem com nome neutro (a regra da marca proíbe procedimento e resultado nos posts).
+// As telas de um dia da clínica (hoje, agenda, retornos) precisam ser do mesmo dia, com as mesmas pessoas: uma peça mostra duas delas.
+// Foram feitas com HOJE=2027-01-11 e a API ligada com o relógio nessa segunda-feira (a tela Hoje segue a data do servidor).
 // respiros.json: as faixas em branco de cada foto, para a porta de aço cortar a tela entre duas linhas, nunca no meio de uma palavra.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -123,11 +125,13 @@ const encheAmanha = async (p, nomes) => {
 
 // áreas em % da tela: [esquerda, alto, largura, altura]
 const T = {
-  'clinica-hoje': { ramo: 'clinicas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/hoje'), funcoes: ['clin.agenda', 'clin.agenda-dia-celular'], mostra: 'tela Hoje no celular: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não',
+  'clinica-hoje': { ramo: 'clinicas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/hoje'), funcoes: ['clin.agenda', 'clin.agenda-dia-celular'], mostra: 'tela Hoje no celular às 08:12: a linha do dia por profissional, as próximas vagas e os atendimentos com confirmado ou não',
     areas: { dia: [3, 20, 94, 17], vagas: [3, 36.5, 97, 13], lista: [3, 57, 94, 34] } },
-  'clinica-agenda': { ramo: 'clinicas', tam: 'cel', em: `${SEMANA}T11:12`, faz: (p) => vai(p, `/agenda?data=${SEMANA}`), funcoes: ['clin.agenda', 'clin.agenda-dia-celular'], mostra: 'agenda do dia no celular, com o horário de cada paciente e a linha da hora de agora', areas: { topo: [3, 8, 94, 22], grade: [3, 35, 97, 55] } },
-  'clinica-agenda-pc': { ramo: 'clinicas', tam: 'pc', em: `${SEMANA}T11:12`, faz: (p) => vai(p, `/agenda?data=${SEMANA}&visao=dia`), funcoes: ['clin.agenda'], mostra: 'agenda do dia no computador, uma coluna por profissional', areas: { colunas: [23.5, 26, 50, 60], manha: [23.5, 26, 50, 51] } },
-  'clinica-retornos': { ramo: 'clinicas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/retornos'), funcoes: ['clin.retornos'], mostra: 'lista de retornos atrasados com os dias de atraso e o botão do WhatsApp', areas: { titulo: [3, 8, 94, 17], primeira: [3, 34.5, 94, 11.5], lista: [3, 34.5, 94, 48] } },
+  'clinica-agenda': { ramo: 'clinicas', tam: 'cel', em: `${AMANHECE}T11:12`, faz: (p) => vai(p, `/agenda?data=${AMANHECE}`), funcoes: ['clin.agenda', 'clin.agenda-dia-celular'], mostra: 'agenda do dia no celular, com o horário de cada paciente e a linha da hora de agora parada em 11:12', areas: { topo: [3, 8, 94, 22], grade: [3, 35, 97, 55] } },
+  'clinica-agenda-pc': { ramo: 'clinicas', tam: 'pc', em: `${AMANHECE}T11:12`, faz: (p) => vai(p, `/agenda?data=${AMANHECE}&visao=dia`), funcoes: ['clin.agenda'], mostra: 'agenda do dia no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12', areas: { colunas: [23.5, 26, 50, 60], manha: [23.5, 26, 50, 51] } },
+  // na base de exemplo todo mundo tem horário na semana da foto: a marca fica só em quem está na agenda desse dia
+  'clinica-retornos': { ramo: 'clinicas', tam: 'cel', em: MANHA, ajusta: (corpo) => corpo.includes('"hasFutureAppointment"') ? JSON.stringify({ items: JSON.parse(corpo).items.map((x) => ({ ...x, hasFutureAppointment: ['Camila Rocha', 'Larissa Martins', 'Patrícia Mendes'].includes(x.patient.name) })) }) : corpo,
+    faz: (p) => vai(p, '/retornos'), funcoes: ['clin.retornos'], mostra: 'lista de retornos atrasados: os dias de atraso, o botão do WhatsApp e a marca "Já tem horário" só em quem já marcou', areas: { titulo: [3, 8, 94, 17], primeira: [3, 34.5, 94, 10.4], marcada: [3, 68.4, 94, 14.1], lista: [3, 34.5, 94, 48] } },
   'clinica-termo': { ramo: 'clinicas', tam: 'cel', em: MANHA, funcoes: ['clin.anamnese-termo'], mostra: 'o termo aberto no celular da paciente, com a assinatura feita com o dedo e o aceite', areas: { assinatura: [4, 41.5, 92, 29], aceite: [4, 72, 92, 17] },
     faz: async (p, s) => {
       await abreTermo(p, s);
@@ -163,7 +167,7 @@ const T = {
 // Fluxos: a mesma tela mudando de verdade. foto() guarda o estado; toca(alvo) guarda onde o dedo bate (e bate).
 // `olha`: a área que mudou em cada passo, quando não é a do clique (a câmera do vídeo vai para lá).
 Object.assign(T, {
-  'restaurante-pesar': { ramo: 'restaurantes', tam: 'pc', em: ALMOCO, funcoes: ['rest.balanca'], mostra: 'a balança do self-service: o prato sobe, o sistema desconta os 420 g do prato, calcula pelo quilo e imprime a nota', areas: { visor: [24.8, 21, 40.2, 31], imprimir: [24.8, 57, 40.2, 9.6], notas: [66, 14, 31, 70] },
+  'restaurante-pesar': { ramo: 'restaurantes', tam: 'pc', em: ALMOCO, funcoes: ['rest.balanca'], mostra: 'a balança do self-service: o prato sobe, o sistema desconta os 420 g do prato, calcula pelo quilo e imprime a nota', areas: { visor: [24.8, 21, 40.2, 31], imprimir: [24.8, 57, 40.2, 9.6], notas: [66, 14, 31, 66.5] },
     sons: [null, 'prato', 'bip', 'impressora'], olha: [null, 'visor', 'visor'],
     olha: ['visor', 'visor', 'visor', 'notas'], passos: ['balança vazia', 'prato subindo', 'prato pesado: 0,586 kg, R$ 40,96', 'nota impressa, já na lista do dia'],
     faz: async (p, s, { foto, toca }) => {

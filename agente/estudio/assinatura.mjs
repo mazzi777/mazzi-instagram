@@ -21,7 +21,10 @@ export function assinaturaDe(p) {
   };
 }
 
-/** Todas as peças das agendas (feed e stories), da mais nova para a mais velha. */
+/**
+ * Todas as peças das agendas (feed e stories), da mais nova para a mais velha. A mesma peça em duas pastas conta uma vez; a do
+ * ensaio que só tem o mesmo id de uma da semana de verdade é outra peça.
+ */
 export function historico(raizes) {
   const vistas = new Set();
   const pecas = [];
@@ -34,8 +37,9 @@ export function historico(raizes) {
       let agenda;
       try { agenda = JSON.parse(readFileSync(f, 'utf8')); } catch { continue; }
       for (const p of agenda.pecas ?? []) {
-        if (!p.dia || !p.gancho || vistas.has(`${semana}/${p.id}`)) continue;
-        vistas.add(`${semana}/${p.id}`);
+        const chave = `${semana}/${p.id}/${p.dia}/${p.gancho}`;
+        if (!p.dia || !p.gancho || vistas.has(chave)) continue;
+        vistas.add(chave);
         pecas.push(assinaturaDe(p));
       }
     }
@@ -93,12 +97,22 @@ export function motivosDeRepeticao(nova, outras) {
   return m.slice(0, 3);
 }
 
+/** Stories só têm três linguagens: não dá para descansar dias. O que não pode é o conjunto de antes ou o de depois ser igual. */
+function vizinhoIgual(nova, outras) {
+  const stories = outras.filter((o) => o.tipo === 'stories' && o.dia !== nova.dia && Math.abs(dias(nova.dia, o.dia)) <= 7).sort((a, b) => a.dia.localeCompare(b.dia));
+  return [stories.findLast((o) => o.dia < nova.dia), stories.find((o) => o.dia > nova.dia)].find((o) => o?.formato === nova.formato);
+}
+
 /**
- * Descanso de pilar, ideia, formato e clipe no feed. `outras`: histórico + peças já aceitas da semana.
+ * Descanso de pilar, ideia, formato e clipe no feed; nos stories, a linguagem que muda de um conjunto para o outro.
+ * `outras`: histórico + peças já aceitas da semana.
  * Se tudo o que o formato aceita está em descanso, quem planeja escolhe outro: aqui só se diz o que não pode.
  */
 export function motivosDeDescanso(nova, outras) {
-  if (!FEED.has(nova.tipo)) return [];
+  if (!FEED.has(nova.tipo)) {
+    const v = vizinhoIgual(nova, outras);
+    return v ? [`os stories de ${v.dia} já são "${nova.formato}": dois conjuntos seguidos na mesma linguagem parecem o mesmo post, use outra`] : [];
+  }
   const m = [];
   const feed = doFeed(outras).filter((o) => !(o.dia === nova.dia && o.id === nova.id));
   const perto = (cond, limite) => feed.find((o) => cond(o) && Math.abs(dias(nova.dia, o.dia)) < limite);

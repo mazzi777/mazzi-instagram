@@ -19,7 +19,7 @@
       "id": "rest.caixa",
       "ramo": "restaurante",
       "status": "no_ar",
-      "fato": "Caixa com abertura, vendas, pagamento dividido, sangria e fechamento que mostra a diferença.",
+      "fato": "Caixa com abertura, vendas, pagamento dividido e sangria com hora, motivo e nome de quem fez. O fechamento soma por forma de pagamento, diz quanto dinheiro deveria estar na gaveta e mostra a diferença para o que foi contado.",
       "fonte": "guia/marca.md#restaurante"
     },
     {
@@ -117,7 +117,7 @@
       "id": "clin.retornos",
       "ramo": "clinica",
       "status": "no_ar",
-      "fato": "Lista de retornos: quem deveria voltar e quando.",
+      "fato": "Lista de retornos, calculada pela ficha do atendimento e pelo intervalo do procedimento: quem deveria voltar, quando e quantos dias já passaram, em três abas (atrasados, próximos 14 dias e próximos 30 dias). Um toque abre o WhatsApp com a mensagem já escrita, a recepção confere e envia, e a paciente fica marcada como contatada. Dali também se agenda o retorno, e quem já tem horário aparece com o aviso.",
       "fonte": "site /clinicas"
     },
     {

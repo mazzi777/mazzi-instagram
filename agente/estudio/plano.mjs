@@ -130,7 +130,7 @@ DESCANSANDO (não use no feed antes da data):
 ${linhas(descansando({ pecas, semana }).map((d) => `${d.tipo} ${d.nome}: livre em ${d.livre}`))}
 
 ${cardapio({ semana, produto, pecas, formatos, telas })}
-- As peças de stories não repetem a ideia do feed da mesma semana.
+- As peças de stories não repetem a ideia do feed da mesma semana, e o formato muda de um conjunto para o seguinte.
 Antes de responder, passe o plano inteiro na ferramenta conferir_plano e só entregue com aceito=true. Em "porque", explique a semana em poucas linhas: o que cada peça faz que a outra não faz.`;
 }
 
