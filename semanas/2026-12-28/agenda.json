@@ -3,6 +3,44 @@
   "produtor": "agente",
   "pecas": [
     {
+      "id": "S1",
+      "dia": "2026-12-28",
+      "horario": "07:40",
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-28-S1-01.jpg",
+        "2026-12-28-S1-02.jpg",
+        "2026-12-28-S1-03.jpg",
+        "2026-12-28-S1-04.jpg",
+        "2026-12-28-S1-05.jpg"
+      ],
+      "tema": "clinica · Quem pode ver a comissão de cada profissional",
+      "gancho": "Fim do mês: a recepção devia ver toda comissão?",
+      "ramo": "clinica",
+      "objetivo": "alcance",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "comum.equipe-cargos"
+      ],
+      "tentativas": 3,
+      "estudio": {
+        "formato": "pergunta-na-porta",
+        "pilar": "posicao",
+        "argumento": "quem-faz-o-que",
+        "tipoGancho": "pergunta",
+        "telas": [],
+        "clipes": [],
+        "objetos": [
+          "campainha",
+          "cadeado"
+        ]
+      }
+    },
+    {
+      "id": "A",
+      "dia": "2026-12-28",
+      "horario": "18:40",
       "tipo": "carrossel",
       "arquivos": [
         "2026-12-28-A-01.jpg",
@@ -13,108 +51,247 @@
         "2026-12-28-A-06.jpg",
         "2026-12-28-A-07.jpg"
       ],
-      "tema": "comum · como entrar",
-      "gancho": "Não achou o cadastro da Mazzi? Chama no WhatsApp",
-      "ramo": "comum",
-      "objetivo": "conversa",
-      "ia": false,
-      "fatos": [
-        "comum.celular"
-      ],
-      "legenda": "Não achou o cadastro da Mazzi? Ele não existe aberto.\n\nFunciona assim: você chama no WhatsApp, a gente entende o seu negócio (clínica ou restaurante) e manda o convite.\n\nDepois é só usar no computador ou no celular, com internet.\n\nChama no WhatsApp (link na bio).\n\n#mazzisystems #gestao #pequenosnegocios",
-      "alt_text": "Capa em fundo grafite com o texto \"Não achou o cadastro da Mazzi? Chama no WhatsApp\", com \"Não achou o cadastro\" em coral, e o @mazzisystems.",
-      "id": "A",
-      "dia": "2026-12-28",
-      "horario": "18:40",
-      "origem": "reserva"
-    },
-    {
-      "tipo": "stories",
-      "arquivos": [
-        "2026-12-28-S1-01.jpg",
-        "2026-12-28-S1-02.jpg",
-        "2026-12-28-S1-03.jpg",
-        "2026-12-28-S1-04.jpg"
-      ],
-      "tema": "clinica · o alerta de alergia na ficha",
-      "gancho": "Paciente avisou da alergia. Cadê o alerta na ficha?",
+      "tema": "clinica · Faxina de fim de ano: o que não pode ir para o lixo",
+      "gancho": "Guarde esta ficha até 2046.",
       "ramo": "clinica",
-      "objetivo": "conversa",
+      "objetivo": "alcance",
       "ia": false,
-      "fatos": [
-        "clin.anamnese-termo"
-      ],
-      "visual": {
-        "layout": "pergunta",
-        "fundo": "papel",
-        "layouts": [
-          "pergunta",
-          "conversa",
-          "cartao",
-          "manchete"
+      "origem": "agente",
+      "fatos": [],
+      "tentativas": 3,
+      "estudio": {
+        "formato": "editorial",
+        "pilar": "oficio",
+        "argumento": "regra-do-jogo",
+        "tipoGancho": "ordem",
+        "telas": [],
+        "clipes": [],
+        "objetos": [
+          "caderno",
+          "relogio",
+          "prancheta"
+        ],
+        "oficio": [
+          "of.prontuario-vinte-anos",
+          "of.dado-de-saude"
         ]
       },
-      "id": "S1",
-      "dia": "2026-12-29",
-      "horario": "07:40",
-      "origem": "reserva"
+      "legenda": "Antes de esvaziar o armário da clínica, olha o fim de cada ficha, não o começo.\n\nTá com o saco de lixo na mão? Separa primeiro a pilha que você não sabe de quando é. Abre uma por uma e procura a última anotação. Depois escreve na frente da pasta, com caneta, o ano até quando ela fica. Sua equipe lê esse ano sem precisar abrir a pasta. E o mesmo cuidado vale pros arquivos do seu computador.\n\nManda pra quem vai arrumar o armário com você, pra conferir as datas antes de jogar fora.\n\n#clinicadeestetica #prontuario #lgpd",
+      "alt_text": "Capa com a frase \"Guarde esta ficha até 2046.\" e, no balcão embaixo dela, um fichário de papel em 3D."
     },
     {
       "id": "B",
-      "dia": "2026-12-30",
-      "horario": "20:40",
+      "dia": "2026-12-29",
+      "horario": "11:40",
       "tipo": "reel",
       "arquivos": [
         "2026-12-28-B.mp4"
       ],
-      "tema": "restaurante · Sangria e diferença no fechamento do caixa",
-      "gancho": "Sexta à noite, o troco do caixa não bate?",
+      "tema": "restaurante · O caminho de um prato, da balança ao relatório",
+      "gancho": "586 gramas. Siga este prato.",
       "ramo": "restaurante",
       "objetivo": "conversa",
-      "ia": true,
+      "ia": false,
       "origem": "agente",
       "fatos": [
+        "rest.balanca",
+        "rest.relatorios",
         "rest.caixa"
       ],
-      "tentativas": 1,
-      "visual": {
-        "layout": "reel",
-        "fundo": "video"
+      "tentativas": 2,
+      "estudio": {
+        "formato": "maquete",
+        "pilar": "demonstracao",
+        "argumento": "como-funciona",
+        "tipoGancho": "numero",
+        "telas": [],
+        "clipes": [
+          "torre-restaurante"
+        ],
+        "objetos": [],
+        "duracao_s": 19.53,
+        "trilha": "funk-motion"
       },
-      "legenda": "Sexta à noite, o troco do caixa não bate?\n\nO motoboy chegou, você tirou o dinheiro da gaveta e anotou num papel. O papel some.\n\nNo caixa da Mazzi, isso é sangria: fica lançada. Na hora de fechar, o fechamento mostra a diferença.\n\nQuer ver o seu caixa assim? Chama no WhatsApp (link na bio).\n\n#restaurante #caixa #delivery",
-      "capa_ms": 1000
+      "legenda": "Olha a nota da balança: ela tem um código de barras pro seu caixa ler.\n\nA balança do self-service, ligada pelo cabo ao navegador, desconta o prato e imprime a nota. Aí o caixa lê o código e o valor entra sozinho. Se essa nota já foi cobrada, ela é recusada. No seu relatório você vê vendas, compras e o lucro bruto aproximado, que é vendas menos compras.\n\nQuer ver esse caminho no seu balcão? Chama no WhatsApp, link na bio.\n\nModelos 3D: Fridqeir, emarshall, kasihduamonika, artel_3D, Ideekay_012 e mbautistaa860 (Sketchfab, CC BY 4.0)\n\n#selfservice #restaurante #porquilo",
+      "capa_ms": 400,
+      "duracao_min": 12
     },
     {
       "id": "S2",
-      "dia": "2026-12-31",
+      "dia": "2026-12-30",
       "horario": "20:40",
       "tipo": "stories",
       "arquivos": [
         "2026-12-28-S2-01.jpg",
         "2026-12-28-S2-02.jpg",
         "2026-12-28-S2-03.jpg",
-        "2026-12-28-S2-04.jpg"
+        "2026-12-28-S2-04.jpg",
+        "2026-12-28-S2-05.jpg"
       ],
-      "tema": "restaurante · Ticket da balança já cobrado é recusado",
-      "gancho": "Cliente voltou com o ticket já pago?",
+      "tema": "restaurante · Conferir a gaveta no fechamento do caixa",
+      "gancho": "Conte a gaveta antes de olhar a tela.",
       "ramo": "restaurante",
       "objetivo": "conversa",
       "ia": false,
       "origem": "agente",
       "fatos": [
-        "rest.balanca"
+        "rest.balanca",
+        "rest.caixa"
+      ],
+      "tentativas": 1,
+      "estudio": {
+        "formato": "um-minuto",
+        "pilar": "demonstracao",
+        "argumento": "conta-exata",
+        "tipoGancho": "ordem",
+        "telas": [
+          "restaurante-cobrar"
+        ],
+        "clipes": [],
+        "objetos": []
+      }
+    },
+    {
+      "id": "C",
+      "dia": "2026-12-31",
+      "horario": "07:40",
+      "tipo": "reel",
+      "arquivos": [
+        "2026-12-28-C.mp4"
+      ],
+      "tema": "comum · O último dia do ano numa rua de lojas",
+      "gancho": "31/12, 7h40. A rua levanta as portas.",
+      "ramo": "comum",
+      "objetivo": "alcance",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [],
+      "tentativas": 1,
+      "estudio": {
+        "formato": "filme",
+        "pilar": "marca",
+        "argumento": "abrir-e-fechar",
+        "tipoGancho": "hora",
+        "telas": [],
+        "clipes": [
+          "abertura-clinica",
+          "abertura-restaurante",
+          "celular-clinica",
+          "celular-restaurante",
+          "fechamento"
+        ],
+        "objetos": [],
+        "duracao_s": 12.5,
+        "trilha": "publicidade"
+      },
+      "legenda": "Tem balcão que só vai parar depois das 18h.\n\nOlha a sua rua. Às 12h o seu restaurante tá servindo almoço, às 15h a sua clínica ainda recebe quem marcou, e o ano vai acabando ali, no meio do serviço. Teve dia 5 com fila. Teve terça de janeiro tão parada que dava pra ouvir a geladeira. Você abriu. A gente viu, tá?\n\nManda pra quem também levanta a porta neste dia 31, pra essa pessoa saber que você lembrou dela.\n\nModelos 3D: Ideekay_012, kasihduamonika, kaco6446 e Fridqeir (Sketchfab, CC BY 4.0)\n\n#comerciolocal #fimdeano",
+      "capa_ms": 1333,
+      "duracao_min": 12
+    },
+    {
+      "id": "D",
+      "dia": "2027-01-01",
+      "horario": "11:40",
+      "tipo": "imagem",
+      "arquivos": [
+        "2026-12-28-D-01.jpg"
+      ],
+      "tema": "restaurante · Dezembro vendeu bem, mas o que entrou não é lucro",
+      "gancho": "Entrou no caixa. Ainda não é lucro.",
+      "ramo": "restaurante",
+      "objetivo": "alcance",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "rest.relatorios"
       ],
       "tentativas": 3,
-      "visual": {
-        "layout": "pergunta",
-        "fundo": "papel",
-        "layouts": [
-          "pergunta",
-          "conversa",
-          "cartao",
-          "chamada"
+      "estudio": {
+        "formato": "bancada",
+        "pilar": "posicao",
+        "argumento": "decisao-do-dono",
+        "tipoGancho": "contraste",
+        "telas": [],
+        "clipes": [],
+        "objetos": [
+          "registradora"
         ]
-      }
+      },
+      "legenda": "Antes de chamar dezembro de mês bom, tira as compras da conta.\n\nVocê pode fazer isso hoje: soma as vendas do mês, soma as compras e subtrai uma da outra. O que sobra é o seu lucro bruto aproximado. Daí ainda saem aluguel, salários e as outras contas da casa. Pra gente, venda alta sozinha não diz se o mês foi bom. Nos relatórios da Mazzi, você vê vendas menos compras.\n\nSalva esse post pra refazer a sua conta no fim de janeiro.\n\n#restaurante #selfservice #marmitex",
+      "alt_text": "Porta de aço com a frase \"Entrou no caixa. Ainda não é lucro.\" pintada, e uma caixa registradora antiga em tamanho grande sobre o balcão."
+    },
+    {
+      "id": "E",
+      "dia": "2027-01-02",
+      "horario": "18:40",
+      "tipo": "reel",
+      "arquivos": [
+        "2026-12-28-E.mp4"
+      ],
+      "tema": "clinica · A lista de retornos atrasados de dezembro",
+      "gancho": "Qual paciente de dezembro não voltou?",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": true,
+      "origem": "agente",
+      "fatos": [
+        "clin.retornos"
+      ],
+      "tentativas": 1,
+      "estudio": {
+        "formato": "tela-viva",
+        "pilar": "demonstracao",
+        "argumento": "quem-volta",
+        "tipoGancho": "pergunta",
+        "abertura": "porta",
+        "telas": [
+          "clinica-retornos"
+        ],
+        "clipes": [],
+        "objetos": [],
+        "duracao_s": 31.1,
+        "trilha": "publicidade-marketing"
+      },
+      "legenda": "A ficha de dezembro ainda diz quando ela devia voltar.\n\nAlém dos atrasados, a lista tem a aba dos próximos 14 dias e a dos próximos 30. Dá pra olhar quem tá chegando na data. Dali mesmo você agenda o retorno. E a mensagem só sai depois que a sua recepção confere.\n\nQuer ver isso na sua recepção? Chama no WhatsApp, link na bio.\n\n#clinicadeestetica #harmonizacao #recepcao",
+      "capa_ms": 933
+    },
+    {
+      "tipo": "stories",
+      "arquivos": [
+        "2026-12-28-S3-01.jpg",
+        "2026-12-28-S3-02.jpg",
+        "2026-12-28-S3-03.jpg",
+        "2026-12-28-S3-04.jpg",
+        "2026-12-28-S3-05.jpg"
+      ],
+      "tema": "clinica · um dia de clínica, do abrir ao fechar",
+      "gancho": "Dez minutos antes de abrir a clínica.",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": false,
+      "fatos": [
+        "clin.agenda",
+        "clin.agenda-dia-celular",
+        "clin.anamnese-termo",
+        "clin.lembrete-1-clique"
+      ],
+      "estudio": {
+        "formato": "dia-da-loja",
+        "pilar": "situacao",
+        "argumento": "abrir-e-fechar",
+        "tipoGancho": "numero",
+        "telas": [
+          "clinica-hoje",
+          "clinica-assinar",
+          "clinica-lembrar"
+        ],
+        "clipes": [],
+        "objetos": []
+      },
+      "id": "S3",
+      "dia": "2027-01-03",
+      "horario": "07:40",
+      "origem": "reserva"
     }
   ]
 }

@@ -1,7 +1,9 @@
 {
   "rid": "2026-12-25-stories-um-dia-de-clinica-do-abrir-ao-fechar",
   "criado_em": "2026-12-25",
-  "usada_em": [],
+  "usada_em": [
+    "2026-12-26"
+  ],
   "tipo": "stories",
   "arquivos": [
     "2027-01-04-DIA-01.jpg",
