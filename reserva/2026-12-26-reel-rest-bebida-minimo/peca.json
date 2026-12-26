@@ -1,0 +1,23 @@
+{
+  "rid": "2026-12-26-reel-rest-bebida-minimo",
+  "criado_em": "2026-12-26",
+  "usada_em": [],
+  "tipo": "reel",
+  "arquivos": [
+    "2026-12-28-R1.mp4"
+  ],
+  "tema": "restaurante · o estoque mínimo da bebida",
+  "gancho": "Seu estoque de bebida tem mínimo?",
+  "ramo": "restaurante",
+  "objetivo": "conversa",
+  "ia": true,
+  "fatos": [
+    "rest.estoque"
+  ],
+  "visual": {
+    "layout": "reel",
+    "fundo": "video"
+  },
+  "legenda": "Seu estoque de bebida tem mínimo?\n\nVenda feita, o refrigerante baixa sozinho do estoque. Você define o mínimo de cada bebida e o alerta aparece na tela. Tem custo médio e fornecedores também. O estoque é opcional, tá?\n\nQuer ver o seu estoque assim? Chama no WhatsApp, link na bio.\n\n#restaurante #selfservice #gestao",
+  "capa_ms": 1000
+}

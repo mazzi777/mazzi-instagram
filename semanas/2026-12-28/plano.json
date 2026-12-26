@@ -32,7 +32,8 @@
         "clin.primeiros-passos"
       ],
       "exploracao": false,
-      "id": "S1"
+      "id": "S1",
+      "situacao": "reserva"
     },
     {
       "dia": "2026-12-30",
@@ -47,7 +48,8 @@
         "rest.caixa"
       ],
       "exploracao": true,
-      "id": "B"
+      "id": "B",
+      "situacao": "aprovada"
     },
     {
       "dia": "2026-12-31",
@@ -62,7 +64,8 @@
         "rest.balanca"
       ],
       "exploracao": true,
-      "id": "S2"
+      "id": "S2",
+      "situacao": "aprovada"
     },
     {
       "dia": "2027-01-01",
@@ -77,7 +80,8 @@
         "clin.agenda-semana-lista-celular"
       ],
       "exploracao": false,
-      "id": "C"
+      "id": "C",
+      "situacao": "pulada"
     },
     {
       "dia": "2027-01-02",
@@ -92,7 +96,8 @@
         "clin.agenda-dia-celular"
       ],
       "exploracao": false,
-      "id": "S3"
+      "id": "S3",
+      "situacao": "pulada"
     },
     {
       "dia": "2027-01-03",
@@ -107,7 +112,8 @@
         "comum.recuperar-senha-suporte"
       ],
       "exploracao": false,
-      "id": "D"
+      "id": "D",
+      "situacao": "pulada"
     }
   ],
   "porque": "Semana de virada de ano, com 4 posts de feed e 3 dias de stories. Carrossel de clínica abre a semana: clínica e carrossel são o que mais funciona, e o horário das 18:40 tem o melhor peso (1,6). Quatro dos 7 itens usam funções com 0 ou 1 uso: clin.retornos, clin.primeiros-passos, clin.agenda-dia-celular e comum.recuperar-senha-suporte. Os temas são decisão do dia, rotina de abrir e a conta de cabeça, não o papel que se perde. Feed: 3 de 4 posts são conversa e 1 é alcance (a imagem de 01/01, que pede para salvar). O restaurante aparece no reel de quarta e nos stories de 31/12. Dois itens são exploração: o reel às 20:40 e os stories às 20:40. Evitei bebida e estoque mínimo, que flopou. Evitei também o horário das 11:40, que tem peso 0,51. Os ganchos citados foram medidos e passaram."
