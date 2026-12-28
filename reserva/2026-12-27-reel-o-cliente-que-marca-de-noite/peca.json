@@ -1,0 +1,38 @@
+{
+  "rid": "2026-12-27-reel-o-cliente-que-marca-de-noite",
+  "criado_em": "2026-12-27",
+  "a_partir_de": "2027-01-04",
+  "usada_em": [],
+  "tipo": "reel",
+  "arquivos": [
+    "2027-01-04-NOITE.mp4"
+  ],
+  "legenda": "O cliente lembra do cabelo na hora em que deita, não no horário comercial.\n\nPelo link da barbearia ele escolhe o serviço, o barbeiro e só vê horário que está livre de verdade. Quando você abre de manhã, já está marcado na coluna do barbeiro certo.\n\nQuer isso na sua? Chama no WhatsApp, link na bio.\n\n#barbearia #barbeiro",
+  "tema": "barbearia · o cliente que marca de noite",
+  "gancho": "23h41. Porta fechada. Agenda aberta.",
+  "ramo": "barbearia",
+  "objetivo": "conversa",
+  "ia": true,
+  "fatos": [
+    "barb.agendamento-online",
+    "barb.agenda"
+  ],
+  "capa_ms": 467,
+  "estudio": {
+    "formato": "tela-viva",
+    "pilar": "demonstracao",
+    "argumento": "ritmo-do-atendimento",
+    "tipoGancho": "hora",
+    "abertura": "noite-agenda",
+    "telas": [
+      "barbearia-agenda"
+    ],
+    "clipes": [
+      "noite-agenda",
+      "abertura-barbearia"
+    ],
+    "objetos": [],
+    "duracao_s": 23.33,
+    "trilha": "deep-house"
+  }
+}

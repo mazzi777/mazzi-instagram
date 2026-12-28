@@ -246,6 +246,8 @@ test('reserva: revalida contra a base atual, palavras proibidas e o descanso de 
   assert.match(motivosParaNaoUsar({ ...r, usada_em: ['2026-10-25'] }, { produto, hoje: HOJE }).join(), /21 dias/);
   assert.deepEqual(motivosParaNaoUsar({ ...r, usada_em: ['2026-10-24'] }, { produto, hoje: HOJE }), []);
   assert.match(motivosParaNaoUsar({ ...r, fatos: ['fiscal.nfce'] }, { produto, hoje: HOJE }).join(), /não está mais no ar/);
+  assert.match(motivosParaNaoUsar({ ...r, a_partir_de: dataMais(HOJE, 1) }, { produto, hoje: HOJE }).join(), /só a partir de/, 'a peça do ramo novo espera a estreia dele');
+  assert.deepEqual(motivosParaNaoUsar({ ...r, a_partir_de: HOJE }, { produto, hoje: HOJE }), []);
   assert.ok(motivosParaNaoUsar({ ...r, legenda: 'A partir de R$ 99 por mês' }, { produto, hoje: HOJE }).length > 0);
 });
 

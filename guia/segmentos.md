@@ -103,7 +103,7 @@ Só com decisão de quem responde pelo conteúdo e pela marca. É uma mudança d
 5. No estúdio: telas do ramo no acervo (a de computador vai para o monitor da loja, em `MONITOR` e `TELA_NA_LOJA`), os clipes `abertura-<ramo>` e `celular-<ramo>`, que o filme usa, e os objetos do ofício em `CONCRETOS` (`agente/lib/texto.mjs`): sem eles, a régua de voz reprova texto bom por ser "abstrato".
 6. Atualizar os testes que provam o bloqueio (`agente/testes/segmentos.test.mjs`) na mesma revisão. Eles passam a falhar de propósito, o que deixa a liberação visível na PR.
 
-**Quando passa a valer:** a semana seguinte é planejada na **sexta** de madrugada (rodada diária), antes de a base ser refeita no sábado. Por isso `ramos`, em `produto.json`, já vai preenchido na mesma PR, e ela precisa entrar até quinta para a semana seguinte ter o ramo. A semana que já tem `plano.json` não muda.
+**Quando passa a valer:** a semana seguinte é planejada na **sexta** de madrugada (rodada diária), antes de a base ser refeita no sábado. Por isso `ramos`, em `produto.json`, já vai preenchido na mesma PR, e ela precisa entrar até quinta para a semana seguinte ter o ramo. A semana que já tem `plano.json` não muda. Peça do ramo novo que entra na reserva antes da estreia leva `a_partir_de` com a data: a reserva também cobre furo da semana que já está no ar.
 
 ## Como testar o bloqueio
 
