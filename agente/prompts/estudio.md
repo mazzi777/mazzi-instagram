@@ -16,6 +16,7 @@ Entra no prompt do diretor de criação e do redator junto com `guia/marca.md` e
 - Leia em voz alta: se ninguém falaria assim no balcão ou na recepção, reescreva.
 - A legenda conta a mesma história da imagem (mesma pessoa, mesma hora, mesmo desfecho) e acrescenta o que não coube nela. Nunca desmente o que se vê.
 - Restaurante: "nota" sozinha soa como nota fiscal. Diga "nota da balança".
+- Barbearia: a comanda é o controle da casa, nunca nota nem cupom. Quem corta é "o barbeiro" ou "o profissional". Não existem, então não cite: fila ou encaixe de quem chega sem horário, clube de assinatura, galeria de cortes, avaliação e fidelidade.
 - Proibido, porque é marca de texto de robô ou clichê de rede social: travessão, "não é só X, é Y", "não apenas… mas também", trinca no fim da frase, "imagine", "no mundo de hoje", "descubra", "potencialize", "transforme", "jornada", "chega de", "diga adeus", "simples assim", "sem dor de cabeça", "sem complicação", "praticidade", "controle total", "tudo em um só lugar", "na palma da mão", "vem com a gente", "não perca", "a verdade é que", "e o melhor?", "e muito mais", "tem jeito".
 
 ## Chamada

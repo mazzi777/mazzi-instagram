@@ -296,7 +296,8 @@ test('qualidade: planejador sem a ferramenta quando ela falha; limite do plano c
   const formatos = ['carrossel', 'reel', 'stories', 'imagem'];
   const pedidos = [];
   const cerebro = { pedir: async (q) => { pedidos.push(q); if (q.ferramentas?.length) throw new Error('Claude falhou em planejar: error_max_turns'); return { pecas, porque: 'ok' }; } };
-  const r = await planejarSemana({ raiz: RAIZ, semana: SEMANA, config, produto, cerebro, formatos, hoje: HOJE });
+  const doisRamos = { ...produto, ramos: ['clinica', 'restaurante'] }; // os que havia quando este plano saiu
+  const r = await planejarSemana({ raiz: RAIZ, semana: SEMANA, config, produto: doisRamos, cerebro, formatos, hoje: HOJE });
   assert.equal(r.plano.pecas.length, pecas.length);
   assert.deepEqual(pedidos.map((q) => q.etapa), ['planejar', 'planejar:sem-ferramenta']);
   const parado = { pedir: async () => { throw Object.assign(new Error('limite do plano'), { parar: true }); } };

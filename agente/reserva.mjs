@@ -42,6 +42,7 @@ export function motivosParaNaoUsar(r, { produto, hoje, inedita = false }) {
   if (inedita && !r.estudio) m.push('é do visual antigo');
   if (inedita && ultimo) m.push(`já saiu em ${ultimo}: peça repetida não volta`);
   else if (ultimo && dataMais(ultimo, INTERVALO_DIAS) > hoje) m.push(`usada em ${ultimo} (volta só depois de ${INTERVALO_DIAS} dias)`);
+  if (r.a_partir_de > hoje) m.push(`sai só a partir de ${r.a_partir_de}`);
   const noAr = new Set(produto.funcoes.filter((f) => f.status === 'no_ar').map((f) => f.id));
   for (const f of r.fatos ?? []) if (!noAr.has(f)) m.push(`a função ${f} não está mais no ar na base`);
   const texto = `${r.gancho}\n${r.legenda ?? ''}\n${r.tema ?? ''}\n${r.alt_text ?? ''}`;

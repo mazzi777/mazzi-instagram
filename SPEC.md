@@ -18,7 +18,7 @@ O "funcionário" que cuida do @mazzisystems sozinho: decide o que postar e quand
 8. Métricas de cada post entram no planejamento da semana seguinte. O objetivo é 70% conversa no WhatsApp e 30% alcance e autoridade (50/50 no estúdio desde 24/12/2026, enquanto o alcance é pequeno: `config.json` › `frequencia.estudio`).
 9. Alertas só por **e-mail do GitHub** (issue), e só quando algo quebra.
 10. Kill switch: `gh variable set AGENTE_PAUSADO -b true -R mazzi777/mazzi-instagram`.
-11. Público: só clínica de estética/HOF e restaurante, porque é o que o sistema tem. A lista de ramos vem do código do aj-clinic, então ramo novo entra sozinho quando existir no sistema.
+11. Público: só clínica de estética/HOF e restaurante, porque é o que o sistema tem. A lista de ramos vem do código do aj-clinic, e cada ramo novo só entra com liberação explícita (`guia/segmentos.md`). A barbearia entrou em 27/12/2026.
 12. Fase 1 liga tudo isso. Fase 2 adiciona respostas a comentários e DMs.
 
 ---
@@ -27,7 +27,7 @@ O "funcionário" que cuida do @mazzisystems sozinho: decide o que postar e quand
 
 | Tema | Decisão |
 |---|---|
-| Público | Só clínica e restaurante agora. O desenho já prevê novos ramos (seção 7.1). |
+| Público | Clínica, restaurante e, desde 27/12/2026, barbearia. O desenho já prevê novos ramos (seção 7.1). |
 | Objetivo | Misto **70/30**: 70% das peças buscam conversa no WhatsApp (pedido de convite), 30% buscam alcance e autoridade. |
 | Orçamento | **Tudo gratuito.** Nenhuma API paga, nenhum servidor pago. |
 | Servidor | **GitHub Actions.** |
@@ -40,7 +40,7 @@ O "funcionário" que cuida do @mazzisystems sozinho: decide o que postar e quand
 
 ### 2.1 Onde eu discordei, e o que ficou
 
-- **Barbearia, consultório e "serviços"** ficaram de fora: o sistema só tem `VERTICALS = ['clinic', 'restaurant']` (`aj-clinic/packages/shared/src/permissions.ts`). Falar com quem o produto não atende seria prometer o que ele não faz.
+- **Barbearia (liberada depois, em 27/12/2026), consultório e "serviços"** ficaram de fora: o sistema só tem `VERTICALS = ['clinic', 'restaurant']` (`aj-clinic/packages/shared/src/permissions.ts`). Falar com quem o produto não atende seria prometer o que ele não faz.
 - **"Teste grátis" não existe.** A conversão é "chama no WhatsApp (link na bio)" para pedir convite.
 - **"Renovar o token de longa duração"**: o token atual da Meta é de **usuário do sistema, sem validade**. Ele não precisa ser renovado; precisa ser conferido todo dia, o que já é feito. Quem vence é o token do Claude (1 ano), e o agente avisa 30 dias antes (seção 9).
 - **Edge TTS** é área cinzenta para uso comercial e pode parar sem aviso. Você escolheu mesmo assim, então ficou com reserva automática no Kokoro, que tem licença comercial (Apache-2.0).
@@ -156,7 +156,7 @@ Stack: Node 22, ESM `.mjs` (como o publicador), `zod`, `@anthropic-ai/claude-age
 4. **Planejar** (Sonnet): devolve a agenda com 3 a 5 posts de feed e stories em 3 a 5 dias. Cada peça leva `tipo`, `tema`, `ramo`, `objetivo` (`conversa` ou `alcance`, na proporção 70/30), `dia`, `horario` (um dos 4 horários), o ângulo e a fonte (que fato da base ela usa).
    - Regras do plano, conferidas por código:
      - pelo menos 1 reel e 1 carrossel;
-     - os dois ramos aparecem na semana;
+     - cada ramo ativo aparece na semana;
      - no máximo 1 post de feed por dia;
      - um tema não repete o ângulo das últimas 6 semanas;
      - 20% das peças são exploração (formato, tema ou horário pouco testado).
@@ -212,7 +212,7 @@ O agente escolhe entre os 4 horários fixos. Os pesos vêm das métricas por hor
 ```json
 {
   "atualizado_em": "2026-11-01",
-  "ramos": ["clinica", "restaurante"],
+  "ramos": ["clinica", "restaurante", "barbearia"],
   "preco": { "texto": "gratuito por enquanto", "proibido": ["grátis para sempre", "valores futuros"] },
   "entrada": "por convite: chama no WhatsApp (link na bio)",
   "funcoes": [
@@ -227,7 +227,7 @@ O agente escolhe entre os 4 horários fixos. Os pesos vêm das métricas por hor
 ```
 
 - **Fonte inicial:** a seção "O que está no ar" do `guia/marca.md`, o site público (`/`, `/clinicas`, `/restaurantes`, `llms.txt`) e a lista NUNCA.
-- **Ramos:** o agente lê `VERTICALS` do aj-clinic (`verticals.ts` na versão atual; `permissions.ts` nas anteriores). Um ramo só vira `ramos` quando existe no código, **está liberado na política de segmentos** (`agente/base/segmentos.mjs`) **e** tem funções `no_ar` na base. Ramo novo no código (spa, barbearia...) **não** entra sozinho: fica bloqueado até a liberação explícita. Ver `guia/segmentos.md`.
+- **Ramos:** o agente lê `VERTICALS` do aj-clinic (`verticals.ts` na versão atual; `permissions.ts` nas anteriores). Um ramo só vira `ramos` quando existe no código, **está liberado na política de segmentos** (`agente/base/segmentos.mjs`) **e** tem funções `no_ar` na base. Ramo novo no código (spa, oficina...) **não** entra sozinho: fica bloqueado até a liberação explícita. Ver `guia/segmentos.md`.
 
 ### 7.2 Atualização automática (sem você)
 

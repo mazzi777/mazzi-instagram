@@ -96,7 +96,7 @@ async function atualizarBaseSePuder({ produto, cerebro, hoje, registrar, arquivo
 
 /**
  * Passo da base no semanal. Se falhar (aj-clinic mudou de forma, Claude fora), o erro vira issue
- * (erros.md), mas a semana segue com a base anterior: clínica e restaurante continuam.
+ * (erros.md), mas a semana segue com a base anterior.
  */
 export async function passoBaseSemanal({ produto, cerebro, hoje, registrar, erros, log, arquivoBase }) {
   try {

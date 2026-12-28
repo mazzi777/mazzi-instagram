@@ -81,7 +81,7 @@ ${desde > semana ? `A semana já começou: todas as peças entre ${desde} e ${da
 Faixa: ${f.feedMin} a ${f.feedMax} posts de feed (formatos ligados: ${formatos.join(', ')}; pelo menos 1 carrossel${formatos.includes('reel') ? ' e 1 reel' : ''}),
 no máximo 1 post de feed por dia, e stories em ${f.storiesDiasMin} a ${f.storiesDiasMax} dias.
 Objetivo: ${Math.round(f.objetivoConversa * 100)}% dos posts de feed com objetivo "conversa" (levar ao WhatsApp) e o resto "alcance".
-Os dois ramos ativos aparecem no feed. Cerca de ${Math.round(f.exploracao * 100)}% das peças são exploração (formato, tema ou horário pouco testado): marque exploracao=true.
+Cada ramo ativo aparece no feed. Cerca de ${Math.round(f.exploracao * 100)}% das peças são exploração (formato, tema ou horário pouco testado): marque exploracao=true.
 Horários possíveis: ${HORARIOS.join(', ')}.
 Cada peça cita em "fatos" os ids da base do produto que ela vai usar.
 
@@ -98,7 +98,7 @@ ${usoFuncoes.map((u) => `- ${u.id}: ${u.vezes}`).join('\n')}
 ` : ''}
 COMO ESCOLHER CADA PEÇA:
 - Uma cena real do dono, com dia, hora ou pessoa ("sábado 14h, fila na balança", "a paciente remarcou pela terceira vez"), e a função da base que aparece nela. Nada de "organize", "praticidade" ou ângulo que serviria para qualquer sistema.
-- Clínica e restaurante têm dores diferentes: nunca a mesma peça com o ramo trocado.
+- Cada ramo tem as suas dores: nunca a mesma peça com o ramo trocado.
 - O ângulo só usa o que está escrito na função da base (não amplie: "ações importantes ficam registradas" não é "tudo fica registrado"; estoque com fornecedor e custo médio não avisa aumento de preço).
 - Se sugerir um gancho no ângulo (Gancho: "..."), meça antes com a ferramenta medir_gancho e só sugira um que volte com passa=true.
 ${REGUA_GANCHO}

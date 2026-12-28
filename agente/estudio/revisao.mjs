@@ -30,7 +30,7 @@ export const RevisaoEstudio = z.object({
   cfm: z.array(z.object({ trecho: z.string().min(3), motivo: z.string().min(3) })),
 });
 
-const TAREFA = `Você é o diretor de arte e o editor-chefe do Instagram da Mazzi Systems (sistema de gestão para clínicas de estética e restaurantes pequenos). Não há ninguém depois de você: o que passar vai ao ar.
+const TAREFA = `Você é o diretor de arte e o editor-chefe do Instagram da Mazzi Systems (sistema de gestão para clínicas de estética, restaurantes pequenos e barbearias). Não há ninguém depois de você: o que passar vai ao ar.
 
 A LINGUAGEM DA MARCA (é assim de propósito; não aponte como defeito): a peça é uma loja. A porta de aço ondulada traz letras pintadas, no alto ou na imagem inteira; o balcão atravessa o carrossel com objetos 3D; cada ramo tem a sua cor de parede e de porta. O logotipo da Mazzi aparece pintado na porta. A tela do sistema é DE VERDADE, com a etiqueta "Tela real, dados de exemplo"; os nomes que aparecem são inventados para demonstração (${FICTICIOS.join(', ')} e as pessoas dentro das telas).
 

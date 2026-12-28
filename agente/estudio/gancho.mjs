@@ -63,7 +63,7 @@ export function checarGanchoEstudio(texto, { max = 60, recentes = [], variedade 
   return { ok: motivos.length === 0, tipo, motivos };
 }
 
-const COMUNS = new Set(['voce', 'seu', 'sua', 'seus', 'suas', 'para', 'pra', 'com', 'sem', 'que', 'nao', 'mais', 'isso', 'esse', 'essa', 'quando', 'quem', 'qual', 'cada', 'antes', 'depois', 'todo', 'toda', 'dia', 'mes', 'mazzi', 'caixa', 'agenda', 'cliente', 'paciente', 'balanca', 'prato', 'estoque']);
+const COMUNS = new Set(['voce', 'seu', 'sua', 'seus', 'suas', 'para', 'pra', 'com', 'sem', 'que', 'nao', 'mais', 'isso', 'esse', 'essa', 'quando', 'quem', 'qual', 'cada', 'antes', 'depois', 'todo', 'toda', 'dia', 'mes', 'mazzi', 'caixa', 'agenda', 'cliente', 'paciente', 'balanca', 'prato', 'estoque', 'corte', 'barbeiro']);
 /** Palavras que apareceram em 3 ou mais dos últimos 12 ganchos do feed (menos as do próprio ofício, que sempre voltam). */
 export function palavrasGastas(recentes) {
   const conta = new Map();

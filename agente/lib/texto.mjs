@@ -32,6 +32,7 @@ export const CONCRETOS = new Set([
   'pratos', 'cartão', 'fila', 'almoço', 'cozinha', 'telefone', 'celular', 'foto', 'fotos', 'antes', 'depois',
   'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo', 'mês', 'semana', 'dia', 'fechamento',
   'dentista', 'equipe', 'impressora', 'nota', 'código', 'etiqueta', 'frasco', 'ampola', 'seringa',
+  'barbeiro', 'barbeiros', 'corte', 'cortes', 'cabelo', 'barba', 'cadeira', 'tesoura', 'máquina', 'navalha', 'pomada',
 ]);
 
 export function palavras(texto) {

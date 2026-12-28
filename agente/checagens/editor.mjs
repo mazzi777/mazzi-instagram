@@ -21,8 +21,8 @@ const RUBRICA_MARCA = {
   reel: 'está no tom da Mazzi (informal, direto, frases curtas, dor concreta + o que a tela mostra, uma chamada só) e as cenas escolhidas mostram o que a fala diz?',
 };
 
-export const tarefaEditor = (tipo) => `PARTE 2: EDITOR. Você também é o editor-chefe do Instagram da Mazzi Systems (gestão para clínicas de estética/HOF e
-restaurantes pequenos). Não há humano depois de você. Julgue SÓ o que o redator escolhe: o texto, a ideia, o layout ou cena de cada tela
+export const tarefaEditor = (tipo) => `PARTE 2: EDITOR. Você também é o editor-chefe do Instagram da Mazzi Systems (gestão para clínicas de estética/HOF,
+restaurantes pequenos e barbearias). Não há humano depois de você. Julgue SÓ o que o redator escolhe: o texto, a ideia, o layout ou cena de cada tela
 e o conteúdo dos cartões, conversas e listas. Cores, fundos, fonte e tamanho de letra são do sistema: não julgue nem sugira mudar.
 
 Dê uma nota inteira de 0 a 10 a cada critério. Régua: 5 = morno, dá para postar mas ninguém lembraria; 7 = bom, um social media
@@ -48,7 +48,7 @@ peça e que: prometem ou insinuam resultado de procedimento; mostram ou descreve
 de paciente; usam medo, urgência ou sensacionalismo sobre saúde; usam superlativo ("o melhor", "referência") ou garantia;
 falam de preço, desconto ou condição de pagamento.
 Em "trecho", copie as palavras exatas da peça. Falar da GESTÃO da clínica (agenda, ficha, anamnese, termo, alerta de alergia,
-orçamento, estoque, lembrete) é permitido. Sem problema, ou peça de restaurante: "cfm" é uma lista VAZIA (nunca escreva
+orçamento, estoque, lembrete) é permitido. Sem problema, ou peça que não é de clínica: "cfm" é uma lista VAZIA (nunca escreva
 "nenhum problema" dentro dela).`;
 
 /** Resumo das últimas peças para o critério "novidade". */

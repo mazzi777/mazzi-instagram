@@ -2,7 +2,7 @@
 import { z } from 'zod';
 
 const dataIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'data no formato AAAA-MM-DD');
-export const RAMOS = ['clinica', 'restaurante'];
+export const RAMOS = ['clinica', 'restaurante', 'barbearia'];
 export const HORARIOS = ['07:40', '11:40', '18:40', '20:40'];
 
 export const Funcao = z.object({

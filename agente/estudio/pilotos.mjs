@@ -19,7 +19,7 @@ export const PILOTOS = [
       { fala: 'Ninguém parou o corte pra atender telefone.', clipe: 'abertura-barbearia' },
       { fala: 'Quer isso na sua? Chama no WhatsApp, o link tá na bio.' }],
     legenda: 'O cliente lembra do cabelo na hora em que deita, não no horário comercial.\n\nPelo link da barbearia ele escolhe o serviço, o barbeiro e só vê horário que está livre de verdade. Quando você abre de manhã, já está marcado na coluna do barbeiro certo.\n\nQuer isso na sua? Chama no WhatsApp, link na bio.\n\n#barbearia #barbeiro',
-  }, { trilha: 'deep-house', abertura: 'noite-agenda', foraDoAr: 'barbearia ainda não está liberada no Instagram' }),
+  }, { trilha: 'deep-house', abertura: 'noite-agenda' }),
   peca('PRATO', 'maquete', 'demonstracao', 'como-funciona', 'restaurante', 'conversa', ['rest.balanca', 'rest.caixa', 'rest.relatorios'], 'o prato do self-service até o caixa', {
     clipe: 'torre-restaurante', gancho: 'O caminho de um prato', fecho: 'Quer esse caminho no seu balcão? Link na bio.',
     legenda: 'Quatro andares, um prato só. Dá pra ver por onde ele passa antes de virar venda.\n\nVocê põe o prato na balança, o sistema tira o peso da louça e imprime a nota com código de barras. No caixa, é ler o código e o valor entra sozinho. Se alguém passar a mesma nota de novo, ele recusa.\nNo fim do dia, você conta a gaveta e o fechamento mostra se bateu.\n\nQuer esse caminho no seu balcão? Chama no WhatsApp, link na bio.\n\n#selfservice #restauranteporquilo',

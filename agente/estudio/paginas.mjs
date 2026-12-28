@@ -258,7 +258,7 @@ function naPlaca(t, { corte = 0, largura = 1080 }) {
   const [x, y, w, h] = FACHADA.placa;
   return titulo(t, { x: (1080 - largura) / 2 + (x / 100) * largura + 40, y0: (y / 100) * FACHADA.altura * k - corte + 18, y1: ((y + h) / 100) * FACHADA.altura * k - corte - 18, largura: (w / 100) * largura - 80, max: 92, cor: COR.tinta, ancora: 'meio', por: 40, linhas: 1 });
 }
-const MONITOR = { clinica: 'clinica-agenda-pc', restaurante: 'restaurante-caixa-pc' };
+const MONITOR = { clinica: 'clinica-agenda-pc', restaurante: 'restaurante-caixa-pc', barbearia: 'barbearia-agenda-pc' };
 /** c: { titulo, cena: 'aberta' | 'descendo' | 'noite' }: uma frase na parede e a marca na placa, que é a loja que assina. */
 export function cartaz(c, { ramo }) {
   const mundo = mundoDe(ramo);

@@ -79,7 +79,7 @@ const planoBom = () => ({
   pecas: [
     itemPlano('2026-11-16', 'carrossel'), itemPlano('2026-11-16', 'stories'),
     itemPlano('2026-11-18', 'imagem', { ramo: 'restaurante', fatos: ['rest.caixa'], objetivo: 'alcance' }), itemPlano('2026-11-18', 'stories'),
-    itemPlano('2026-11-20', 'carrossel', { ramo: 'restaurante', fatos: ['rest.delivery.teclado'] }), itemPlano('2026-11-20', 'stories'),
+    itemPlano('2026-11-20', 'carrossel', { ramo: 'barbearia', fatos: ['barb.comissoes'] }), itemPlano('2026-11-20', 'stories'),
   ],
 });
 const formatos = ['carrossel', 'imagem', 'stories'];
