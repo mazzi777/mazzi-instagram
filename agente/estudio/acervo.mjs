@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 export const PASTA = path.join(path.dirname(fileURLToPath(import.meta.url)), 'acervo');
 export const TELAS = JSON.parse(readFileSync(path.join(PASTA, 'telas', 'telas.json'), 'utf8'));
-/** Vãos em branco de cada captura, [começo, altura] em % (estudio/telas/acervo.mjs mede): a porta corta a tela neles. */
-export const RESPIROS = JSON.parse(readFileSync(path.join(PASTA, 'telas', 'respiros.json'), 'utf8'));
+/** Onde há letra em cada captura (estudio/telas/letras.py mede): vinte colunas, cada uma com as faixas [de, até] em % da altura. A porta corta a tela fora delas. */
+export const LETRAS = JSON.parse(readFileSync(path.join(PASTA, 'telas', 'letras.json'), 'utf8'));
 /** Objetos 3D soltos, com sombra e sem fundo (estudio/3d/objetos.py): entram no balcão dos carrosséis. */
 export const OBJETOS = JSON.parse(readFileSync(path.join(PASTA, 'objetos', 'objetos.json'), 'utf8'));
 

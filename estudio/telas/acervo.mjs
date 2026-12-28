@@ -8,7 +8,7 @@
 // As telas de um dia da clínica (hoje, agenda, retornos) precisam ser do mesmo dia, com as mesmas pessoas: uma peça mostra duas delas.
 // Foram feitas com HOJE=2026-12-28 e a API ligada com o relógio nessa segunda-feira (a tela Hoje segue a data do servidor). Nunca com data
 // futura: a peça sairia antes do dia da foto, e a conta dos dias de atraso não fecharia para quem assiste.
-// respiros.json: as faixas em branco de cada foto, para a porta de aço cortar a tela entre duas linhas, nunca no meio de uma palavra.
+// letras.json: onde há letra em cada foto (letras.py mede), para a porta de aço cortar a tela entre as palavras, nunca por cima de uma.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -300,18 +300,5 @@ from PIL import Image
 for f in glob.glob(sys.argv[1] + '/*.png'):
     im = Image.open(f).convert('RGB'); d = os.path.join(sys.argv[2], os.path.basename(f)[:-4] + '.webp'); im.save(d, quality=84, method=6); os.remove(f); print(os.path.basename(d), im.size, os.path.getsize(d) // 1024, 'KB')
 os.rmdir(sys.argv[1])
-vaos = {}
-for f in sorted(glob.glob(sys.argv[2] + '/*.webp')):
-    a = np.asarray(Image.open(f).convert('L')).astype(int); h, w = a.shape; pc = w > h
-    a = a[:, int(w * (0.24 if pc else 0.03)):int(w * 0.97)]
-    vazia = (np.abs(a - np.median(a, axis=1, keepdims=True)) > 14).mean(axis=1) < (0.012 if pc else 0.02)  # só a borda de um cartão ainda conta como vazio
-    faixas, de = [], None
-    for y in range(h + 1):
-        if y < h and vazia[y]:
-            de = y if de is None else de
-        elif de is not None:
-            if (y - de) / h > 0.01: faixas.append([round(de / h * 100, 1), round((y - de) / h * 100, 1)])
-            de = None
-    vaos[os.path.basename(f)[:-5]] = faixas
-open(os.path.join(sys.argv[2], 'respiros.json'), 'w', encoding='utf8', newline='\\n').write('{\\n' + ',\\n'.join(json.dumps(k) + ': ' + json.dumps(v) for k, v in vaos.items()) + '\\n}\\n')
 `, tmp, saida], { stdio: 'inherit' });
+execFileSync('python', [path.join(import.meta.dirname, 'letras.py'), saida], { stdio: 'inherit' });

@@ -14,9 +14,10 @@ import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
 import { variedade } from '../relatorio.mjs';
 import { Peca, validar } from '../lib/schemas.mjs';
 import { concretos } from '../lib/texto.mjs';
-import { CLIPES, creditos, imagensDaTela, OBJETOS, objetosPara, PASTA, RESPIROS, TELAS, telasPara, temArea, temClipe } from '../estudio/acervo.mjs';
+import { CLIPES, creditos, imagensDaTela, LETRAS, OBJETOS, objetosPara, PASTA, TELAS, telasPara, temArea, temClipe } from '../estudio/acervo.mjs';
 import { assinaturaDe, desviouDaIdeia, historico, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
 import { calcular, conferirConta, conferirNumero } from '../estudio/conta.mjs';
+import { alturasComLetra } from '../estudio/encaixe.mjs';
 import { conferirTexto, materialDaPeca, promptEstudio } from '../estudio/escrita.mjs';
 import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, formatosProntos, funcoesQueMostra } from '../estudio/formatos.mjs';
 import { checarGanchoEstudio, palavrasGastas, tipoDeGancho } from '../estudio/gancho.mjs';
@@ -95,14 +96,38 @@ test('acervo: destaque numa área que não aparece naquele passo volta para a do
   assert.match(quadro('venda'), new RegExp(`descola" style="left:${t.areas.janela[0]}%;top:${t.areas.janela[1]}%`));
 });
 
-test('acervo: áreas e respiros das telas ficam dentro da captura, e toda tela tem onde a porta pode cortar', () => {
+test('acervo: as áreas ficam dentro da captura, e toda captura tem as letras medidas', () => {
   for (const [id, t] of Object.entries(TELAS)) {
     for (const [nome, [x, y, l, a]] of Object.entries(t.areas)) assert.ok(x >= 0 && y >= 0 && l > 0 && a > 0 && x + l <= 100.01 && y + a <= 100.01, `${id}.${nome}`);
     for (const img of imagensDaTela(id)) {
-      assert.ok(RESPIROS[img]?.length, `${img} sem respiros`);
-      for (const [y, a] of RESPIROS[img]) assert.ok(y >= 0 && a > 0 && y + a <= 100.1, `${img} ${y}`);
+      assert.ok(LETRAS[img]?.some((faixas) => faixas.length), `${img} sem letras medidas (estudio/telas/letras.py)`);
+      for (const [de, ate] of LETRAS[img].flat()) assert.ok(de >= 0 && de < ate && ate <= 100, `${img} ${de}`);
     }
   }
+});
+
+test('porta: em toda tela, passo, área e formato, ela corta a tela entre as palavras', () => {
+  let paginas = 0;
+  const cortadas = [];
+  for (const [id, t] of Object.entries(TELAS)) for (const [i, img] of imagensDaTela(id).entries()) for (const foco of Object.keys(t.areas).filter((a) => temArea(t, a, i + 1))) {
+    const q = { titulo: 'Um passo', tela: id, passo: i + 1, foco };
+    const fecho = { hora: '18h', titulo: 'Fim', pede: 'Chama' };
+    const conteudos = {
+      'passo-na-tela': { capa: { titulo: 'Assim' }, tela: id, passos: [q], fecho, objeto: 'cadeado' },
+      'um-minuto': { gancho: 'O telefone toca.', tela: id, passos: [q], fecho: 'Fim', pede: 'Chama' },
+      'dia-da-loja': { capa: { hora: '8h', titulo: 'Abre' }, quadros: ['9h', '12h', '15h', '17h'].map((hora) => ({ ...q, hora })), fecho },
+    };
+    for (const [formato, c] of Object.entries(conteudos)) for (const [n, html] of COMPOSICOES[formato](c, { ramo: t.ramo, semente: img + foco }).entries()) {
+      const tela = html.match(/class="tela \w+" style="width:(\d+)px;height:(\d+)px;left:[-\d.]+px;top:([-\d.]+)px;transform-origin:([\d.]+)px ([\d.]+)px;transform:scale\(([\d.]+)\) rotateX\(([-\d.]+)deg\) rotateY\(([-\d.]+)deg\) rotateZ\(([-\d.]+)deg\)/);
+      if (!tela) continue;
+      const [l, a, topo, fx, fy, s, ...giro] = tela.slice(1).map(Number);
+      const borda = Number(html.match(/class="aviso" style="top:([\d.]+)px/)[1]) + 66 - topo - fy;
+      const pega = alturasComLetra(img, { tam: [l, a], foco: [fx, fy], s, giro }).filter(([de, ate]) => borda > de + 2 && borda < ate - 2).length;
+      paginas++;
+      if (pega) cortadas.push(`${formato} ${n + 1}, ${img}, ${foco}: ${pega}`);
+    }
+  }
+  assert.ok(cortadas.length < paginas / 100, `${cortadas.length} de ${paginas} páginas com palavra cortada: ${cortadas.join('; ')}`);
 });
 
 test('cartaz pede uma cena que existe, e o passo a passo pede o objeto que fecha a história', () => {
@@ -232,6 +257,25 @@ test('letreiro: a fachada com o sistema na tela leva a etiqueta, e os modelos 3D
   assert.deepEqual(ficha.fachadas, ['restaurante']);
   const e = entradaDoEstudio(item, conteudo, { arquivos: ['x.mp4'], texto: { material: { telas: [], clipes: [], objetos: [] }, fatos: [], oficio: [] }, tentativa: 1, video: { ficha, duracao: 20, capa_ms: 0 } });
   assert.match(e.legenda, /Modelos 3D: Fridqeir, Devden e MagicGo/);
+});
+
+test('letreiro: parada por cima da tela, a porta também corta entre as palavras', () => {
+  let paradas = 0;
+  const cortadas = [];
+  const { conteudo } = piloto('SERVE');
+  for (const [id, t] of Object.entries(TELAS)) for (const [i, img] of imagensDaTela(id).entries()) for (const foco of Object.keys(t.areas).filter((a) => temArea(t, a, i + 1))) {
+    const portas = [conteudo.portas[0], { texto: 'Um passo', tela: id, passo: i + 1, foco }, conteudo.portas.at(-1)];
+    const { camera, formato, meiaPorta } = letreiro(FORMATOS.letreiro.montar({ ...conteudo, portas }), { ramo: t.ramo, semente: img + foco }).props.planos.find((p) => p.meiaPorta);
+    const { area, janela, giro } = camera.at(-1);
+    const tam = formato === 'pc' ? [2832, 1824] : [1170, 2532];
+    const [x, y, l, a] = area.map((v, n) => (v / 100) * tam[n % 2]);
+    const borda = meiaPorta.base - janela[1] - janela[3] / 2;
+    const s = Math.min(janela[2] / l, janela[3] / a, formato === 'pc' ? 1.25 : 1.15); // a conta da câmera (video/filme/planos.jsx)
+    const pega = alturasComLetra(img, { tam, foco: [x + l / 2, y + a / 2], s, giro }).filter(([de, ate]) => borda > de + 2 && borda < ate - 2).length;
+    paradas++;
+    if (pega) cortadas.push(`${img}, ${foco}: ${pega}`);
+  }
+  assert.ok(cortadas.length < paradas / 100, `${cortadas.length} de ${paradas} paradas com palavra cortada: ${cortadas.join('; ')}`);
 });
 
 test('loja aberta: o monitor mostra o sistema do ramo da peça, com a etiqueta, em todo ramo liberado', () => {

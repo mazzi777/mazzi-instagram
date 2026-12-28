@@ -88,7 +88,7 @@ Todo sábado, os números das últimas 8 semanas ajustam o peso de cada pilar, f
 
 O computador do GitHub não faz 3D. Telas e clipes nascem no PC e entram no acervo. Uma leva por trimestre é suficiente:
 
-- **Telas:** `node estudio/telas/acervo.mjs` com o sistema rodando e a base de exemplo recém-criada.
+- **Telas:** `node estudio/telas/acervo.mjs` com o sistema rodando e a base de exemplo recém-criada. No fim ele mede onde há letra em cada foto (`letras.py`): é o que a porta usa para não cortar palavra.
 - **Clipes 3D:** `estudio/3d/fila.sh` (Blender). Cada clipe novo é uma linha em `agente/estudio/acervo.mjs`, com as marcas de tempo.
 - **Objetos:** `estudio/3d/rotulos.py` (o que vai escrito neles), `estudio/3d/objetos.py` (Blender) e `estudio/3d/recorta-objetos.py`.
 - **Formato novo:** uma entrada em `formatos.mjs`, a composição em `paginas.mjs` ou `reels.mjs` e um piloto. `estado: 'pausado'` tira um formato de circulação.
