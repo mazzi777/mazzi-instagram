@@ -116,6 +116,16 @@ const comPacote = async (p, cliente, { total, usadas }, dia) => {
   }
   return a;
 };
+/** Produtos à venda na barbearia: a base de exemplo nasce sem nenhum e com o estoque desligado. */
+const comProdutos = async (p) => {
+  await pede(p, 'PATCH', '/clinic', { stockEnabled: true });
+  const tem = await pede(p, 'GET', '/stock-items');
+  for (const [name, salePriceCents, qty] of [['Pomada modeladora', 4500, 14], ['Óleo para barba', 3800, 9], ['Shampoo para barba', 3500, 11], ['Refrigerante lata', 600, 24]]) {
+    if (tem.some((i) => i.name === name)) continue;
+    const { id } = await pede(p, 'POST', '/stock-items', { name, unit: 'un', minQty: 4, salePriceCents });
+    await pede(p, 'POST', '/stock/outputs', { stockItemId: id, kind: 'adjustment', qty });
+  }
+};
 /** Horários para o dia seguinte (o de verdade: os lembretes são de amanhã), se ainda não houver. */
 const encheAmanha = async (p, nomes) => {
   const dia = AMANHA.toISOString().slice(0, 10);
@@ -163,6 +173,8 @@ const T = {
   'barbearia-comissoes': { ramo: 'barbearias', tam: 'cel', em: `${HOJE}T19:05`, faz: (p) => vai(p, '/faturamento/comissoes'), funcoes: ['barb.comissoes'], mostra: 'comissões de dezembro de 2026: quanto entrou, quanto há a pagar e a parte de cada profissional (Diego, Paula e Leo)', areas: { numeros: [3, 34, 94, 9], pessoas: [3, 46.5, 94, 28.2] } },
   'spa-oficina': { ramo: 'spas', tam: 'cel', em: MANHA, faz: (p, s) => vai(p, `/agenda/oficinas/${s.oficina}`), funcoes: ['spa.oficinas'], mostra: 'uma oficina do spa com as vagas, quem pagou e a lista de espera', areas: { vagas: [3, 33, 94, 6], pagos: [3, 48.5, 94, 36.9] } },
   'spa-fila': { ramo: 'spas', tam: 'cel', em: MANHA, faz: async (p, s) => { await vai(p, `/agenda/oficinas/${s.oficina}`); await ate(p, 'Lista de espera', 300); }, funcoes: ['spa.oficinas'], mostra: 'a lista de espera da oficina: abriram vagas e o sistema mostra de quem é a vez', areas: { aviso: [3, 46.6, 94, 11.2], fila: [3, 41.5, 96, 43] } },
+  'barbearia-recebida': { ramo: 'barbearias', tam: 'cel', em: `${DIA}T10:44`, funcoes: ['barb.comanda'], mostra: 'a comanda fechada do corte das 10h: corte masculino R$ 50,00, pomada R$ 45,00, total R$ 95,00 no Pix', areas: { conta: [3, 53, 94, 38.4] },
+    faz: async (p) => { await vai(p, `/agenda?data=${DIA}`, 1200); await p.getByText('Marcos Vieira').first().click(); await p.waitForTimeout(500); await p.getByRole('button', { name: 'Ver comanda' }).click(); await p.mouse.move(2, 2); await p.waitForTimeout(700); } },
   'spa-hoje': { ramo: 'spas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/hoje'), funcoes: ['spa.agenda'], mostra: 'o dia do spa por terapeuta e as próximas vagas', areas: { dia: [3, 20, 94, 17], vagas: [3, 36.5, 97, 13] } },
 };
 
@@ -226,6 +238,21 @@ Object.assign(T, {
       await toca(p.getByRole('button', { name: /^Concluir e descontar/ })); await p.waitForTimeout(1500);
       await vai(p, `/pacientes/${a.patientId}`); await ate(p, 'Pacotes de sessões', 24); await foto();
     } }])),
+  // Fecha a comanda de verdade e baixa o estoque: rode numa cópia da base, com a API ligada no dia da cena (a comanda só abre para
+  // horário de hoje ou que já passou) e uma rodada antes das outras duas
+  // (filtro barbearia-comanda; depois barbearia-recebida,barbearia-balcao).
+  'barbearia-comanda': { ramo: 'barbearias', tam: 'cel', em: `${DIA}T10:41`, funcoes: ['barb.comanda'], mostra: 'terça, 29 de dezembro, no fim do corte das 10h: a comanda do cliente já vem com o serviço da agenda, soma uma pomada de R$ 45,00 e fecha em R$ 95,00, no Pix', areas: { servico: [3, 30.3, 94, 23.3], produtos: [3, 68.6, 94, 30.4], conta: [3, 20, 94, 47.7], pagar: [3, 58.3, 94, 32.2], agenda: [3, 45.6, 94, 29.8] }, so: { servico: [1], produtos: [2], conta: [3], pagar: [3], agenda: [4] },
+    olha: ['servico', 'produtos', 'conta', 'agenda'], passos: ['a comanda aberta, já com o corte das 10h', 'os produtos à venda, com o preço e quanto tem no estoque', 'a pomada somada: R$ 95,00 no Pix', 'comanda fechada: na agenda, o corte aparece como concluído'],
+    faz: async (p, s, { foto, toca }) => {
+      await comProdutos(p); await vai(p, `/agenda?data=${DIA}`, 1200); await p.getByText('Marcos Vieira').first().click(); await p.waitForTimeout(500);
+      await p.getByRole('button', { name: 'Fechar comanda' }).click(); await p.waitForTimeout(700); await foto();
+      await toca(p.getByRole('button', { name: 'Produto', exact: true })); await p.waitForTimeout(500); await foto();
+      await toca(p.getByRole('button', { name: /^Pomada modeladora/ })); await p.mouse.move(2, 2); await p.waitForTimeout(500); await foto();
+      await toca(p.getByRole('button', { name: /^Receber/ })); await p.mouse.move(2, 2); await p.waitForTimeout(1200); await foto();
+    } },
+  'barbearia-balcao': { ramo: 'barbearias', tam: 'cel', em: `${DIA}T11:08`, funcoes: ['barb.comanda', 'barb.estoque'], mostra: 'uma venda no balcão, sem horário marcado: um toque na tela Hoje abre os produtos, com o preço e quanto ainda tem no estoque', areas: { dia: [3, 7.4, 94, 36.3], produtos: [3, 68.6, 94, 30.4] }, so: { dia: [1], produtos: [2] },
+    olha: ['dia', 'produtos'], passos: ['a tela Hoje, com o botão de vender no balcão', 'os produtos à venda, com o preço e quanto ainda tem no estoque'],
+    faz: async (p, s, { foto, toca }) => { await vai(p, '/hoje', 1200); await foto(); await toca(p.getByRole('button', { name: 'Vender no balcão' })); await p.waitForTimeout(700); await foto(); } },
   ...Object.fromEntries([['spa', 'spas', ['Júlia Alves', 'Eva Prado', 'Laura Mendes', 'Gabi Nunes', 'Marina Dias']], ['barbearia', 'barbearias', ['Bruno Almeida', 'Caio Teixeira', 'Gustavo Lima', 'Felipe Castro', 'André Lopes']]].map(([r, ramo, nomes]) => [`${r}-lembrar`, { ramo, tam: 'cel', em: `${AMANHECE}T16:05`, funcoes: [`${r === 'spa' ? 'spa' : 'barb'}.lembrete-1-clique`], mostra: 'os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu', areas: { lista: [3, 40.3, 94, 45], mensagem: [3, 68.7, 94, 22] }, so: { lista: [1, 3], mensagem: [2] },
     olha: ['lista', 'mensagem', 'lista'], passos: ['a lista de amanhã, ninguém avisado', 'a mensagem pronta, com o link de confirmar', 'a primeira já marcada como enviada'],
     faz: async (p, s, f) => { await encheAmanha(p, nomes); await lembra(p, f); } }])),
