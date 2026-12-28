@@ -22,13 +22,15 @@ export const SEGMENTOS = Object.freeze({
   clinic: congelar({ ramo: 'clinica', divulgar: true, termos: ['clinica', 'clinicas'] }),
   restaurant: congelar({ ramo: 'restaurante', divulgar: true, termos: ['restaurante', 'restaurantes'] }),
   spa: congelar({ ramo: null, divulgar: false, termos: ['spa', 'spas', 'day spa', 'dayspa'], sinais: ['cabine', 'cabines', 'massagem', 'massagens', 'massoterapia', 'massoterapeuta'] }),
-  // Barbearia e salão: no ar no sistema desde 22/12/2026, ainda sem liberação para o Instagram.
+  // Barbearia: liberada pelo Matheus em 27/12/2026. No sistema, o mesmo ramo (`salon`) atende o salão de beleza, que ele
+  // ainda não liberou no Instagram: por isso o salão tem uma linha só dele, que não é um ramo do código.
+  salon: congelar({ ramo: 'barbearia', divulgar: true, termos: ['barbearia', 'barbearias', 'barbeiro', 'barbeiros'] }),
   // "salão" sozinho fica de fora: também é o salão do restaurante.
-  salon: congelar({
+  salao_de_beleza: congelar({
     ramo: null,
     divulgar: false,
-    termos: ['barbearia', 'barbearias', 'barbeiro', 'barbeiros', 'cabeleireiro', 'cabeleireira', 'cabeleireiros', 'cabeleireiras', 'salao de beleza', 'saloes de beleza', 'salaodebeleza'],
-    sinais: ['corte de cabelo', 'barba', 'manicure'],
+    termos: ['salao de beleza', 'saloes de beleza', 'salaodebeleza', 'cabeleireiro', 'cabeleireira', 'cabeleireiros', 'cabeleireiras', 'esmalteria', 'esmalterias'],
+    sinais: ['manicure'],
   }),
   // Consultório (psicologia, nutrição, fisioterapia, fonoaudiologia) e pet: em desenvolvimento no aj-clinic, sem cliente.
   // "consultório" é só sinal: clínica de estética também tem consultório.
@@ -48,7 +50,7 @@ export const SEGMENTOS = Object.freeze({
 });
 
 /** Motivo público (registro, issue, prompt de correção): não nomeia o ramo. */
-export const MOTIVO_BLOQUEIO = 'cita um tipo de negócio que a Mazzi ainda não divulga: fale só de clínica e restaurante';
+export const MOTIVO_BLOQUEIO = 'cita um tipo de negócio que a Mazzi ainda não divulga: fale só de clínica, restaurante e barbearia';
 
 /**
  * Hashtag com o termo do ramo: igual ao termo ou termo + complemento típico de hashtag de setor

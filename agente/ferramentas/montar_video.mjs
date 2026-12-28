@@ -185,4 +185,4 @@ export function temposDosPlanos(planos, fps = FPS, maximo = 7) {
   return [0.4, ...escolhidos].map((t) => +t.toFixed(2)).filter((t, i, a) => i === 0 || t - a[i - 1] > 0.25);
 }
 
-const rotuloRamo = (r) => ({ clinica: 'Clínica', restaurante: 'Restaurante' }[r] ?? 'Mazzi Systems');
+const rotuloRamo = (r) => ({ clinica: 'Clínica', restaurante: 'Restaurante', barbearia: 'Barbearia' }[r] ?? 'Mazzi Systems');

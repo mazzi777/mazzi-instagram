@@ -36,7 +36,7 @@ export function palavrasProibidas(texto) {
   return motivos;
 }
 
-export const TAREFA_JUIZ_NUNCA = `Você é o revisor de marca da Mazzi Systems (sistema de gestão para clínicas e restaurantes pequenos).
+export const TAREFA_JUIZ_NUNCA = `Você é o revisor de marca da Mazzi Systems (sistema de gestão para clínicas, restaurantes pequenos e barbearias).
 Leia a peça e aponte SÓ se ela faz uma destas coisas:
 1. fala mal, compara ou ironiza um concorrente ou outro SISTEMA/SOFTWARE/EMPRESA (citado pelo nome ou reconhecível);
 2. faz afirmação de saúde, de resultado clínico, estético ou odontológico, ou promete resultado de procedimento;

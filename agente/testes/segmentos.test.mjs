@@ -137,8 +137,9 @@ test('política: spa bloqueado por padrão, sem configuração nenhuma', () => {
   assert.doesNotMatch(MOTIVO_BLOQUEIO, /spa/i);
 });
 
-test('política: spa em VERTICALS não vira ramo; clínica e restaurante seguem', () => {
-  assert.deepEqual(ramosAtivos(produto, ['clinic', 'restaurant', 'spa']), { ativos: ['clinica', 'restaurante'], semBase: ['spa'] });
+test('política: spa em VERTICALS não vira ramo; clínica, restaurante e barbearia seguem', () => {
+  assert.deepEqual(ramosAtivos(produto, ['clinic', 'restaurant', 'spa', 'salon']), { ativos: ['clinica', 'restaurante', 'barbearia'], semBase: ['spa'] });
+  assert.deepEqual(produto.ramos, ['clinica', 'restaurante', 'barbearia'], 'a base já traz o ramo: a semana é montada na sexta, antes de ela ser refeita no sábado');
 });
 
 test('política: liberação só é explícita (política de teste, não a de produção)', () => {
@@ -218,8 +219,8 @@ test('changelog: depois de um bloco que cita o spa, o que vem sem rótulo própr
 });
 
 test('changelog: "ramo X" / "Ramo: X" sem liberação sai; títulos genéricos com "ramo" não', () => {
-  for (const t of ['Dezembro de 2026: ramo barbearia', 'Ramo: barbearia']) assert.equal(separarSecoes([{ titulo: t, texto: '- Encaixe.' }]).bloqueadas.length, 1, t);
-  for (const t of ['Dezembro de 2026: fonte do ramo de cada negócio', 'Dezembro de 2026: ramo restaurante ganha balança', 'Por ramo e por unidade', 'Ramos de atividade no cadastro',
+  for (const t of ['Dezembro de 2026: ramo oficina', 'Ramo: oficina']) assert.equal(separarSecoes([{ titulo: t, texto: '- Encaixe.' }]).bloqueadas.length, 1, t);
+  for (const t of ['Dezembro de 2026: ramo barbearia', 'Dezembro de 2026: fonte do ramo de cada negócio', 'Dezembro de 2026: ramo restaurante ganha balança', 'Por ramo e por unidade', 'Ramos de atividade no cadastro',
     'Ramo estética', 'Restaurante: escolha do ramo no convite', 'Convite com o ramo certo', 'Cada ramo com sua cor']) {
     assert.equal(separarSecoes([{ titulo: t, texto: '- x' }]).bloqueadas.length, 0, t);
   }
@@ -304,9 +305,9 @@ test('base: sem lista de ramos confiável, mantém os ramos anteriores, segura a
   assert.equal(r.fonteVerticals, null);
   assert.match(r.alertas[0], /ramos do aj-clinic não lidos/);
   // Sem lista, um ramo que a política (de teste) não libera cai, mesmo estando na base anterior.
-  const soClinica = { ...SEGMENTOS, restaurant: { ...SEGMENTOS.restaurant, divulgar: false } };
-  const r2 = await atualizarBase({ produto, novidadesMd: '# N', arquivos: {}, extrair: async () => ({ funcoes: [] }), hoje: '2026-11-21', politica: soClinica });
-  assert.deepEqual(r2.produto.ramos, ['clinica']);
+  const semRestaurante = { ...SEGMENTOS, restaurant: { ...SEGMENTOS.restaurant, divulgar: false } };
+  const r2 = await atualizarBase({ produto, novidadesMd: '# N', arquivos: {}, extrair: async () => ({ funcoes: [] }), hoje: '2026-11-21', politica: semRestaurante });
+  assert.deepEqual(r2.produto.ramos, produto.ramos.filter((x) => x !== 'restaurante'));
 });
 
 test('base: aj-clinic na estrutura antiga continua igual a hoje', async () => {
@@ -492,16 +493,24 @@ test('revisão 7: aviso de "não pronta" num trecho aparado continua valendo par
   }
 });
 
-// ---------------------------------------------------------------- barbearia e salão (24/12/2026: no ar no sistema e no site, ainda fora do Instagram)
-test('política: barbearia e salão bloqueados; corte de cabelo e manicure são só sinais, porque clínica também fala deles', () => {
-  assert.equal(SEGMENTOS.salon.divulgar, false);
-  assert.equal(ramoLiberado('salon'), null);
-  for (const t of ['Agenda para barbearia', 'BARBEARIAS', 'o barbeiro certo', 'Cabeleireira', 'cabeleireiros', 'salão de beleza', 'Salões de beleza', '#barbearia', '#salaodebeleza']) {
-    assert.deepEqual(segmentosBloqueadosNoTexto(t), ['salon'], t);
-    assert.ok(palavrasProibidas(t).every((x) => !/barb|cabel|sal[aã]o/i.test(x)), 'o motivo não nomeia o ramo');
+// ---------------------------------------------------------------- barbearia (liberada em 27/12/2026) e salão de beleza (no sistema, ainda fora do Instagram)
+test('política: barbearia liberada; salão de beleza, cabeleireiro e esmalteria seguem bloqueados', () => {
+  assert.equal(ramoLiberado('salon'), 'barbearia');
+  for (const t of ['Agenda para barbearia', 'BARBEARIAS', 'o barbeiro certo', 'Barba feita', 'corte de cabelo', 'manicure', 'o salão do restaurante cheio', '#barbearia', '#barbeirosp', '#barbacoa']) {
+    assert.deepEqual(palavrasProibidas(t), [], t);
   }
-  for (const t of ['Barba feita', 'corte de cabelo', 'manicure', 'o salão do restaurante cheio', '#barbacoa']) assert.deepEqual(segmentosBloqueadosNoTexto(t), [], t);
-  assert.deepEqual(segmentosBloqueadosNoTexto('manicure e corte de cabelo', SEGMENTOS, { comSinais: true }), ['salon']);
+  for (const t of ['Cabeleireira', 'cabeleireiros', 'salão de beleza', 'Salões de beleza', 'esmalteria', '#salaodebeleza']) {
+    assert.deepEqual(segmentosBloqueadosNoTexto(t), ['salao_de_beleza'], t);
+    assert.ok(palavrasProibidas(t).length && palavrasProibidas(t).every((x) => !/cabel|sal[aã]o|esmalt/i.test(x)), 'o motivo não nomeia o que está bloqueado');
+  }
+  assert.deepEqual(segmentosBloqueadosNoTexto('manicure', SEGMENTOS, { comSinais: true }), ['salao_de_beleza']);
+});
+
+test('base: o que ela afirma da barbearia passa na lista NUNCA, e o que não vem pronto está marcado como proibido', () => {
+  const dela = produto.funcoes.filter((f) => f.ramo === 'barbearia');
+  assert.deepEqual(dela.filter((f) => f.status === 'no_ar').map((f) => [f.id, ...palavrasProibidas(f.fato)]).filter((x) => x.length > 1), []);
+  const proibido = dela.filter((f) => f.status === 'proibido').map((f) => f.motivo).join(' ');
+  for (const re of [/assinatura/i, /encaixe/i, /autom[aá]tico/i, /nota fiscal/i]) assert.match(proibido, re);
 });
 
 // ---------------------------------------------------------------- consultório e pet (Ondas, PR IG)

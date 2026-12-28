@@ -13,12 +13,13 @@ import { criarReserva, guardadas, guardar, lerReserva, motivosParaNaoUsar, situa
 import { ajustar, notas, oQueFicou, postsComMetricas } from '../estrategia.mjs';
 import { variedade } from '../relatorio.mjs';
 import { Peca, validar } from '../lib/schemas.mjs';
+import { concretos } from '../lib/texto.mjs';
 import { CLIPES, creditos, imagensDaTela, OBJETOS, objetosPara, PASTA, RESPIROS, TELAS, telasPara, temArea, temClipe } from '../estudio/acervo.mjs';
 import { assinaturaDe, desviouDaIdeia, historico, menosParecidas, menosUsada, motivosDeDescanso, motivosDeRepeticao, semelhanca } from '../estudio/assinatura.mjs';
 import { calcular, conferirConta, conferirNumero } from '../estudio/conta.mjs';
 import { conferirTexto, materialDaPeca, promptEstudio } from '../estudio/escrita.mjs';
 import { acertarTelas, FATOS_DO_OFICIO, FORMATOS, formatosProntos, funcoesQueMostra } from '../estudio/formatos.mjs';
-import { checarGanchoEstudio, tipoDeGancho } from '../estudio/gancho.mjs';
+import { checarGanchoEstudio, palavrasGastas, tipoDeGancho } from '../estudio/gancho.mjs';
 import { julgarEstudio, julgarTexto, provas } from '../estudio/juizes.mjs';
 import { MUNDOS, TINTAS } from '../estudio/identidade.mjs';
 import { emCartaz } from '../estudio/linhas.mjs';
@@ -82,8 +83,8 @@ test('acervo: toda tela e todo objeto do catálogo tem arquivo, e as funções d
     for (const [i, p] of (t.passos ?? []).entries()) if (p.olha) assert.ok(temArea(t, p.olha, i + 1), `${id}: área ${p.olha} no passo ${i + 1}`);
   }
   for (const id of Object.keys(OBJETOS)) assert.ok(existsSync(path.join(PASTA, 'objetos', `${id}.webp`)), id);
-  assert.ok(telasPara('restaurante', produto).length >= 5 && telasPara('clinica', produto).length >= 5);
-  assert.deepEqual(telasPara('barbearia', produto), [], 'ramo que a base não libera não mostra tela');
+  for (const ramo of produto.ramos) assert.ok(telasPara(ramo, produto).length >= 5, ramo);
+  assert.deepEqual(telasPara('spa', produto), [], 'ramo que a base não libera não mostra tela');
 });
 
 test('acervo: destaque numa área que não aparece naquele passo volta para a do passo', () => {
@@ -141,12 +142,13 @@ test('há um piloto de cada formato, e todo formato de imagem tem composição',
   for (const [id, f] of Object.entries(FORMATOS)) if (f.tipo !== 'reel') assert.equal(typeof COMPOSICOES[id], 'function', id);
 });
 
-test('todo piloto que pode ir ao ar passa no schema e em todas as regras de código', () => {
-  for (const { item, conteudo, foraDoAr } of PILOTOS) {
-    if (foraDoAr) continue;
+test('todo piloto passa no schema e em todas as regras de código', () => {
+  for (const { item, conteudo, abertura } of PILOTOS) {
     const { schema } = materialDaPeca(item, produto);
     assert.equal(schema.safeParse(conteudo).success, true, item.id);
-    assert.deepEqual(conferirTexto(item, acertarTelas(conteudo), { config, pecas: [] }).motivos, [], item.id);
+    // Abertura escolhida à mão que já mostra o sistema (a do NOITE): só aí a "tela" pode vir depois da 3ª fala.
+    const naAbertura = CLIPES[abertura]?.funcoes.length ? ['o sistema aparece tarde demais: ponha "tela" até a 3ª fala'] : [];
+    assert.deepEqual(conferirTexto(item, acertarTelas(conteudo), { config, pecas: [] }).motivos, naAbertura, item.id);
     assert.ok(FORMATOS[item.formato].pilares.includes(item.pilar), item.id);
   }
 });
@@ -230,6 +232,24 @@ test('letreiro: a fachada com o sistema na tela leva a etiqueta, e os modelos 3D
   assert.deepEqual(ficha.fachadas, ['restaurante']);
   const e = entradaDoEstudio(item, conteudo, { arquivos: ['x.mp4'], texto: { material: { telas: [], clipes: [], objetos: [] }, fatos: [], oficio: [] }, tentativa: 1, video: { ficha, duracao: 20, capa_ms: 0 } });
   assert.match(e.legenda, /Modelos 3D: Fridqeir, Devden e MagicGo/);
+});
+
+test('loja aberta: o monitor mostra o sistema do ramo da peça, com a etiqueta, em todo ramo liberado', () => {
+  for (const ramo of produto.ramos) {
+    const { props } = letreiro(FORMATOS.letreiro.montar(piloto('SERVE').conteudo), { ramo, semente: `${SEMANA}/B` });
+    const { tela } = props.planos.find((p) => p.tipo === 'fachada');
+    assert.match(`${tela}`, new RegExp(`^${ramo}-`), ramo);
+    const [cartaz] = COMPOSICOES.cartaz(FORMATOS.cartaz.montar({ ...piloto('PORTA').conteudo, cena: 'aberta' }), { ramo, semente: 'x' });
+    assert.ok(cartaz.includes(readFileSync(path.join(PASTA, 'telas', `${tela}.webp`)).toString('base64')), ramo);
+    assert.match(cartaz, /Tela real, dados de exemplo/, ramo);
+  }
+});
+
+test('voz: a régua conhece os objetos do ofício de todo ramo liberado (senão o texto honesto sai como "abstrato")', () => {
+  const doOficio = { clinica: 'A paciente assina o termo e a ficha guarda.', restaurante: 'O prato pesa, a balança imprime, a cozinha lê.', barbearia: 'A tesoura para, a cadeira gira, o barbeiro confere o corte.' };
+  for (const ramo of produto.ramos) assert.ok(concretos(doOficio[ramo] ?? '').objetos.length >= 3, ramo);
+  const ganchos = ['O corte das nove não veio.', 'Dois cortes na mesma hora.', 'Corte bom começa na agenda.'].map((gancho) => ({ gancho }));
+  assert.equal(palavrasGastas(ganchos).has('corte'), false, 'palavra do ofício sempre volta: não conta como gasta');
 });
 
 test('conta: só passa o total que a fórmula dá, com todas as parcelas escritas na página', () => {
@@ -367,7 +387,7 @@ test('histórico: a peça do ensaio não some atrás da "A" que já existe na se
 
 const doPlano = (dia, horario, id, extra = {}) => { const { item } = piloto(id); const { id: _, ...resto } = item; return { ...resto, dia, horario, angulo: `${item.tema}: a cena inteira, do gancho até o fim da peça`, ...extra }; };
 const semanaBoa = () => ({ porque: 'variada', pecas: [
-  doPlano('2027-01-04', '18:40', 'TERMO'), doPlano('2027-01-05', '11:40', 'GRAMA'), doPlano('2027-01-07', '18:40', 'CHAVE', { exploracao: true }), doPlano('2027-01-09', '11:40', 'TECLADO', { gancho: 'Três teclas. Pedido pronto.' }),
+  doPlano('2027-01-04', '18:40', 'TERMO'), doPlano('2027-01-05', '11:40', 'GRAMA'), doPlano('2027-01-07', '18:40', 'CHAVE', { exploracao: true, ramo: 'barbearia' }), doPlano('2027-01-09', '11:40', 'TECLADO', { gancho: 'Três teclas. Pedido pronto.' }),
   doPlano('2027-01-04', '07:40', 'DIA'), doPlano('2027-01-06', '07:40', 'ATRASO'), doPlano('2027-01-08', '07:40', 'LEMBRETE'),
 ] });
 const telas = produto.ramos.flatMap((r) => telasPara(r, produto));
@@ -433,6 +453,7 @@ test('telas: a data e os itens que aparecem na foto são fixos, e quem planeja e
   assert.match(pedido, /A data, a hora e os itens que aparecem na tela são fixos/);
   for (const id of ['clinica-hoje', 'clinica-agenda', 'clinica-agenda-pc']) assert.match(TELAS[id].mostra, /segunda, 28 de dezembro/, id);
   assert.match(TELAS['restaurante-estoque'].mostra, /só o feijão está acabando/);
+  for (const id of ['barbearia-agenda', 'barbearia-agenda-pc', 'barbearia-marcar', 'barbearia-pacote']) assert.match(TELAS[id].mostra, /terça, 29 de dezembro/, id);
   const { item } = piloto('DIA');
   assert.match(promptEstudio(item, { produto }), /A data, a hora e os itens que aparecem na tela são fixos/);
 });
@@ -456,12 +477,12 @@ test('formatos: sem o clipe que ele precisa, o formato não é oferecido', () =>
 test('peça "comum": nem objeto, nem tela, nem palavra de ramo bloqueado; e a ética médica vale para ela', () => {
   const serve = new Set(['comum', ...produto.ramos]);
   assert.ok(objetosPara('comum', produto.ramos).every((o) => o.ramos.some((r) => serve.has(r))));
-  assert.ok(objetosPara('comum', produto.ramos).length < Object.keys(OBJETOS).length, 'os de barbearia e spa ficam de fora');
+  assert.ok(objetosPara('comum', produto.ramos).length < Object.keys(OBJETOS).length, 'os do spa ficam de fora');
   assert.ok(telasPara('comum', { ...produto, funcoes: Object.values(TELAS).flatMap((t) => t.funcoes).map((id) => ({ id, status: 'no_ar' })) }).every((t) => produto.ramos.includes(t.ramo)));
   const { item, conteudo } = piloto('PORTA');
   const motivos = (gancho) => conferirTexto({ ...item, ramo: 'comum' }, { ...conteudo, gancho }, { config, pecas: [] }).motivos.join();
-  assert.match(motivos('Na barbearia, a porta sobe às nove.'), /ainda não divulga/);
-  assert.doesNotMatch(motivos('Na loja, a porta sobe às nove.'), /ainda não divulga/);
+  assert.match(motivos('No spa, a porta sobe às nove.'), /ainda não divulga/);
+  assert.doesNotMatch(motivos('Na barbearia, a porta sobe às nove.'), /ainda não divulga/);
   const cfm = motivosDaRevisao({ problemas: [], notas: boas, sugestoes: [], cfm: [{ trecho: 'pele lisa', motivo: 'promete resultado' }] }, { texto: 'A pele lisa em três sessões.', limites: { minimo: 5, media: 6.5, pisos: {} } });
   assert.equal(cfm.motivos.length, 1);
 });

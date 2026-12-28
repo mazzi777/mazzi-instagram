@@ -248,7 +248,7 @@ export function telaViva(c, { ramo, voz, palavras, trilha, semente }) {
 }
 
 // ------------------------------------------------------------------------------------------------ letreiro (sem voz)
-const TELA_NA_LOJA = { clinica: 'clinica-agenda-pc', restaurante: 'restaurante-caixa-pc', comum: 'clinica-agenda-pc' }; // o que aparece no monitor da fachada
+const TELA_NA_LOJA = { clinica: 'clinica-agenda-pc', restaurante: 'restaurante-caixa-pc', barbearia: 'barbearia-agenda-pc', comum: 'clinica-agenda-pc' }; // o que aparece no monitor da fachada
 /**
  * c: { gancho, portas: [{ texto, apoio? } | { texto, tela, foco? }], fecho }: cada frase é uma porta que cai, ou que se recolhe e
  * mostra a próxima, na batida da música. Com `tela`, a porta abre para o sistema de verdade, com a frase pintada na porta que ficou no meio do caminho.

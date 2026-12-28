@@ -18,7 +18,7 @@ function fontes() {
 }
 
 export const MEDIDAS = { carrossel: [1080, 1350], imagem: [1080, 1350], story: [1080, 1920] };
-const ROTULO = { clinica: 'para clínicas', restaurante: 'para restaurantes', comum: 'Mazzi Systems' };
+const ROTULO = { clinica: 'para clínicas', restaurante: 'para restaurantes', barbearia: 'para barbearias', comum: 'Mazzi Systems' };
 
 /**
  * Os layouts. `familia`: 'texto' (só letra grande) ou 'cena' (mostra algo: conversa, caderno, cartão...); `fundos`: onde ele funciona (o 1º é o preferido); `capa`: pode abrir o carrossel / ser a imagem única;

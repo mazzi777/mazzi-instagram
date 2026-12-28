@@ -69,6 +69,7 @@ O redator e o planejador têm a ferramenta `medir_gancho`, com a mesma régua do
 - Leia em voz alta: se você não falaria assim no balcão ou na recepção, reescreva.
 - A legenda conta a MESMA história das telas (mesmo personagem, mesma dor, mesmo desfecho). Nunca invente na legenda um detalhe que contradiz a imagem.
 - Restaurante: "nota" sozinha soa como nota fiscal (proibido falar). Diga "ticket da balança" ou "nota da balança".
+- Barbearia: a comanda é o controle da casa, nunca nota nem cupom. Quem corta é "o barbeiro" ou "o profissional". Não existem, então não cite: fila ou encaixe de quem chega sem horário, clube de assinatura, galeria de cortes, avaliação e fidelidade.
 
 ## Direção de arte (resumo de guia/direcao-de-arte.md)
 

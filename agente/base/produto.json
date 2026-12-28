@@ -1,12 +1,14 @@
 {
-  "atualizado_em": "2026-12-26",
+  "atualizado_em": "2026-12-27",
   "ramos": [
     "clinica",
-    "restaurante"
+    "restaurante",
+    "barbearia"
   ],
   "publico": {
     "clinica": "Donas e donos de clínicas pequenas de estética, harmonização (HOF) e odontologia estética, que atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia. Foco em estética/HOF; odonto de vez em quando.",
-    "restaurante": "Donos de restaurantes pequenos (self-service por quilo, marmitex, delivery), que estão no balcão ao meio-dia e no caixa à noite."
+    "restaurante": "Donos de restaurantes pequenos (self-service por quilo, marmitex, delivery), que estão no balcão ao meio-dia e no caixa à noite.",
+    "barbearia": "Donos de barbearias pequenas, que atendem na cadeira, respondem o WhatsApp entre um corte e outro e fecham a comissão da equipe no fim do mês."
   },
   "preco": {
     "regra": "nunca_falar",
@@ -205,6 +207,100 @@
       "fato": "Ao criar a conta, o dono (ou quem administra o negócio) vê uma lista curta de primeiros passos até a primeira venda. Cada passo abre a tela correspondente e fica pronto sozinho quando o dado existe; a lista pode ser escondida e retomada pelo menu da conta. Negócios já existentes não mudam.",
       "fonte": "docs/NOVIDADES.md: Novembro de 2026: celular e primeiros passos",
       "desde": "2026-11-14"
+    },
+    {
+      "id": "barb.agendamento-online",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "A barbearia tem um link para pôr no Instagram e no WhatsApp: o cliente escolhe o serviço, o barbeiro (ou \"Qualquer um\") e um horário livre, e o horário entra direto na agenda, marcado como \"pelo site\". Ele também cancela sozinho pelo link, até o prazo que a barbearia escolher.",
+      "fonte": "site /barbearias",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.agenda",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "Agenda com uma coluna por profissional, no computador e no celular: cada horário mostra o cliente e o serviço, e o mesmo profissional não fica com duas pessoas no mesmo horário.",
+      "fonte": "site /barbearias",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.comanda",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "Comanda no fim do atendimento: os serviços do cliente já vêm da agenda, dá para somar produto e mudar o valor de cada linha, e receber em uma ou mais formas (Pix, dinheiro com o troco calculado, cartão, a receber). Também vende no balcão para quem não marcou horário. Errou? Dá para trocar a forma de pagamento ou cancelar a comanda, com motivo.",
+      "fonte": "docs/NOVIDADES.md: Dezembro de 2026: comanda e venda no balcão (barbearia/salão)",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.estoque",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "Estoque de produtos, como pomada e shampoo, com entradas, saídas e aviso do que está acabando. O que é vendido na comanda baixa sozinho.",
+      "fonte": "site /barbearias; docs/NOVIDADES.md dez/2026",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.comissoes",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "Comissão do mês de cada profissional, somada pelo que ele atendeu e vendeu, com porcentagem separada para produto e planilha para baixar.",
+      "fonte": "site /barbearias; docs/NOVIDADES.md dez/2026",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.pacotes",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "Pacote de cortes pago adiantado: cada atendimento concluído desconta um, e a ficha do cliente mostra quantos faltam.",
+      "fonte": "site /barbearias",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.lembrete-1-clique",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "Lembrete do horário pronto para enviar no WhatsApp com um toque, já com o nome, o dia, o horário e um link para o cliente confirmar.",
+      "fonte": "site /barbearias",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.clientes",
+      "ramo": "barbearia",
+      "status": "no_ar",
+      "fato": "Cadastro de clientes com o contato e o histórico de atendimentos de cada um.",
+      "fonte": "site /barbearias",
+      "desde": "2026-12-27"
+    },
+    {
+      "id": "barb.assinatura",
+      "ramo": "barbearia",
+      "status": "proibido",
+      "motivo": "Clube de assinatura, com cobrança todo mês, não vem pronto: não anunciar. O que existe é o pacote de cortes pago adiantado."
+    },
+    {
+      "id": "barb.encaixe",
+      "ramo": "barbearia",
+      "status": "proibido",
+      "motivo": "Fila ou encaixe de quem chega sem horário não vem pronto: não anunciar. O que existe é vender e receber de quem não marcou (barb.comanda)."
+    },
+    {
+      "id": "barb.lembrete-automatico",
+      "ramo": "barbearia",
+      "status": "proibido",
+      "motivo": "Lembrete automático pela Meta não está ligado; só existe o de 1 clique."
+    },
+    {
+      "id": "barb.nota-fiscal",
+      "ramo": "barbearia",
+      "status": "proibido",
+      "motivo": "A comanda é um controle do negócio: não é nota fiscal nem cupom, e o sistema não emite nota para a barbearia."
+    },
+    {
+      "id": "barb.portfolio",
+      "ramo": "barbearia",
+      "status": "proibido",
+      "motivo": "Galeria de cortes (portfólio), avaliação de cliente e programa de fidelidade não existem: não anunciar."
     }
   ],
   "faq": [
@@ -277,6 +373,7 @@
     "Setembro de 2026 (3): anamnese, termos, orçamentos, comissões e visual novo",
     "Setembro de 2026 (2): correções e segurança",
     "Setembro de 2026: faturamento, cargos e logo",
-    "Novembro de 2026: celular e primeiros passos"
+    "Novembro de 2026: celular e primeiros passos",
+    "Dezembro de 2026: comanda e venda no balcão (barbearia/salão)"
   ]
 }

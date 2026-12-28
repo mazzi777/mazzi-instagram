@@ -7,8 +7,8 @@ Cópia instalada em `~/.claude/instagram/voice.md` (é lá que as skills ig-* pr
 
 - **Name:** Mazzi Systems
 - **Handle:** @mazzisystems
-- **What I do, in one sentence:** sistema de gestão online para clínicas de estética/harmonização e restaurantes pequenos, que cada cliente usa com o próprio logo e cores.
-- **Who I am talking to:** donas e donos de clínicas de estética pequenas, que atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia; donos de restaurantes pequenos (self-service por quilo, marmitex, delivery), que estão no balcão ao meio-dia e no caixa à noite. Muitos já têm uma planilha ou um sistema: não trate ninguém como quem vive de caderno.
+- **What I do, in one sentence:** sistema de gestão online para clínicas de estética/harmonização, restaurantes pequenos e barbearias, que cada cliente usa com o próprio logo e cores.
+- **Who I am talking to:** donas e donos de clínicas de estética pequenas, que atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia; donos de restaurantes pequenos (self-service por quilo, marmitex, delivery), que estão no balcão ao meio-dia e no caixa à noite; donos de barbearias pequenas, que cortam e respondem o WhatsApp no mesmo dia. Muitos já têm uma planilha ou um sistema: não trate ninguém como quem vive de caderno.
 - **What I sell:** acesso ao sistema, por convite pelo WhatsApp. Nunca falar de preço (nem "grátis"): "chama no WhatsApp que a gente te explica".
 
 ## What I sound like
@@ -16,7 +16,7 @@ Cópia instalada em `~/.claude/instagram/voice.md` (é lá que as skills ig-* pr
 - **Language:** português do Brasil, sempre.
 - **On camera I am:** faceless. Reels com o sistema de verdade na tela, 3D e letra pintada; uns narrados por voz sintética ("Antonio", pt-BR), outros só com som. Nunca rosto.
 - **Tone:** informal e direto, como alguém que entende de gestão falando com outra pessoa. Frases curtas. Conhece o ofício por dentro: ensina, mostra, opina. Nem todo post começa com um problema.
-- **Words I actually use:** caixa que não fecha, paciente que falta, pedido que some, sinal, orçamento, anamnese, balança, quilo, sangria, troco, lote, validade, "chama no WhatsApp".
+- **Words I actually use:** caixa que não fecha, paciente que falta, pedido que some, sinal, orçamento, anamnese, balança, quilo, sangria, troco, lote, validade, comanda, corte, cadeira, comissão, "chama no WhatsApp".
 - **Words I would never say out loud:** revolucione, solução completa, alavanque, potencialize, transforme seu negócio, game changer, inovador.
 - **Do I swear:** no.
 - **Emoji in captions:** one, rarely.

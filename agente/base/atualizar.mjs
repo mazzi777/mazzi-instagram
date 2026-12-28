@@ -135,12 +135,13 @@ export function secoesNovidades(md) {
   return secoes;
 }
 
-export const TAREFA_EXTRAIR = `Você lê o changelog de um sistema de gestão (Mazzi Systems) e extrai funções NOVAS que um dono de clínica ou restaurante entenderia.
-Para cada função: "id" no formato ramo.nome (rest., clin. ou comum.; minúsculas, hífen), "ramo" (clinica | restaurante | comum),
+export const TAREFA_EXTRAIR = `Você lê o changelog de um sistema de gestão (Mazzi Systems) e extrai funções NOVAS que um dono de clínica, restaurante ou barbearia entenderia.
+Para cada função: "id" no formato ramo.nome (rest., clin., barb. ou comum.; minúsculas, hífen), "ramo" (clinica | restaurante | barbearia | comum),
 "fato" (uma ou duas frases simples, sem exagero, só o que o texto diz) e "fonte" (o título da seção).
 Ignore correção de bug, segurança interna, infraestrutura e o que for só para a administradora da plataforma.
 Ignore o que estiver em homologação, em teste, pendente ou dependendo de credencial.
-Só clínica e restaurante: nunca transforme função de outro tipo de negócio em "comum". Responda só no formato pedido.`;
+Só clínica, restaurante e barbearia: nunca transforme função de outro tipo de negócio em "comum". Onde o texto diz "barbearia/salão",
+escreva só para a barbearia. Responda só no formato pedido.`;
 
 // No texto original da seção só os sinais fortes (o "falta" de "paciente que falta" não pode barrar a função).
 const SECAO_NAO_PRONTA = /homologa|em teste|em breve|pendente|credenciais|n[aã]o est[aá] ligad|piloto|beta\b|n[aã]o (?:publicad|liberad|divulga|anunci)/iu;
@@ -186,7 +187,7 @@ export function filtrarCandidatas(candidatas, produto, secoes = {}, politica = S
  * Ordem segura: (1) ramos do código e política; (2) seções do changelog separadas pela política (a do
  * segmento bloqueado nem vai para o Claude); (3) candidatas filtradas de novo pela política.
  * Sem lista confiável de ramos, ficam os ramos que a base já usava (filtrados pela política) e o
- * problema volta em `avisos`: a semana segue com clínica e restaurante.
+ * problema volta em `avisos`: a semana segue com eles.
  */
 export async function atualizarBase({ produto, novidadesMd, permissionsTs, arquivos, extrair, hoje, politica: politicaBase = SEGMENTOS }) {
   let politica = politicaBase;

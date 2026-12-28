@@ -1,7 +1,7 @@
 # Instagram da Mazzi Systems (@mazzisystems) — guia da marca
 
 Fonte da verdade da marca. Vale mais que qualquer resumo em prompt, skill ou memória.
-Atualizado em 24/12/2026 (estúdio novo: a porta de aço, o sistema de verdade na tela e os pilares. Detalhes em `guia/estudio.md`).
+Atualizado em 27/12/2026 (barbearia liberada). O estúdio novo (a porta de aço, o sistema de verdade na tela e os pilares) é de 24/12/2026: detalhes em `guia/estudio.md`.
 
 ## Regra principal
 
@@ -9,7 +9,7 @@ Tudo vai ao ar **sem revisão humana** (decisão da Andressa, 30/10/2026). O Cla
 
 ## O que é a Mazzi
 
-Sistema de gestão online para **clínicas de estética/harmonização** e **restaurantes pequenos** (self-service por quilo, marmitex, delivery). Funciona no computador e no celular. Cada cliente usa com o próprio logo e as próprias cores.
+Sistema de gestão online para **clínicas de estética/harmonização**, **restaurantes pequenos** (self-service por quilo, marmitex, delivery) e **barbearias**. Funciona no computador e no celular. Cada cliente usa com o próprio logo e as próprias cores.
 
 - **Preço:** **nunca falar de preço** (decisão da Andressa, 01/11/2026). Nada de "grátis", "gratuito", valor, promoção ou desconto. Se o assunto for preço: "chama no WhatsApp que a gente te explica".
 - **Como entrar:** não há cadastro aberto. A pessoa chama no WhatsApp (link na bio) e recebe convite.
@@ -18,6 +18,10 @@ Sistema de gestão online para **clínicas de estética/harmonização** e **res
 ## Clínicas
 
 Estética, harmonização (HOF) e **odontologia estética** (lentes, facetas). O foco continua em estética/HOF; odonto aparece de vez em quando. A clínica odontológica geral ainda não é atendida, como diz o site: não há odontograma completo nem plano de tratamento.
+
+## Barbearias
+
+Liberadas no Instagram pelo Matheus em 27/12/2026, a partir da semana de 04/01/2027. É a barbearia de bairro com poucos profissionais, em que o dono também corta. Fale de barbearia, de barbeiro e de corte: os outros negócios de beleza que o sistema atende ainda não foram liberados aqui (`guia/segmentos.md`).
 
 ## O que está no ar (pode divulgar)
 
@@ -39,6 +43,15 @@ Resumo. A fonte da verdade das funções é a base do produto (`agente/base/prod
 - Estoque com lote e validade.
 - Pacotes de sessões e comissões.
 
+**Barbearia**
+- Link de agendamento para pôr no Instagram e no WhatsApp: o cliente escolhe o serviço, o barbeiro (ou "Qualquer um") e um horário livre, e cancela sozinho até o prazo que a barbearia escolher.
+- Agenda com uma coluna por profissional, no computador e no celular; o que veio pelo link aparece como "pelo site".
+- Comanda no fim do atendimento: os serviços já vêm da agenda, dá para somar produto e receber em uma ou mais formas. Também vende para quem não marcou horário.
+- Estoque de produtos, que baixa com a venda, e aviso do que está acabando.
+- Comissão do mês por profissional, com planilha.
+- Pacote de cortes pago adiantado, com quantos faltam.
+- Lembrete do horário no WhatsApp **em 1 clique**, com link para confirmar.
+
 **Comum:** equipe com cargos e permissões (cada pessoa vê só o que o cargo permite; as ações importantes ficam registradas, não "tudo"), backup diário.
 
 ## NUNCA
@@ -49,12 +62,14 @@ Resumo. A fonte da verdade das funções é a base do produto (`agente/base/prod
 - Inventar **número, resultado, depoimento ou cliente**. Valores só na tela de exemplo ou em conta de exemplo que o código refaz e confere. Regra de órgão público só com a fonte.
 - Usar **dado de cliente ou que pareça real** (LGPD). Tela do sistema, só as do acervo (`agente/estudio/acervo/telas`), feitas com negócio e pessoas inventados e sempre com a etiqueta "Tela real, dados de exemplo".
 - Prometer **resultado de procedimento estético**. O foco é a gestão da clínica.
+- Na barbearia, oferecer o que não existe: **clube de assinatura**, **fila ou encaixe de quem chega sem horário**, galeria de cortes, avaliação ou fidelidade. E a comanda é controle da casa, nunca nota nem cupom.
 - Deixar `{{...}}` de modelo em qualquer peça.
 
 ## Público
 
 - Donas e donos de clínicas de estética/harmonização pequenas. Atendem, respondem o WhatsApp e cuidam da recepção no mesmo dia.
 - Donos de restaurantes pequenos: self-service por quilo, marmitex, delivery. Estão no balcão na hora do almoço e no caixa à noite.
+- Donos de barbearias pequenas. Atendem na cadeira, respondem o WhatsApp entre um corte e outro e fecham a comissão da equipe no fim do mês.
 - Muitos já usam algum sistema ou uma planilha que funciona. Não escreva como se todo mundo vivesse de caderno: foi a ideia de quase todo post de novembro e dezembro de 2026.
 
 ## Tom
@@ -79,7 +94,7 @@ Legenda: primeira linha forte, corpo curto, chamada única, até 3 hashtags.
 
 ## Frequência (desde 01/11/2026, quem decide é o agente, dentro da faixa)
 
-- 3 a 5 posts de feed por semana (no máximo 1 por dia), com pelo menos 1 reel e 1 carrossel, e os dois ramos aparecendo.
+- 3 a 5 posts de feed por semana (no máximo 1 por dia), com pelo menos 1 reel e 1 carrossel, e cada ramo liberado aparecendo.
 - Stories em 3 a 5 dias da semana.
 - Metade dos posts com objetivo "conversa" (levar ao WhatsApp) e metade "alcance" (salvar, mandar para alguém), enquanto o alcance for pequeno. A meta original era 70/30 (`SPEC.md`); o número fica em `config.json` › `frequencia.estudio`. Cerca de 20% é exploração (formato, tema ou horário pouco testado).
 - Horários: 07:40, 11:40, 18:40 ou 20:40 (Brasília).
