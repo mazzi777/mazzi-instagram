@@ -62,7 +62,7 @@ const PARTES = {
     const lista = async (r) => { const j = await (await api(p, 'GET', r)).json(); return j.items ?? j; };
     const [pessoas, servicos, clientes] = await Promise.all([lista('/professionals'), lista('/procedures'), lista('/patients?limit=40')]);
     const de = (xs, campo, v) => xs.find((x) => x[campo]?.startsWith(v))?.id;
-    for (const [h, quem, serv, cli] of [['09:00', 'Diego', 'Corte e barba', 'Fernanda Dias'], ['09:30', 'Leo', 'Barba', 'Bruno Almeida'], ['10:30', 'Leo', 'Corte masculino', 'Caio Teixeira'], ['11:00', 'Diego', 'Barba', 'Gustavo Lima'], ['10:00', 'Paula', 'Coloração', 'Aline Barbosa'], ['14:00', 'Diego', 'Corte masculino', 'Felipe Castro'], ['15:00', 'Paula', 'Coloração', 'Camila Rocha'], ['16:00', 'Leo', 'Corte e barba', 'André Lopes']]) {
+    for (const [h, quem, serv, cli] of [['09:00', 'Diego', 'Corte e barba', 'Gabriel Santos'], ['09:30', 'Leo', 'Barba', 'Bruno Almeida'], ['10:30', 'Leo', 'Corte masculino', 'Caio Teixeira'], ['11:00', 'Diego', 'Barba', 'Gustavo Lima'], ['10:00', 'Paula', 'Coloração', 'Aline Barbosa'], ['14:00', 'Diego', 'Corte masculino', 'Felipe Castro'], ['15:00', 'Paula', 'Coloração', 'Camila Rocha'], ['16:00', 'Leo', 'Corte e barba', 'André Lopes']]) {
       const r = await api(p, 'POST', '/appointments', { professionalId: de(pessoas, 'name', quem), procedureId: de(servicos, 'name', serv), patientId: de(clientes, 'fullName', cli), startsAt: new Date(`${DIA}T${h}:00-03:00`).toISOString() });
       if (r.ok()) await api(p, 'POST', `/appointments/${(await r.json()).id}/status`, { status: 'confirmed' });
     }

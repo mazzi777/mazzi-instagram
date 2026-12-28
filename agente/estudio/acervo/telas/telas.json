@@ -6,7 +6,7 @@
    "barb.agenda",
    "barb.agendamento-online"
   ],
-  "mostra": "a agenda do barbeiro com o horário das 10h que entrou pelo site",
+  "mostra": "agenda de terça, 29 de dezembro, no celular do barbeiro, com o horário das 10h que entrou pelo site",
   "areas": {
    "site": [
     18.9,
@@ -22,13 +22,35 @@
    ]
   }
  },
+ "barbearia-agenda-pc": {
+  "ramo": "barbearia",
+  "tipo": "pc",
+  "funcoes": [
+   "barb.agenda"
+  ],
+  "mostra": "agenda de terça, 29 de dezembro, no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12",
+  "areas": {
+   "colunas": [
+    23.5,
+    26,
+    50,
+    60
+   ],
+   "manha": [
+    23.5,
+    26,
+    50,
+    51
+   ]
+  }
+ },
  "barbearia-comissoes": {
   "ramo": "barbearia",
   "tipo": "cel",
   "funcoes": [
    "barb.comissoes"
   ],
-  "mostra": "comissão de cada barbeiro no mês",
+  "mostra": "comissões de dezembro de 2026: quanto entrou, quanto há a pagar e a parte de cada profissional (Diego, Paula e Leo)",
   "areas": {
    "numeros": [
     3,
@@ -50,7 +72,7 @@
   "funcoes": [
    "barb.lembrete-1-clique"
   ],
-  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta e a lista marca quem já recebeu",
+  "mostra": "os lembretes de amanhã: um toque abre o WhatsApp com a mensagem pronta (horário de terça, 12/01) e a lista marca quem já recebeu",
   "areas": {
    "lista": [
     3,
@@ -103,7 +125,7 @@
   "funcoes": [
    "barb.agendamento-online"
   ],
-  "mostra": "o cliente marcando sozinho pelo link: serviço, barbeiro, horário livre, nome e pronto",
+  "mostra": "o cliente marcando sozinho pelo link, no celular dele: corte masculino, com o Diego, terça, 29 de dezembro, às 10h",
   "areas": {},
   "passos": [
    {
@@ -145,7 +167,7 @@
   "funcoes": [
    "barb.pacotes"
   ],
-  "mostra": "o horário concluído desconta a sessão do pacote, e a ficha do cliente mostra quantas faltam",
+  "mostra": "terça, 29 de dezembro: o corte das 14h concluído desconta a 3ª sessão do pacote de 4 cortes, e a ficha do cliente mostra que falta 1",
   "areas": {
    "botao": [
     3,

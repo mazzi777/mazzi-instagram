@@ -105,8 +105,8 @@ const curva = (p) => p.slice(1).flatMap((b, i) => { const a = p[i], z = p[i - 1]
 const pede = async (p, metodo, rota, data) => { const r = await p.request.fetch(`${BASE}/api/v1${rota}`, { method: metodo, headers: { origin: BASE, 'x-requested-with': 'fetch' }, data }); if (!r.ok()) throw new Error(`${metodo} ${rota} ${r.status()} ${await r.text()}`); return r.json().catch(() => null); };
 const horariosDe = async (p, dia) => (await pede(p, 'GET', `/appointments?from=${dia}T00:00:00-03:00&to=${dia}T23:59:00-03:00`)).items.filter((a) => a.status !== 'canceled');
 /** O pacote do serviço que o cliente vai fazer no dia da foto, com `usadas` sessões já feitas antes. */
-const comPacote = async (p, cliente, { total, usadas }) => {
-  const a = (await horariosDe(p, SEMANA)).find((x) => x.patientName === cliente && x.status !== 'completed');
+const comPacote = async (p, cliente, { total, usadas }, dia) => {
+  const a = (await horariosDe(p, dia)).find((x) => x.patientName === cliente && x.status !== 'completed');
   const abertos = async () => (await pede(p, 'GET', `/patients/${a.patientId}/packages`)).items.filter((k) => k.status === 'active' && k.procedureId === a.procedureId);
   if (!(await abertos()).length) await pede(p, 'POST', '/packages', { patientId: a.patientId, procedureId: a.procedureId, totalSessions: total, priceCents: a.procedurePriceCents * (total - 1), payment: { amountCents: a.procedurePriceCents * (total - 1), method: 'pix' } });
   const [k] = await abertos();
@@ -158,8 +158,9 @@ const T = {
   'restaurante-fechamento-pc': { ramo: 'restaurantes', tam: 'pc', em: `${HOJE}T19:20`, faz: async (p) => { await vai(p, '/caixa'); await p.getByRole('button', { name: 'Fechar caixa' }).click(); await p.waitForTimeout(800); }, funcoes: ['rest.caixa'], mostra: 'o fechamento do caixa à noite, com as 65 vendas do dia por forma de pagamento e quanto dinheiro deveria estar na gaveta', areas: { tudo: [26.3, 13.2, 47.4, 52], formas: [26.3, 13.7, 47.4, 24.1], gaveta: [26.3, 47.6, 47.4, 17] } },
   'restaurante-relatorios': { ramo: 'restaurantes', tam: 'cel', em: ALMOCO, faz: (p) => vai(p, '/relatorios', 1400), funcoes: ['rest.relatorios', 'rest.estoque'], mostra: 'vendas do mês (dezembro de 2026), compras, lucro bruto e o aviso de item acabando no estoque', areas: { numeros: [3, 31.5, 94, 18.5], estoque: [3, 51, 94, 10], dias: [2, 65.5, 95.5, 26.3] } },
   'restaurante-estoque': { ramo: 'restaurantes', tam: 'cel', em: ALMOCO, faz: (p) => vai(p, '/estoque'), funcoes: ['rest.estoque'], mostra: 'estoque com a quantidade e o mínimo de 5 itens (arroz, contrafilé, feijão, frango e refrigerante em lata): só o feijão está acabando, e refrigerante tem de sobra', areas: { lista: [3, 40.6, 94, 47.4], acabando: [3, 63, 94, 8.5] } },
-  'barbearia-agenda': { ramo: 'barbearias', tam: 'cel', em: `${DIA}T08:52`, faz: (p) => vai(p, `/agenda?data=${DIA}`, 1200), funcoes: ['barb.agenda', 'barb.agendamento-online'], mostra: 'a agenda do barbeiro com o horário das 10h que entrou pelo site', areas: { site: [18.9, 58, 65.6, 7.2], manha: [3, 46, 97, 28] } },
-  'barbearia-comissoes': { ramo: 'barbearias', tam: 'cel', em: `${HOJE}T19:05`, faz: (p) => vai(p, '/faturamento/comissoes'), funcoes: ['barb.comissoes'], mostra: 'comissão de cada barbeiro no mês', areas: { numeros: [3, 34, 94, 9], pessoas: [3, 46.5, 94, 28.2] } },
+  'barbearia-agenda': { ramo: 'barbearias', tam: 'cel', em: `${DIA}T08:52`, faz: (p) => vai(p, `/agenda?data=${DIA}`, 1200), funcoes: ['barb.agenda', 'barb.agendamento-online'], mostra: 'agenda de terça, 29 de dezembro, no celular do barbeiro, com o horário das 10h que entrou pelo site', areas: { site: [18.9, 58, 65.6, 7.2], manha: [3, 46, 97, 28] } },
+  'barbearia-agenda-pc': { ramo: 'barbearias', tam: 'pc', em: `${DIA}T11:12`, faz: (p) => vai(p, `/agenda?data=${DIA}&visao=dia`), funcoes: ['barb.agenda'], mostra: 'agenda de terça, 29 de dezembro, no computador, uma coluna por profissional, com a linha da hora de agora parada em 11:12', areas: { colunas: [23.5, 26, 50, 60], manha: [23.5, 26, 50, 51] } },
+  'barbearia-comissoes': { ramo: 'barbearias', tam: 'cel', em: `${HOJE}T19:05`, faz: (p) => vai(p, '/faturamento/comissoes'), funcoes: ['barb.comissoes'], mostra: 'comissões de dezembro de 2026: quanto entrou, quanto há a pagar e a parte de cada profissional (Diego, Paula e Leo)', areas: { numeros: [3, 34, 94, 9], pessoas: [3, 46.5, 94, 28.2] } },
   'spa-oficina': { ramo: 'spas', tam: 'cel', em: MANHA, faz: (p, s) => vai(p, `/agenda/oficinas/${s.oficina}`), funcoes: ['spa.oficinas'], mostra: 'uma oficina do spa com as vagas, quem pagou e a lista de espera', areas: { vagas: [3, 33, 94, 6], pagos: [3, 48.5, 94, 36.9] } },
   'spa-fila': { ramo: 'spas', tam: 'cel', em: MANHA, faz: async (p, s) => { await vai(p, `/agenda/oficinas/${s.oficina}`); await ate(p, 'Lista de espera', 300); }, funcoes: ['spa.oficinas'], mostra: 'a lista de espera da oficina: abriram vagas e o sistema mostra de quem é a vez', areas: { aviso: [3, 46.6, 94, 11.2], fila: [3, 41.5, 96, 43] } },
   'spa-hoje': { ramo: 'spas', tam: 'cel', em: MANHA, faz: (p) => vai(p, '/hoje'), funcoes: ['spa.agenda'], mostra: 'o dia do spa por terapeuta e as próximas vagas', areas: { dia: [3, 20, 94, 17], vagas: [3, 36.5, 97, 13] } },
@@ -217,11 +218,11 @@ Object.assign(T, {
       await toca(d.getByRole('button', { name: 'Agendar', exact: true })); await p.waitForTimeout(1200); await foto();
     } },
   // cada rodada conclui o horário e gasta uma sessão do pacote: com a base usada, o número anda
-  ...Object.fromEntries([['spa', 'spas', 'Carla Souza', { total: 10, usadas: 3 }], ['barbearia', 'barbearias', 'Felipe Castro', { total: 4, usadas: 2 }]].map(([r, ramo, cliente, pacote]) => [`${r}-pacote`, { ramo, tam: 'cel', em: `${SEMANA}T15:22`, funcoes: [`${r === 'spa' ? 'spa' : 'barb'}.pacotes`], mostra: 'o horário concluído desconta a sessão do pacote, e a ficha do cliente mostra quantas faltam', areas: { botao: [3, 61, 94, 26], pacote: [3, 8, 94, 17] }, so: { botao: [1], pacote: [2] },
+  ...Object.fromEntries([['spa', 'spas', 'Carla Souza', { total: 10, usadas: 3 }, SEMANA, 'o horário concluído desconta a sessão do pacote, e a ficha do cliente mostra quantas faltam'], ['barbearia', 'barbearias', 'Felipe Castro', { total: 4, usadas: 2 }, DIA, 'terça, 29 de dezembro: o corte das 14h concluído desconta a 3ª sessão do pacote de 4 cortes, e a ficha do cliente mostra que falta 1']].map(([r, ramo, cliente, pacote, dia, mostra]) => [`${r}-pacote`, { ramo, tam: 'cel', em: `${dia}T15:22`, funcoes: [`${r === 'spa' ? 'spa' : 'barb'}.pacotes`], mostra, areas: { botao: [3, 61, 94, 26], pacote: [3, 8, 94, 17] }, so: { botao: [1], pacote: [2] },
     olha: ['botao', 'pacote'], passos: ['o horário do cliente, com o botão que conclui e desconta', 'a ficha do cliente, com quantas sessões faltam'],
     faz: async (p, s, { foto, toca }) => {
-      const a = await comPacote(p, cliente, pacote);
-      await vai(p, `/agenda?data=${SEMANA}`); await p.getByText(cliente).first().click(); await p.waitForTimeout(700); await foto();
+      const a = await comPacote(p, cliente, pacote, dia);
+      await vai(p, `/agenda?data=${dia}`); await p.getByText(cliente).first().click(); await p.waitForTimeout(700); await foto();
       await toca(p.getByRole('button', { name: /^Concluir e descontar/ })); await p.waitForTimeout(1500);
       await vai(p, `/pacientes/${a.patientId}`); await ate(p, 'Pacotes de sessões', 24); await foto();
     } }])),
