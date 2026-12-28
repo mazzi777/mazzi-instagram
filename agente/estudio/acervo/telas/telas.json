@@ -44,6 +44,138 @@
    ]
   }
  },
+ "barbearia-balcao": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.comanda",
+   "barb.estoque"
+  ],
+  "mostra": "uma venda no balcão, sem horário marcado: um toque na tela Hoje abre os produtos, com o preço e quanto ainda tem no estoque",
+  "areas": {
+   "dia": [
+    3,
+    7.4,
+    94,
+    36.3
+   ],
+   "produtos": [
+    3,
+    68.6,
+    94,
+    30.4
+   ]
+  },
+  "so": {
+   "dia": [
+    1
+   ],
+   "produtos": [
+    2
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "a tela Hoje, com o botão de vender no balcão",
+    "olha": "dia",
+    "toque": [
+     26.5,
+     22.5
+    ]
+   },
+   {
+    "mostra": "os produtos à venda, com o preço e quanto ainda tem no estoque",
+    "olha": "produtos"
+   }
+  ]
+ },
+ "barbearia-comanda": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.comanda"
+  ],
+  "mostra": "terça, 29 de dezembro, no fim do corte das 10h: a comanda do cliente já vem com o serviço da agenda, soma uma pomada de R$ 45,00 e fecha em R$ 95,00, no Pix",
+  "areas": {
+   "servico": [
+    3,
+    30.3,
+    94,
+    23.3
+   ],
+   "produtos": [
+    3,
+    68.6,
+    94,
+    30.4
+   ],
+   "conta": [
+    3,
+    20,
+    94,
+    47.7
+   ],
+   "pagar": [
+    3,
+    58.3,
+    94,
+    32.2
+   ],
+   "agenda": [
+    3,
+    45.6,
+    94,
+    29.8
+   ]
+  },
+  "so": {
+   "servico": [
+    1
+   ],
+   "produtos": [
+    2
+   ],
+   "conta": [
+    3
+   ],
+   "pagar": [
+    3
+   ],
+   "agenda": [
+    4
+   ]
+  },
+  "passos": [
+   {
+    "mostra": "a comanda aberta, já com o corte das 10h",
+    "olha": "servico",
+    "toque": [
+     15.4,
+     48.8
+    ]
+   },
+   {
+    "mostra": "os produtos à venda, com o preço e quanto tem no estoque",
+    "olha": "produtos",
+    "toque": [
+     50,
+     79
+    ]
+   },
+   {
+    "mostra": "a pomada somada: R$ 95,00 no Pix",
+    "olha": "conta",
+    "toque": [
+     50,
+     96
+    ]
+   },
+   {
+    "mostra": "comanda fechada: na agenda, o corte aparece como concluído",
+    "olha": "agenda"
+   }
+  ]
+ },
  "barbearia-comissoes": {
   "ramo": "barbearia",
   "tipo": "cel",
@@ -204,6 +336,22 @@
     "olha": "pacote"
    }
   ]
+ },
+ "barbearia-recebida": {
+  "ramo": "barbearia",
+  "tipo": "cel",
+  "funcoes": [
+   "barb.comanda"
+  ],
+  "mostra": "a comanda fechada do corte das 10h: corte masculino R$ 50,00, pomada R$ 45,00, total R$ 95,00 no Pix",
+  "areas": {
+   "conta": [
+    3,
+    53,
+    94,
+    38.4
+   ]
+  }
  },
  "clinica-agenda": {
   "ramo": "clinica",
