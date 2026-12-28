@@ -2,6 +2,7 @@
 // Tudo em quadros a 30 por segundo. A mesma semente dá sempre o mesmo filme; sementes diferentes mudam ângulo, porta e final.
 import { sorteio } from '../video/motion/roteiro.mjs';
 import { CLIPES, TELAS, imagensDaTela, temArea } from './acervo.mjs';
+import { encaixar } from './encaixe.mjs';
 import { PORTA, mundoDe, pinturaDe } from './identidade.mjs';
 import { emLinhas, frasesDaVoz } from './linhas.mjs';
 
@@ -249,6 +250,15 @@ export function telaViva(c, { ramo, voz, palavras, trilha, semente }) {
 
 // ------------------------------------------------------------------------------------------------ letreiro (sem voz)
 const TELA_NA_LOJA = { clinica: 'clinica-agenda-pc', restaurante: 'restaurante-caixa-pc', barbearia: 'barbearia-agenda-pc', comum: 'clinica-agenda-pc' }; // o que aparece no monitor da fachada
+/** A porta parada em `borda` cobre o alto da tela: em cada parada da câmera, a janela se acerta para ela passar entre as palavras. */
+const embaixoDaPorta = ({ formato, passos, camera }, borda) => camera.map((c, i) => {
+  const tam = formato === 'pc' ? [2832, 1824] : [1170, 2532];
+  const [x, y, l, a] = c.area.map((v, n) => (v / 100) * tam[n % 2]);
+  const [jx, jy, jl, ja] = c.janela;
+  const { img } = passos.findLast((p) => p.f < (camera[i + 1]?.f ?? Infinity));
+  const { s, meio } = encaixar(img, { tam, foco: [x + l / 2, y + a / 2], giro: c.giro, s: Math.min(jl / l, ja / a, formato === 'pc' ? 1.25 : 1.15), corte: borda, centro: jy + ja / 2, folga: (e) => Math.max(0, (ja - a * e) / 2) });
+  return { ...c, janela: [jx + (jl - l * s) / 2, meio - (a * s) / 2, l * s, a * s] };
+});
 /**
  * c: { gancho, portas: [{ texto, apoio? } | { texto, tela, foco? }], fecho }: cada frase é uma porta que cai, ou que se recolhe e
  * mostra a próxima, na batida da música. Com `tela`, a porta abre para o sistema de verdade, com a frase pintada na porta que ficou no meio do caminho.
@@ -293,11 +303,11 @@ export function letreiro(c, { ramo, trilha, semente }) {
       sons.push(som('porta-sobe', de + 4, 0.55, { dur: 60 }));
     } else if (p.tela) {
       const t = planoDeTela({ id: p.tela, falas: [{ de, ate, foco: p.foco, passo: p.passo }], de, ate, mundo, r, entra: recolhe ? undefined : { tipo: 'lamina', dur: 12 }, janela: [66, 670, 948, 780] });
-      const pe = 640; // a porta do ramo para no meio do caminho, com a frase pintada, e o sistema aparece embaixo
-      planos.push({ ...t.plano, meiaPorta: { base: pe, pintado: { linhas: emLinhas(p.texto, { max: 14, linhas: 3 }), y: PORTA.altura - 176, ancora: 'base', alto: 300, max: 190, prontas: 9 } } });
+      const pe = 606; // a porta do ramo para no meio do caminho, com a frase pintada, e o sistema aparece embaixo
+      planos.push({ ...t.plano, camera: embaixoDaPorta(t.plano, pe), meiaPorta: { base: pe, pintado: { linhas: emLinhas(p.texto, { max: 14, linhas: 3 }), y: PORTA.altura - 176, ancora: 'base', alto: 300, max: 190, prontas: 9 } } });
       telas.push(p.tela);
       sons.push(...t.sons);
-      textos.push({ de: de + 16, ate: ate + 1, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: pe - 108 }); // na soleira da porta, como nos carrosséis
+      textos.push({ de: de + 16, ate: ate + 1, tipo: 'etiqueta', texto: 'Tela real, dados de exemplo', y: pe - 74 }); // na soleira da porta, como nos carrosséis
     } else {
       const curta = p.texto.trim().split(/\s+/).length <= 2;
       const linhas = curta ? p.texto.trim().split(/\s+/) : emLinhas(p.texto, { max: 11, linhas: 5 });

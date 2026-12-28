@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { textoFalado } from '../ferramentas/narrar.mjs';
+import { ffmpeg, rodar } from '../ferramentas/binarios.mjs';
+import { insistir, motorEdge, narrar, textoFalado } from '../ferramentas/narrar.mjs';
 import { casar } from '../ferramentas/alinhar.mjs';
 import { escolherTrilha } from '../ferramentas/montar_video.mjs';
 import { planejarEdicao, escolherAtos, escolherTransicoes, encaixar, gradeDeBatidas } from '../video/motion/roteiro.mjs';
@@ -21,6 +22,35 @@ const tmp = () => mkdtempSync(path.join(tmpdir(), 'mazzi-video-'));
 test('pronúncia: só o áudio troca "Mazzi" por "Mázi", palavra inteira e com @', () => {
   assert.equal(textoFalado('Na Mazzi, segue o @mazzisystems.'), 'Na Mázi, segue o Mázi Systems.');
   assert.equal(textoFalado('Mazzinho'), 'Mazzinho');
+});
+
+test('voz: a fala que o serviço corta no meio é refeita sozinha, e o reel não troca de voz', async (t) => {
+  let bin;
+  try { bin = ffmpeg(); } catch { return t.skip('sem ffmpeg nesta máquina'); }
+  const pedidos = {};
+  class MsEdgeTTS {
+    async setMetadata() {}
+    async toFile(dir, texto) {
+      pedidos[texto] = (pedidos[texto] ?? 0) + 1;
+      if (texto === 'Duas.' && pedidos[texto] === 1) throw new Error('Stream closed before the synthesis completed (no turn.end received).');
+      const audioFilePath = path.join(dir, 'audio.wav');
+      rodar(bin, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=duration=0.6', audioFilePath]);
+      return { audioFilePath };
+    }
+    close() {}
+  }
+  const motor = { nome: motorEdge.nome, falar: (textos, pasta) => motorEdge.falar(textos, pasta, { MsEdgeTTS, OUTPUT_FORMAT: {} }) };
+  const r = await narrar(['Uma.', 'Duas.', 'Três.'], tmp(), { motores: [motor] });
+  assert.equal(r.motor, motorEdge.nome);
+  assert.equal(r.arquivos.length, 3);
+  assert.deepEqual(pedidos, { 'Uma.': 1, 'Duas.': 2, 'Três.': 1 });
+});
+
+test('voz: com o serviço fora do ar de verdade, desiste depois de 5 tentativas e a voz reserva entra', async () => {
+  let vezes = 0;
+  const esperas = [];
+  await assert.rejects(insistir(async () => { throw new Error(`queda ${++vezes}`); }, async (ms) => { esperas.push(ms); }), /queda 5/);
+  assert.deepEqual(esperas, [1_000, 4_000, 10_000, 20_000]);
 });
 
 test('alinhamento: palavras do roteiro ganham o tempo do Whisper; "Mase" casa com "Mazzi"; o resto interpola', () => {

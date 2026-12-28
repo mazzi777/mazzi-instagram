@@ -157,6 +157,17 @@ export async function conferirConta({ env, fetch = globalThis.fetch }) {
   return criarCliente({ token: env.META_TOKEN, igUserId: env.IG_USER_ID, fetch, esperar: async () => {} }).conta();
 }
 
+const ESPERAS_GITHUB = [5_000, 15_000, 30_000, 60_000];
+/** A Meta baixa a mídia do GitHub, que às vezes falha por um instante (5xx ou sem resposta): insiste antes de desistir. Nada foi para a Meta ainda. */
+async function conferirMidia(url, { fetch, esperar }) {
+  for (let i = 0; ; i++) {
+    const motivo = await fetch(url, { method: 'HEAD' }).then((r) => r.status, (e) => e.message);
+    if (motivo === 200) return;
+    if ((motivo < 500 && motivo !== 429) || i === ESPERAS_GITHUB.length) throw new Error(`mídia não está pública (${motivo}): ${url}`);
+    await esperar(ESPERAS_GITHUB[i]);
+  }
+}
+
 const IMAGEM = { limiteMs: 60_000, intervaloMs: 3_000 };
 const VIDEO = { limiteMs: 300_000, intervaloMs: 10_000 };
 
@@ -255,10 +266,7 @@ export async function publicar({
       if (foraDoAr.length) throw new Error(`usa função que não está mais no ar na base do produto (${foraDoAr.join(', ')}): na dúvida, não posta`);
 
       const urls = peca.arquivos.map((a) => `https://raw.githubusercontent.com/${repo}/${ref}/semanas/${semana}/${a}`);
-      for (const url of urls) {
-        const r = await fetch(url, { method: 'HEAD' });
-        if (r.status !== 200) throw new Error(`mídia não está pública (${r.status}): ${url}`);
-      }
+      for (const url of urls) await conferirMidia(url, { fetch, esperar });
 
       if (simular) {
         log(`[simular] ${onde}: ${peca.tipo} com ${urls.length} arquivo(s) pronto(s) para publicar`);

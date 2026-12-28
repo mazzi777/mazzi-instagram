@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { sorteio } from '../video/motion/roteiro.mjs';
-import { OBJETOS, PASTA, RESPIROS, TELAS, imagensDaTela, temArea } from './acervo.mjs';
+import { OBJETOS, PASTA, TELAS, imagensDaTela, temArea } from './acervo.mjs';
+import { encaixar } from './encaixe.mjs';
 import { COR, FACHADA, FONTES, MUNDOS, PORTA, TINTAS, mundoDe, pinturaDe } from './identidade.mjs';
 import { emCartaz, emLinhas } from './linhas.mjs';
 
@@ -64,24 +65,6 @@ const logo = (cor, { x, y, largura }) => `<div class="logo" style="left:${x}px;t
 const assina = logo(COR.tinta, { x: M, y: 1350 - FRENTE + 14, largura: 197 });
 const balcao = (mundo) => `<div class="balcao" style="top:${BALCAO}px;background:${MUNDOS[mundo].placa}"></div>`;
 
-/** Onde cai na página (distância do centro) o ponto que está `v` px abaixo do meio do foco, já com a escala e a perspectiva. */
-function cai(v, s, [rx, , rz]) {
-  const g = Math.PI / 180;
-  const y = s * v * Math.cos(rz * g);
-  return (y * Math.cos(rx * g) * 2300) / (2300 - y * Math.sin(rx * g));
-}
-/**
- * Quanto subir ou descer a tela para a soleira da porta passar num vão entre duas linhas, e não no meio de uma palavra.
- * `corte`: a soleira; `centro`: o y do meio do foco; `livre`: quanto o foco pode subir e descer sem sair da caixa.
- */
-function acerto(nome, { corte, centro, a, fy, s, giro, livre }) {
-  const opcoes = (RESPIROS[nome] ?? []).map(([y, h]) => {
-    const v = ((y + h / 2) / 100) * a - fy;
-    const move = corte - (centro + cai(v, s, giro));
-    return { move, nota: Math.abs(move) + Math.max(0, 64 - (h / 100) * a * s) * 3 }; // vão baixo deixa a letra aparecer na ponta inclinada
-  }).filter((o) => o.move >= -livre[0] && o.move <= livre[1]);
-  return opcoes.sort((x, y) => x.nota - y.nota)[0]?.move ?? 0;
-}
 /**
  * Tela real do sistema em perspectiva, com a área em foco descolada. A caixa é a parte da página que ela pode ocupar; `corte`: a soleira
  * da porta que a cobre; `aoAlto`: o foco começa logo embaixo da porta, para a página que só mostra o começo da caixa.
@@ -92,15 +75,14 @@ function tela(id, { passo = 1, foco, caixa: [cx, cy, cl, ca], giro, corte, aoAlt
   if (!temArea(t, foco, passo)) foco = t.passos?.[passo - 1].olha;
   const area = t.areas[foco] ?? (t.tipo === 'pc' ? [22, 5, 52, 72] : [0, 0, 100, 44]);
   const [ax, ay, aw, ah] = area.map((v, i) => (v / 100) * (i % 2 ? a : l));
-  const s = Math.min((cl * 0.94) / aw, (ca * 0.86) / ah, t.tipo === 'pc' ? 1.2 : 1.05);
+  const cabe = Math.min((cl * 0.94) / aw, (ca * 0.86) / ah, t.tipo === 'pc' ? 1.2 : 1.05);
   const nome = imagensDaTela(id)[passo - 1];
   const img = uri(`telas/${nome}.webp`);
   const alca = foco ? `<div class="descola" style="left:${area[0]}%;top:${area[1]}%;width:${area[2]}%;height:${area[3]}%;background-image:${img};background-size:${l}px ${a}px;background-position:${-ax}px ${-ay}px"></div>` : '';
   const fx = ax + aw / 2;
   const fy = ay + ah / 2;
-  const centro = cy + (aoAlto ? Math.min(ca, ah * s + 112) : ca) / 2;
-  const folga = Math.max(0, centro - cy - (ah * s) / 2 - 8);
-  const meio = centro + (corte ? acerto(nome, { corte, centro, a, fy, s, giro, livre: [folga, folga] }) : 0);
+  const centro = cy + (aoAlto ? Math.min(ca, ah * cabe + 112) : ca) / 2;
+  const { s, meio } = encaixar(nome, { tam: [l, a], foco: [fx, fy], s: cabe, giro, corte, centro, folga: (e) => Math.max(0, centro - cy - (ah * e) / 2 - 8) });
   return `<div class="cena3d" style="perspective-origin:${cx + cl / 2}px ${meio}px"><div class="tela ${t.tipo}" style="width:${l}px;height:${a}px;left:${cx + cl / 2 - fx}px;top:${meio - fy}px;transform-origin:${fx}px ${fy}px;transform:scale(${s.toFixed(4)}) rotateX(${giro[0]}deg) rotateY(${giro[1]}deg) rotateZ(${giro[2]}deg);background-image:${img}">${foco ? '<i class="veu"></i>' : ''}${alca}</div></div>`;
 }
 /** O aviso de que a tela é de verdade e os dados são de mentira vai na soleira da porta, sem tapar a tela. */

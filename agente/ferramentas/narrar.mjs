@@ -25,18 +25,30 @@ function normalizarWav(entrada, saida) {
     '-ar', '48000', '-ac', '1', saida]);
 }
 
+const ESPERAS = [1_000, 4_000, 10_000, 20_000];
+/**
+ * Tenta de novo depois de cada espera; na última, o erro sobe. O serviço da voz tem fases em que corta a conexão no meio
+ * da fala: até 28/12/2026, 3 dos 55 vídeos aprovados saíram com a voz reserva por causa disso.
+ */
+export async function insistir(fazer, esperar = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  for (const ms of ESPERAS) {
+    try { return await fazer(); } catch { await esperar(ms); }
+  }
+  return fazer();
+}
+
 export const motorEdge = {
   nome: 'edge:pt-BR-AntonioNeural',
-  async falar(textos, pasta) {
-    const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
+  async falar(textos, pasta, modulo) {
+    const { MsEdgeTTS, OUTPUT_FORMAT } = modulo ?? await import('msedge-tts');
     const tts = new MsEdgeTTS();
-    await tts.setMetadata('pt-BR-AntonioNeural', OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+    await insistir(() => tts.setMetadata('pt-BR-AntonioNeural', OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3));
     const tmp = mkdtempSync(path.join(tmpdir(), 'mazzi-edge-'));
     try {
       return await Promise.all(textos.map(async (t, i) => {
         const dir = path.join(tmp, String(i));
         mkdirSync(dir);
-        const { audioFilePath } = await tts.toFile(dir, t, { rate: '+4%' });
+        const { audioFilePath } = await insistir(() => tts.toFile(dir, t, { rate: '+4%' })); // cada fala por si: a que já saiu não se repete
         const wav = path.join(pasta, `fala-${String(i).padStart(2, '0')}.wav`);
         normalizarWav(audioFilePath, wav);
         return wav;

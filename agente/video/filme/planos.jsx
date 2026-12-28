@@ -61,7 +61,7 @@ function camera(f, chaves, tam) {
 /**
  * Tela real do sistema, na frente da porta do ramo. `passos`: estados reais da mesma tela [{ f, img }]; `toques` [{ f, em: [x%, y%] }];
  * `realces` [{ de, ate, area }] descolam aquela parte da tela para a frente. A luz e a sombra acompanham o giro.
- * `meiaPorta`: { base, pintado }: a porta do ramo parada no meio do caminho, com o título pintado, e a tela embaixo dela.
+ * `meiaPorta`: { base, pintado }: a porta do ramo parada no meio do caminho (`base`: a borda de baixo), com o título pintado, e a tela embaixo dela.
  */
 export function Tela({ passos, formato = 'cel', camera: chaves, toques = [], realces = [], mundo = 'comum', luz = 'dia', entra = 14, meiaPorta }) {
   const f = useCurrentFrame();
@@ -122,7 +122,7 @@ function MeiaPorta({ mundo, luz, base = 620, pintado }) {
   return (
     <>
       <div style={{ position: 'absolute', left: 0, right: 0, top: pe - 4, height: 110, background: 'linear-gradient(rgba(3,7,18,0.5), transparent)' }} />
-      <Porta mundo={mundo} luz={luz} y={pe - PORTA.altura}>{pintado ? <Pintado luz={luz} tinta={pinturaDe(mundo)} {...pintado} /> : null}</Porta>
+      <Porta mundo={mundo} luz={luz} y={pe - PORTA.soleira}>{pintado ? <Pintado luz={luz} tinta={pinturaDe(mundo)} {...pintado} /> : null}</Porta>
     </>
   );
 }

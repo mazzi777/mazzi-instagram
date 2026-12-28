@@ -61,17 +61,19 @@ const lerPublicado = (dir) => JSON.parse(readFileSync(path.join(dir, 'publicado.
  *  status(id) → status_code de cada contêiner (padrão FINISHED)
  *  publish(n) → 'ok' | 'erro' | 'rede' para a n-ésima chamada de media_publish
  *  feed → posts devolvidos em GET /{ig}/media
+ *  rawStatus → resposta do GitHub para as mídias: um número, ou (n) => número para a n-ésima consulta
  */
 function metaFalsa({ status = () => 'FINISHED', publish = () => 'ok', feed = [], conta = 'ok', rawStatus = 200, prefixo = 'c', limite = [0, 50] } = {}) {
   const chamadas = [];
   let n = 0;
   let publicacoes = 0;
+  let consultas = 0;
   const fetch = async (url, opcoes = {}) => {
     const metodo = opcoes.method ?? 'GET';
     const corpo = opcoes.body ? Object.fromEntries(new URLSearchParams(opcoes.body.toString())) : null;
     chamadas.push({ url, metodo, corpo, headers: opcoes.headers });
     const json = (s, j) => ({ ok: s < 400, status: s, json: async () => j });
-    if (url.startsWith('https://raw.githubusercontent.com/')) return { status: rawStatus };
+    if (url.startsWith('https://raw.githubusercontent.com/')) return { status: typeof rawStatus === 'function' ? rawStatus(++consultas) : rawStatus };
     const u = new URL(url);
     const partes = u.pathname.split('/').filter(Boolean); // [v25.0, ...]
     if (metodo === 'POST' && u.pathname.endsWith('/media')) return json(200, { id: `${prefixo}${++n}` });
@@ -94,6 +96,7 @@ function metaFalsa({ status = () => 'FINISHED', publish = () => 'ok', feed = [],
     fetch,
     chamadas,
     meta,
+    raw: () => chamadas.filter((c) => c.url.startsWith('https://raw.githubusercontent.com/')),
     posts: () => meta().filter((c) => c.metodo === 'POST'),
     publicacoes: () => meta().filter((c) => c.url.endsWith('/media_publish')),
   };
@@ -394,6 +397,28 @@ test('peça inválida ou mídia fora do ar não chega na Meta', async () => {
   f = metaFalsa({ rawStatus: 404 });
   r = await rodar(foraDoAr.raiz, '2026-11-09', { alvo: `${SEMANA}/A`, fetch: f.fetch });
   assert.match(r.erros[0].mensagem, /não está pública \(404\)/);
+  assert.equal(f.raw().length, 1, 'mídia que não existe não aparece esperando');
+  assert.equal(f.posts().length, 0);
+});
+
+test('GitHub fora do ar por um instante: tenta de novo na hora e a peça sai (28/12/2026: um 503 atrasou os stories em 1 h)', async () => {
+  const { raiz, dir } = montar();
+  const esperas = [];
+  const f = metaFalsa({ rawStatus: (n) => { if (n === 2) throw new TypeError('fetch failed'); return n === 1 ? 503 : 200; } });
+  const r = await rodar(raiz, '2026-11-09', { alvo: `${SEMANA}/A`, fetch: f.fetch, esperar: async (ms) => { esperas.push(ms); } });
+  assert.deepEqual(r.erros, []);
+  assert.ok(lerPublicado(dir).A.completo);
+  assert.deepEqual(esperas.slice(0, 2), [5_000, 15_000]);
+});
+
+test('GitHub fora do ar de verdade: desiste em menos de 2 minutos, sem chegar na Meta', async () => {
+  const { raiz } = montar();
+  let espera = 0;
+  const f = metaFalsa({ rawStatus: 503 });
+  const r = await rodar(raiz, '2026-11-09', { alvo: `${SEMANA}/A`, fetch: f.fetch, esperar: async (ms) => { espera += ms; } });
+  assert.match(r.erros[0].mensagem, /não está pública \(503\)/);
+  assert.equal(f.raw().length, 5);
+  assert.ok(espera < 120_000);
   assert.equal(f.posts().length, 0);
 });
 
