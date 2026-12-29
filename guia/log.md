@@ -2,6 +2,7 @@
 
 Uma linha por peça, a mais nova no topo. A partir de 09/11/2026 o GitHub Actions acrescenta as linhas sozinho ao publicar (data · PUBLICADO · formato · tema · gancho · ids). A produção da semana lê este arquivo para não repetir tema nem gancho.
 
+- 29/12/2026 · PUBLICADO · reel (B, 1 arquivo(s)) · restaurante · O caminho de um prato, da balança ao relatório · "586 gramas. Siga este prato." · ids 18584406769072249 · via API da Meta
 - 28/12/2026 · PUBLICADO · carrossel (A, 7 arquivo(s)) · clinica · Faxina de fim de ano: o que não pode ir para o lixo · "Guarde esta ficha até 2046." · ids 18142515409731415 · via API da Meta
 - 28/12/2026 · PUBLICADO · stories (S1, 5 arquivo(s)) · clinica · Quem pode ver a comissão de cada profissional · "Fim do mês: a recepção devia ver toda comissão?" · ids 18126936338319618, 18116434364303670, 18111459884143443, 18120477389593747, 18091606307502091 · via API da Meta
 - 27/12/2026 · PUBLICADO · reel (D, 1 arquivo(s)) · clinica · Domingo à noite: olhar a semana da agenda no celular · "Domingo à noite: cadê sua agenda da semana?" · ids 18116454431579935 · via API da Meta
