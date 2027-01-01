@@ -1,0 +1,78 @@
+{
+ "semana": "2026-W53",
+ "teto_usd": 8,
+ "chamadas": [
+  {
+   "em": "2027-01-01T14:59:49.012Z",
+   "etapa": "planejar",
+   "modelo": "claude-haiku-5-5+claude-opus-5-6",
+   "custo_usd": 0.57644,
+   "entrada": 92379,
+   "saida": 13824
+  },
+  {
+   "em": "2027-01-01T15:00:09.808Z",
+   "etapa": "escrever:editorial",
+   "modelo": "claude-haiku-5-5+claude-sonnet-5-6",
+   "custo_usd": 0.12031,
+   "entrada": 40064,
+   "saida": 3286
+  },
+  {
+   "em": "2027-01-01T15:00:14.760Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00213,
+   "entrada": 6669,
+   "saida": 780
+  },
+  {
+   "em": "2027-01-01T15:00:22.285Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00344,
+   "entrada": 7331,
+   "saida": 3182
+  },
+  {
+   "em": "2027-01-01T15:00:34.298Z",
+   "etapa": "juiz:arte",
+   "modelo": "claude-haiku-5-5+claude-sonnet-5-6",
+   "custo_usd": 0.07917,
+   "entrada": 16380,
+   "saida": 1323
+  },
+  {
+   "em": "2027-01-01T15:00:48.224Z",
+   "etapa": "escrever:editorial",
+   "modelo": "claude-haiku-5-5+claude-sonnet-5-6",
+   "custo_usd": 0.05177,
+   "entrada": 41093,
+   "saida": 2314
+  },
+  {
+   "em": "2027-01-01T15:00:54.672Z",
+   "etapa": "juiz:marca",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00138,
+   "entrada": 6674,
+   "saida": 1209
+  },
+  {
+   "em": "2027-01-01T15:01:00.094Z",
+   "etapa": "juiz:fatos",
+   "modelo": "claude-haiku-5-5",
+   "custo_usd": 0.00218,
+   "entrada": 7337,
+   "saida": 2925
+  },
+  {
+   "em": "2027-01-01T15:01:09.821Z",
+   "etapa": "juiz:arte",
+   "modelo": "claude-haiku-5-5+claude-sonnet-5-6",
+   "custo_usd": 0.06629,
+   "entrada": 16387,
+   "saida": 1122
+  }
+ ]
+}

@@ -1,53 +1,85 @@
 {
-  "atualizado_em": "2026-12-25",
+  "atualizado_em": "2027-01-01",
   "pesos": {
     "tipo": {
-      "carrossel": 1.372,
-      "reel": 0.75,
+      "carrossel": 1.098,
+      "reel": 0.9,
       "imagem": 1
     },
     "ramo": {
-      "comum": 0.654,
-      "clinica": 1.6,
-      "restaurante": 0.64
+      "comum": 0.77,
+      "clinica": 1.28,
+      "restaurante": 0.768
     },
     "objetivo": {
-      "conversa": 1.085,
-      "alcance": 1
+      "conversa": 0.956,
+      "alcance": 1.2
     },
     "horario": {
       "07:40": 1.023,
-      "18:40": 1.621,
-      "11:40": 0.511,
-      "20:40": 0.64
+      "18:40": 1.297,
+      "11:40": 0.613,
+      "20:40": 0.576
     },
     "conteudo": {
       "desconhecido": 1
+    },
+    "pilar": {
+      "oficio": 1,
+      "demonstracao": 1
+    },
+    "formato": {
+      "editorial": 1,
+      "maquete": 1
+    },
+    "argumento": {
+      "regra-do-jogo": 1,
+      "como-funciona": 1
+    },
+    "tipoGancho": {
+      "ordem": 1,
+      "numero": 1
     }
   },
   "amostras": {
     "tipo": {
-      "carrossel": 14,
-      "reel": 12,
+      "carrossel": 13,
+      "reel": 9,
       "imagem": 3
     },
     "ramo": {
-      "comum": 11,
+      "comum": 6,
       "clinica": 13,
-      "restaurante": 5
+      "restaurante": 6
     },
     "objetivo": {
-      "conversa": 26,
-      "alcance": 3
+      "conversa": 21,
+      "alcance": 4
     },
     "horario": {
-      "07:40": 8,
-      "18:40": 10,
+      "07:40": 2,
+      "18:40": 11,
       "11:40": 7,
-      "20:40": 4
+      "20:40": 5
     },
     "conteudo": {
-      "desconhecido": 29
+      "desconhecido": 25
+    },
+    "pilar": {
+      "oficio": 1,
+      "demonstracao": 1
+    },
+    "formato": {
+      "editorial": 1,
+      "maquete": 1
+    },
+    "argumento": {
+      "regra-do-jogo": 1,
+      "como-funciona": 1
+    },
+    "tipoGancho": {
+      "ordem": 1,
+      "numero": 1
     }
   }
 }

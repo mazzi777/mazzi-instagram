@@ -1,0 +1,47 @@
+{
+  "semana": "2027-01-04",
+  "produtor": "agente",
+  "pecas": [
+    {
+      "id": "A",
+      "dia": "2027-01-04",
+      "horario": "18:40",
+      "tipo": "carrossel",
+      "arquivos": [
+        "2027-01-04-A-01.jpg",
+        "2027-01-04-A-02.jpg",
+        "2027-01-04-A-03.jpg",
+        "2027-01-04-A-04.jpg",
+        "2027-01-04-A-05.jpg",
+        "2027-01-04-A-06.jpg"
+      ],
+      "tema": "clinica · A conta do lote que vence antes de acabar",
+      "gancho": "Este lote vence em 14 de janeiro.",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "clin.estoque-lote"
+      ],
+      "tentativas": 2,
+      "estudio": {
+        "formato": "editorial",
+        "pilar": "situacao",
+        "argumento": "conta-exata",
+        "tipoGancho": "cena",
+        "telas": [
+          "clinica-lotes"
+        ],
+        "clipes": [],
+        "objetos": [
+          "papelao",
+          "despertador",
+          "prancheta"
+        ]
+      },
+      "legenda": "Se ele vai sobrar, quem responde é o ritmo de uso da sua clínica.\n\nFaz essa conta pro lote que tá mais perto de vencer. Se a sua semana varia, refaz com o número mais baixo e olha o que muda. No sistema, o atendimento usa o lote que vence antes e avisa de lote vencendo em 30 dias. A conta da sobra continua com você. Quer ver isso no seu estoque? Chama no WhatsApp, link na bio.\n\n#clinicadeestetica #harmonizacao #gestaodeclinica",
+      "alt_text": "Uma caixa de papelão fechada em cima de um balcão, com o título: Este lote vence em 14 de janeiro."
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "semana": "2027-01-04",
+  "criado_em": "2027-01-01",
+  "tentativas": 1,
+  "pecas": [
+    {
+      "dia": "2027-01-04",
+      "horario": "18:40",
+      "formato": "editorial",
+      "pilar": "situacao",
+      "argumento": "conta-exata",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "tema": "A conta do lote que vence antes de acabar",
+      "gancho": "Este frasco vence em 14 de janeiro.",
+      "angulo": "Capa: frascos sem rótulo no balcão. A validade sozinha não diz se vai sobrar; falta o ritmo de uso. Conta de exemplo na notinha: 9 frascos, 4 por semana, 2 semanas até vencer. Usa 8, sobra 1. Página para salvar: contar o lote, ver o uso da semana, multiplicar pelas semanas que faltam. Depois a tela real: o aviso do sérum que vence em 14/01/2027. O sistema avisa do lote e usa primeiro o que vence antes; a conta da sobra é da dona. Fecha chamando no WhatsApp.",
+      "fatos": [
+        "clin.estoque-lote"
+      ],
+      "exploracao": false,
+      "tipo": "carrossel",
+      "id": "A",
+      "situacao": "aprovada"
+    },
+    {
+      "dia": "2027-01-05",
+      "horario": "20:40",
+      "formato": "pergunta-na-porta",
+      "pilar": "situacao",
+      "argumento": "decisao-do-dono",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "tema": "Abrir ou não a clínica no sábado",
+      "gancho": "Sábado cheio, segunda vazia. Abre no sábado?",
+      "angulo": "Pergunta de dona para dona. Um lado: no sábado vem a paciente que trabalha a semana inteira. Outro lado: a equipe também quer sábado, e parte desses horários pode só ter mudado de dia. O que a Mazzi pensa: antes de decidir, anote por um mês quem pediu sábado e não aceitou outro dia. Se for pouca gente, um sábado por mês resolve melhor que todos. Dá para discordar. Fecha com: me responde aqui nesse story, sua clínica abre no sábado? Sem falar de procedimento nem de função do sistema.",
+      "fatos": [],
+      "exploracao": false,
+      "tipo": "stories",
+      "id": "S1"
+    },
+    {
+      "dia": "2027-01-06",
+      "horario": "18:40",
+      "formato": "tela-viva",
+      "pilar": "demonstracao",
+      "argumento": "como-funciona",
+      "ramo": "barbearia",
+      "objetivo": "conversa",
+      "tema": "A comanda da barbearia, do corte ao Pix",
+      "gancho": "Acabou o corte. Falta cobrar a pomada.",
+      "angulo": "Estreia da barbearia no perfil. O cliente das 10h levanta da cadeira e pega uma pomada. Na tela real, a comanda abre já com o corte que veio da agenda. Um toque mostra os produtos, com preço e quantidade no estoque. A pomada de R$ 45,00 entra, o total vai a R$ 95,00 e o pagamento é no Pix. Comanda fechada, o corte aparece concluído na agenda. A voz segue a cena no ritmo dos toques e termina dizendo que a Mazzi também é para barbearia: chama no WhatsApp, link na bio.",
+      "fatos": [
+        "barb.comanda"
+      ],
+      "exploracao": false,
+      "tipo": "reel",
+      "id": "B"
+    },
+    {
+      "dia": "2027-01-07",
+      "horario": "18:40",
+      "formato": "um-minuto",
+      "pilar": "demonstracao",
+      "argumento": "cara-do-negocio",
+      "ramo": "barbearia",
+      "objetivo": "conversa",
+      "tema": "O link de agendamento visto pelo cliente da barbearia",
+      "gancho": "O link do Instagram agora marca corte.",
+      "angulo": "A barbearia vista do celular do cliente. Ele abre o perfil, toca no link e escolhe o corte masculino. Escolhe o Diego, vê só os horários livres, fica com as 10h, põe nome e WhatsApp. Horário confirmado. Cada quadro é um toque na tela real. No fim, o lado do barbeiro em uma frase: o horário entra direto na agenda, marcado como pelo site. Chamada: quer um link assim no perfil da barbearia? Chama no WhatsApp, link na bio.",
+      "fatos": [
+        "barb.agendamento-online"
+      ],
+      "exploracao": true,
+      "tipo": "stories",
+      "id": "S2"
+    },
+    {
+      "dia": "2027-01-08",
+      "horario": "18:40",
+      "formato": "letreiro",
+      "pilar": "oficio",
+      "argumento": "regra-do-jogo",
+      "ramo": "restaurante",
+      "objetivo": "alcance",
+      "tema": "Taxa de desperdício no restaurante não pode",
+      "gancho": "Não cobre a sobra do prato.",
+      "angulo": "Cada frase é uma porta que cai. A cena: uma plaquinha no self-service avisa de taxa para quem deixar comida. Parece justo: a comida custou e foi para o lixo. Só que não pode. O Procon-SP diz que restaurante não pode cobrar taxa de desperdício de quem deixou comida no prato. A fonte e a data, 27/07/2023, aparecem na porta. O que dá para fazer: tirar a placa da taxa e pôr um pedido educado, sirva-se aos poucos. Fecha pedindo para mandar a quem ainda tem a placa na parede.",
+      "fatos": [
+        "of.sem-taxa-de-sobra"
+      ],
+      "exploracao": false,
+      "tipo": "reel",
+      "id": "C"
+    },
+    {
+      "dia": "2027-01-09",
+      "horario": "07:40",
+      "formato": "dia-da-loja",
+      "pilar": "situacao",
+      "argumento": "ritmo-do-atendimento",
+      "ramo": "restaurante",
+      "objetivo": "conversa",
+      "tema": "Um almoço de restaurante, do estoque ao delivery",
+      "gancho": "Dez da manhã. O feijão está acabando.",
+      "angulo": "Um almoço em quatro quadros, a porta subindo a cada um. De manhã, a tela do estoque mostra cinco itens e só o feijão acabando: alguém sai para buscar. 12h12: entra o primeiro pedido do delivery, com número. Meio do almoço: a lista mostra os 3 pedidos do dia e quem ainda falta pagar. Fim do almoço: o dono volta à lista e confere o que falta receber. Conta a cena sem dizer dia da semana nem prometer resultado. Fecha: chama no WhatsApp, link na bio.",
+      "fatos": [
+        "rest.estoque",
+        "rest.delivery.teclado"
+      ],
+      "exploracao": false,
+      "tipo": "stories",
+      "id": "S3"
+    },
+    {
+      "dia": "2027-01-10",
+      "horario": "18:40",
+      "formato": "editorial",
+      "pilar": "bastidor",
+      "argumento": "escolher-sistema",
+      "ramo": "comum",
+      "objetivo": "alcance",
+      "tema": "Cinco perguntas antes de escolher um sistema",
+      "gancho": "Faça 5 perguntas antes de trocar de sistema.",
+      "angulo": "Lista para salvar e levar a qualquer conversa, com a Mazzi ou com outra empresa. 1: mostra a minha tarefa mais chata na tela? 2: o que para se a internet cair? 3: o que cada pessoa da equipe vê? 4: de quanto em quanto tempo tem backup? 5: quem me atende quando travar, e por onde? Cada página diz como é uma resposta boa e uma vaga. A Mazzi responde três às claras: precisa de internet, tem cargos com permissão e backup diário. Fecha pedindo para salvar para a próxima conversa.",
+      "fatos": [
+        "comum.celular",
+        "comum.equipe-cargos",
+        "comum.backup"
+      ],
+      "exploracao": true,
+      "tipo": "carrossel",
+      "id": "D"
+    }
+  ],
+  "porque": "São 4 peças de feed e 3 conjuntos de stories. No feed: segunda ensina a conta de quanto sobra de um lote antes de vencer e mostra pela primeira vez a tela de lotes, a dez dias da validade que aparece nela. Quarta estreia a barbearia com a comanda funcionando, do corte ao Pix. Sexta dá uma regra do Procon-SP que um dono manda para outro. Domingo entrega cinco perguntas para salvar, que servem para avaliar qualquer sistema, inclusive a Mazzi. Nos stories: terça abre uma discussão entre donas de clínica, sem produto; quinta mostra o link de agendamento pelos olhos do cliente; sábado acompanha um almoço de restaurante, do feijão acabando ao delivery que falta receber. Metade do feed puxa conversa e metade busca salvamento e envio, que hoje quase não existem. O horário das 18:40 concentra o feed porque é o de melhor nota. Nenhuma peça parte do papel ou do caderno que falha."
+}
