@@ -1,0 +1,35 @@
+{
+  "rid": "2027-01-02-reel-pacote-de-4-cortes-quantos-ainda-faltam",
+  "criado_em": "2027-01-02",
+  "usada_em": [],
+  "tipo": "reel",
+  "arquivos": [
+    "2027-01-04-R1.mp4"
+  ],
+  "tema": "barbearia · Pacote de 4 cortes: quantos ainda faltam",
+  "gancho": "Pagou quatro cortes. Hoje foi o terceiro.",
+  "ramo": "barbearia",
+  "objetivo": "conversa",
+  "ia": true,
+  "fatos": [
+    "barb.pacotes"
+  ],
+  "estudio": {
+    "formato": "tela-viva",
+    "pilar": "demonstracao",
+    "argumento": "quem-volta",
+    "tipoGancho": "numero",
+    "abertura": "abertura-barbearia",
+    "telas": [
+      "barbearia-pacote"
+    ],
+    "clipes": [
+      "abertura-barbearia"
+    ],
+    "objetos": [],
+    "duracao_s": 25.43,
+    "trilha": "publicidade-marketing"
+  },
+  "legenda": "Ele levanta, confere o corte no espelho e quer saber quantos ainda tem.\n\nNo pacote pago adiantado, cada atendimento concluído desconta um. A ficha do cliente mostra quantos faltam. Você abre ali mesmo, no celular, e responde olhando pra tela com ele.\n\nQuer ver o pacote da sua barbearia assim? Chama no WhatsApp, link na bio.\n\n#barbearia #barbeiro #pacotedecortes",
+  "capa_ms": 467
+}

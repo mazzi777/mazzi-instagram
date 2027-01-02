@@ -36,7 +36,8 @@
       "fatos": [],
       "exploracao": false,
       "tipo": "stories",
-      "id": "S1"
+      "id": "S1",
+      "situacao": "aprovada"
     },
     {
       "dia": "2027-01-06",
@@ -54,7 +55,8 @@
       ],
       "exploracao": false,
       "tipo": "reel",
-      "id": "B"
+      "id": "B",
+      "situacao": "aprovada"
     },
     {
       "dia": "2027-01-07",
@@ -72,7 +74,8 @@
       ],
       "exploracao": true,
       "tipo": "stories",
-      "id": "S2"
+      "id": "S2",
+      "situacao": "aprovada"
     },
     {
       "dia": "2027-01-08",
@@ -90,7 +93,8 @@
       ],
       "exploracao": false,
       "tipo": "reel",
-      "id": "C"
+      "id": "C",
+      "situacao": "aprovada"
     },
     {
       "dia": "2027-01-09",
@@ -109,7 +113,8 @@
       ],
       "exploracao": false,
       "tipo": "stories",
-      "id": "S3"
+      "id": "S3",
+      "situacao": "reserva"
     },
     {
       "dia": "2027-01-10",
@@ -129,7 +134,8 @@
       ],
       "exploracao": true,
       "tipo": "carrossel",
-      "id": "D"
+      "id": "D",
+      "situacao": "aprovada"
     }
   ],
   "porque": "São 4 peças de feed e 3 conjuntos de stories. No feed: segunda ensina a conta de quanto sobra de um lote antes de vencer e mostra pela primeira vez a tela de lotes, a dez dias da validade que aparece nela. Quarta estreia a barbearia com a comanda funcionando, do corte ao Pix. Sexta dá uma regra do Procon-SP que um dono manda para outro. Domingo entrega cinco perguntas para salvar, que servem para avaliar qualquer sistema, inclusive a Mazzi. Nos stories: terça abre uma discussão entre donas de clínica, sem produto; quinta mostra o link de agendamento pelos olhos do cliente; sábado acompanha um almoço de restaurante, do feijão acabando ao delivery que falta receber. Metade do feed puxa conversa e metade busca salvamento e envio, que hoje quase não existem. O horário das 18:40 concentra o feed porque é o de melhor nota. Nenhuma peça parte do papel ou do caderno que falha."

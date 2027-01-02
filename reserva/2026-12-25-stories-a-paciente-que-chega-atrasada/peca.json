@@ -1,7 +1,9 @@
 {
   "rid": "2026-12-25-stories-a-paciente-que-chega-atrasada",
   "criado_em": "2026-12-25",
-  "usada_em": [],
+  "usada_em": [
+    "2027-01-02"
+  ],
   "tipo": "stories",
   "arquivos": [
     "2027-01-04-ATRASO-01.jpg",

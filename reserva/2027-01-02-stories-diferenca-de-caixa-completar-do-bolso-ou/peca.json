@@ -1,0 +1,33 @@
+{
+  "rid": "2027-01-02-stories-diferenca-de-caixa-completar-do-bolso-ou",
+  "criado_em": "2027-01-02",
+  "usada_em": [],
+  "tipo": "stories",
+  "arquivos": [
+    "2027-01-04-R2-01.jpg",
+    "2027-01-04-R2-02.jpg",
+    "2027-01-04-R2-03.jpg",
+    "2027-01-04-R2-04.jpg",
+    "2027-01-04-R2-05.jpg"
+  ],
+  "tema": "restaurante · Diferença de caixa: completar do bolso ou anotar",
+  "gancho": "Faltou dinheiro na gaveta. Completa ou anota?",
+  "ramo": "restaurante",
+  "objetivo": "alcance",
+  "ia": false,
+  "fatos": [
+    "rest.caixa"
+  ],
+  "estudio": {
+    "formato": "pergunta-na-porta",
+    "pilar": "posicao",
+    "argumento": "abrir-e-fechar",
+    "tipoGancho": "pergunta",
+    "telas": [],
+    "clipes": [],
+    "objetos": [
+      "registradora",
+      "calculadora"
+    ]
+  }
+}

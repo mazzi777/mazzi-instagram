@@ -42,6 +42,220 @@
       },
       "legenda": "Se ele vai sobrar, quem responde é o ritmo de uso da sua clínica.\n\nFaz essa conta pro lote que tá mais perto de vencer. Se a sua semana varia, refaz com o número mais baixo e olha o que muda. No sistema, o atendimento usa o lote que vence antes e avisa de lote vencendo em 30 dias. A conta da sobra continua com você. Quer ver isso no seu estoque? Chama no WhatsApp, link na bio.\n\n#clinicadeestetica #harmonizacao #gestaodeclinica",
       "alt_text": "Uma caixa de papelão fechada em cima de um balcão, com o título: Este lote vence em 14 de janeiro."
+    },
+    {
+      "id": "S1",
+      "dia": "2027-01-05",
+      "horario": "20:40",
+      "tipo": "stories",
+      "arquivos": [
+        "2027-01-04-S1-01.jpg",
+        "2027-01-04-S1-02.jpg",
+        "2027-01-04-S1-03.jpg",
+        "2027-01-04-S1-04.jpg",
+        "2027-01-04-S1-05.jpg"
+      ],
+      "tema": "clinica · Abrir ou não a clínica no sábado",
+      "gancho": "Sábado cheio, segunda vazia. Abre no sábado?",
+      "ramo": "clinica",
+      "objetivo": "conversa",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [],
+      "tentativas": 2,
+      "estudio": {
+        "formato": "pergunta-na-porta",
+        "pilar": "situacao",
+        "argumento": "decisao-do-dono",
+        "tipoGancho": "pergunta",
+        "telas": [],
+        "clipes": [],
+        "objetos": [
+          "campainha",
+          "espera"
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "dia": "2027-01-06",
+      "horario": "18:40",
+      "tipo": "reel",
+      "arquivos": [
+        "2027-01-04-B.mp4"
+      ],
+      "tema": "barbearia · A comanda da barbearia, do corte ao Pix",
+      "gancho": "Acabou o corte. Falta cobrar a pomada.",
+      "ramo": "barbearia",
+      "objetivo": "conversa",
+      "ia": true,
+      "origem": "agente",
+      "fatos": [
+        "barb.comanda"
+      ],
+      "tentativas": 1,
+      "estudio": {
+        "formato": "tela-viva",
+        "pilar": "demonstracao",
+        "argumento": "como-funciona",
+        "tipoGancho": "contraste",
+        "abertura": "fachada",
+        "telas": [
+          "barbearia-comanda"
+        ],
+        "clipes": [],
+        "objetos": [],
+        "duracao_s": 27.2,
+        "trilha": "house-flying"
+      },
+      "legenda": "O cliente das 10h levantou da cadeira e ainda vai levar pomada pra casa.\n\nNa comanda, você pode mudar o valor de cada linha. Dá pra receber em uma ou mais formas, e no dinheiro o troco sai calculado. Errou o pagamento? Você troca a forma ou cancela a comanda, com motivo. Também dá pra vender no balcão pra quem não marcou horário.\n\nQuer ver a comanda na sua barbearia? Chama no WhatsApp, link na bio.\n\nModelos 3D: mbautistaa860 (Sketchfab, CC BY 4.0)\n\n#barbearia #barbeiro #gestaodebarbearia",
+      "capa_ms": 1867
+    },
+    {
+      "id": "S2",
+      "dia": "2027-01-07",
+      "horario": "18:40",
+      "tipo": "stories",
+      "arquivos": [
+        "2027-01-04-S2-01.jpg",
+        "2027-01-04-S2-02.jpg",
+        "2027-01-04-S2-03.jpg",
+        "2027-01-04-S2-04.jpg",
+        "2027-01-04-S2-05.jpg",
+        "2027-01-04-S2-06.jpg"
+      ],
+      "tema": "barbearia · O link de agendamento visto pelo cliente da barbearia",
+      "gancho": "O link do Instagram agora marca corte.",
+      "ramo": "barbearia",
+      "objetivo": "conversa",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "barb.agendamento-online"
+      ],
+      "tentativas": 2,
+      "estudio": {
+        "formato": "um-minuto",
+        "pilar": "demonstracao",
+        "argumento": "cara-do-negocio",
+        "tipoGancho": "cena",
+        "telas": [
+          "barbearia-marcar"
+        ],
+        "clipes": [],
+        "objetos": []
+      }
+    },
+    {
+      "id": "C",
+      "dia": "2027-01-08",
+      "horario": "18:40",
+      "tipo": "reel",
+      "arquivos": [
+        "2027-01-04-C.mp4"
+      ],
+      "tema": "restaurante · Taxa de desperdício no restaurante não pode",
+      "gancho": "Não cobre a sobra do prato.",
+      "ramo": "restaurante",
+      "objetivo": "alcance",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [],
+      "tentativas": 1,
+      "estudio": {
+        "formato": "letreiro",
+        "pilar": "oficio",
+        "argumento": "regra-do-jogo",
+        "tipoGancho": "negacao",
+        "telas": [],
+        "clipes": [],
+        "objetos": [],
+        "oficio": [
+          "of.sem-taxa-de-sobra"
+        ],
+        "duracao_s": 25.27,
+        "trilha": "tech-house"
+      },
+      "legenda": "Sabe aquele aviso perto do buffet, cobrando de quem deixa comida? Vale olhar o seu hoje.\n\nEu sei, o prato volta cheio e a sua comida vai embora. Mesmo assim, o Procon-SP diz que você não pode cobrar taxa de desperdício (27/07/2023). O que dá pra fazer é pedir com jeito, num cartaz perto dos pratos, antes de a pessoa se servir. Assim o seu recado chega na hora em que ela ainda tá escolhendo.\n\nManda pra quem ainda tem a placa da taxa na parede do restaurante.\n\nModelos 3D: Fridqeir, Devden e MagicGo (Sketchfab, CC BY 4.0)\n\n#selfservice #restaurante #restauranteporquilo",
+      "capa_ms": 767,
+      "duracao_min": 12
+    },
+    {
+      "tipo": "stories",
+      "arquivos": [
+        "2027-01-04-S3-01.jpg",
+        "2027-01-04-S3-02.jpg",
+        "2027-01-04-S3-03.jpg",
+        "2027-01-04-S3-04.jpg",
+        "2027-01-04-S3-05.jpg"
+      ],
+      "tema": "clinica · a paciente que chega atrasada",
+      "gancho": "Atrasou 15 minutos. Atende ou remarca?",
+      "ramo": "clinica",
+      "objetivo": "alcance",
+      "ia": false,
+      "fatos": [],
+      "estudio": {
+        "formato": "pergunta-na-porta",
+        "pilar": "posicao",
+        "argumento": "ritmo-do-atendimento",
+        "tipoGancho": "pergunta",
+        "telas": [],
+        "clipes": [],
+        "objetos": [
+          "campainha",
+          "relogio"
+        ]
+      },
+      "id": "S3",
+      "dia": "2027-01-09",
+      "horario": "07:40",
+      "origem": "reserva"
+    },
+    {
+      "id": "D",
+      "dia": "2027-01-10",
+      "horario": "18:40",
+      "tipo": "carrossel",
+      "arquivos": [
+        "2027-01-04-D-01.jpg",
+        "2027-01-04-D-02.jpg",
+        "2027-01-04-D-03.jpg",
+        "2027-01-04-D-04.jpg",
+        "2027-01-04-D-05.jpg",
+        "2027-01-04-D-06.jpg",
+        "2027-01-04-D-07.jpg",
+        "2027-01-04-D-08.jpg"
+      ],
+      "tema": "comum · Cinco perguntas antes de escolher um sistema",
+      "gancho": "Faça 5 perguntas antes de trocar de sistema.",
+      "ramo": "comum",
+      "objetivo": "alcance",
+      "ia": false,
+      "origem": "agente",
+      "fatos": [
+        "comum.celular",
+        "comum.equipe-cargos",
+        "comum.backup",
+        "barb.comissoes"
+      ],
+      "tentativas": 3,
+      "estudio": {
+        "formato": "editorial",
+        "pilar": "bastidor",
+        "argumento": "escolher-sistema",
+        "tipoGancho": "numero",
+        "telas": [
+          "barbearia-comissoes"
+        ],
+        "clipes": [],
+        "objetos": [
+          "prancheta",
+          "chave"
+        ]
+      },
+      "legenda": "Vale pra conversa com a gente e com qualquer outra empresa.\nEscolhe antes a sua tarefa mais chata: fechar o caixa, montar a agenda ou somar a comissão, como na tela de exemplo. Resposta vaga é um \"faz, sim\" e mais nada. Na boa, fazem a tarefa ali, pra você ver. Anota o que te falaram. Se vier um \"depende\", pergunta do quê. Salva esse post pra abrir na hora da conversa.\n#gestao #pequenosnegocios",
+      "alt_text": "Capa com o título \"Faça 5 perguntas antes de trocar de sistema.\" e, no balcão, uma prancheta com uma lista de conferir com itens marcados."
     }
   ]
 }
